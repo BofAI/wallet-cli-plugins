@@ -8,11 +8,9 @@ export const WALLET_CLI = resolve(process.env.WALLET_CLI ?? "../wallet-cli/ts/di
 
 export const ENTRY_ARGS = [WALLET_CLI];
 
-export const INSTALLED: readonly string[] = inject("installedPlugins");
-
 // A test runs only in the runs that install every plugin it uses.
 export const has = (...plugins: string[]): boolean =>
-  plugins.every((plugin) => INSTALLED.includes(plugin));
+  plugins.every((plugin) => inject("installedPlugins").includes(plugin));
 
 export const PLUGIN_OF_GROUP: Readonly<Record<string, string>> = {
   gasfree: "gasfree",
