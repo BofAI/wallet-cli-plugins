@@ -1,0 +1,37 @@
+{
+  "name": "@tron-walletcli/plugin-x402",
+  "version": "1.0.0",
+  "description": "x402 payment commands for wallet-cli",
+  "type": "module",
+  "license": "LGPL-3.0-or-later",
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "walletCli": {
+    "plugin": {
+      "name": "x402",
+      "apiVersion": 1,
+      "apiRevision": 1,
+      "entry": "dist/index.mjs",
+      "groups": [
+        {
+          "name": "x402",
+          "summary": "Pay and inspect x402 service providers",
+          "description": "Pay x402 endpoints and inspect the provider catalog.",
+          "families": []
+        }
+      ],
+      "credentials": [
+        {
+          "key": "gasfreeApiKey",
+          "summary": "API key of the GasFree service (open.gasfree.io)"
+        },
+        {
+          "key": "gasfreeApiSecret",
+          "summary": "API secret of the GasFree service (open.gasfree.io)"
+        }
+      ]
+    }
+  }
+}

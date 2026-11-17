@@ -1,0 +1,168 @@
+// Import rules for the four plugins. Run with `npm run depcruise`.
+// A layer directory is packages/<name>/; index.ts of a package is its composition root.
+const UNIT = "^packages/[^/]+/";
+// Production modules; a test may import what it needs to test its subject.
+const TESTS = "(\\.test\\.ts$|/__fixtures__/)";
+
+const SDK_PACKAGES = "(tronweb|ethers)(/|$)|@bankofai/";
+// An SDK entry, as the bare specifier or the file it resolves to.
+const sdkEntry = (entries) =>
+  `(^|/)(@tron-walletcli/)?plugin-sdk(/dist)?/(${entries.join("|")})(\\.d\\.ts|\\.mjs|)$`;
+const SDK_ANY = "(^|/)(@tron-walletcli/)?plugin-sdk(/|$)";
+// The plugin SDK entries each plugin layer may import (architecture rule 9.2).
+const LAYER_ENTRIES = {
+  domain: ["domain"],
+  application: ["domain", "application"],
+  "adapters/inbound": ["domain", "application", "cli"],
+  "adapters/outbound": ["domain", "application", "http"],
+};
+// The packages that hold an x402 payment client, and its path inside each.
+const PAYMENT_CLIENTS = ["x402", "bai"];
+
+// Export-map subpaths of the x402 modules that sign, send, or settle. Each pattern matches the bare
+// specifier and the file it resolves to, since depcruise reports whichever it ends up with.
+const X402_PAYMENT_MODULES = {
+  "x402-core": ["client", "facilitator"],
+  "x402-evm": [
+    "exact/client",
+    "exact/facilitator",
+    "exact/v1/client",
+    "exact/v1/facilitator",
+    "upto/client",
+    "upto/facilitator",
+    "batch-settlement/client",
+    "batch-settlement/server",
+    "batch-settlement/facilitator",
+    "auth-capture/client",
+    "adapters/agent-wallet",
+  ],
+  "x402-tron": [
+    "exact",
+    "exact/client",
+    "exact/facilitator",
+    "upto",
+    "upto/client",
+    "upto/facilitator",
+    "gasfree/client",
+    "gasfree/facilitator",
+    "batch-settlement/client",
+    "batch-settlement/server",
+    "batch-settlement/facilitator",
+  ],
+};
+const X402_PAYMENT_PATTERN = [
+  "x402-fetch($|/dist/(esm|cjs)/index\\.(mjs|js|d\\.mts|d\\.ts)$)",
+  ...Object.entries(X402_PAYMENT_MODULES).map(
+    ([pkg, modules]) =>
+      `${pkg}/(dist/(esm|cjs)/|)(${modules.join("|")})(/index|)(\\.(mjs|js|d\\.mts|d\\.ts)|)$`,
+  ),
+].join("|");
+
+module.exports = {
+  forbidden: [
+    {
+      name: "sdk-adapters-only",
+      severity: "error",
+      comment:
+        "a chain or protocol SDK belongs behind the outbound adapter that owns it; anywhere else it puts a vendor's types in a port or a use case",
+      from: { path: UNIT, pathNot: `${UNIT}adapters/outbound/|${TESTS}` },
+      // Unanchored: an installed package resolves under node_modules/, an unresolved one keeps its
+      // bare specifier, and both must match. Type-only imports count too.
+      to: { path: `(^|node_modules/)(${SDK_PACKAGES})` },
+    },
+    {
+      name: "erc8004-sdk-only-in-registry-wrapper",
+      severity: "error",
+      comment: "the ERC-8004 SDK client can send; only the registry wrapper imports it at runtime",
+      from: {
+        path: UNIT,
+        pathNot: "^packages/erc8004/adapters/outbound/erc8004/sdk-registry\\.ts$",
+      },
+      to: {
+        path: "(^|node_modules/)@bankofai/8004-sdk(/|$)",
+        dependencyTypesNot: ["type-only", "type-import"],
+      },
+    },
+    {
+      name: "x402-payment-modules-only-in-payment-client",
+      severity: "error",
+      comment:
+        "the x402 modules that sign, send, or settle payments; only a package's payment client imports them",
+      from: {
+        path: UNIT,
+        pathNot: [
+          `^packages/(${PAYMENT_CLIENTS.join("|")})/adapters/outbound/x402/payment-client\\.ts$`,
+          TESTS,
+        ],
+      },
+      to: { path: `(^|node_modules/)@bankofai/(${X402_PAYMENT_PATTERN})` },
+    },
+    ...Object.entries(LAYER_ENTRIES).map(([layer, entries]) => ({
+      name: "layers-import-only-their-sdk-entries",
+      severity: "error",
+      comment: "each plugin layer imports only its plugin SDK entries (architecture rule 9.2)",
+      from: { path: `${UNIT}${layer}/`, pathNot: TESTS },
+      to: { path: SDK_ANY, pathNot: sdkEntry(entries) },
+    })),
+    {
+      name: "roots-import-only-api-entries",
+      severity: "error",
+      comment: "a package's index.ts imports the plugin SDK only through its five API entries",
+      from: { path: `${UNIT}index\\.ts$` },
+      to: { path: SDK_ANY, pathNot: sdkEntry(["index", "domain", "application", "cli", "http"]) },
+    },
+    {
+      name: "domain-imports-nothing-outward",
+      severity: "error",
+      comment: "domain imports only domain (architecture rule 9.2)",
+      from: { path: `${UNIT}domain/`, pathNot: TESTS },
+      to: { path: `${UNIT}(application/|adapters/|index\\.ts$)` },
+    },
+    {
+      name: "application-imports-domain-only",
+      severity: "error",
+      comment: "application imports only application and domain (architecture rule 9.2)",
+      from: { path: `${UNIT}application/`, pathNot: TESTS },
+      to: { path: `${UNIT}(adapters/|index\\.ts$)` },
+    },
+    {
+      name: "inbound-not-outbound",
+      severity: "error",
+      comment: "inbound and outbound adapters do not import each other (architecture rule 9.2)",
+      from: { path: `${UNIT}adapters/inbound/`, pathNot: TESTS },
+      to: { path: `${UNIT}(adapters/outbound/|index\\.ts$)` },
+    },
+    {
+      name: "outbound-not-inbound",
+      severity: "error",
+      comment: "inbound and outbound adapters do not import each other (architecture rule 9.2)",
+      from: { path: `${UNIT}adapters/outbound/`, pathNot: TESTS },
+      to: { path: `${UNIT}(adapters/inbound/|index\\.ts$)` },
+    },
+    {
+      name: "no-cross-package",
+      severity: "error",
+      comment: "a plugin imports nothing of another plugin; each holds its own copy",
+      from: { path: "^packages/([^/]+)/" },
+      to: { path: "^packages/", pathNot: "^packages/$1/" },
+    },
+    {
+      name: "no-circular",
+      severity: "error",
+      comment: "no circular dependencies",
+      from: {},
+      to: { circular: true },
+    },
+  ],
+  options: {
+    doNotFollow: { path: "node_modules" },
+    exclude: { path: "^packages/[^/]+/dist/" },
+    tsPreCompilationDeps: true,
+    tsConfig: { fileName: "tsconfig.json" },
+    enhancedResolveOptions: {
+      exportsFields: ["exports"],
+      conditionNames: ["import", "types", "node", "default"],
+      extensions: [".ts", ".mjs", ".js", ".d.ts"],
+    },
+  },
+};

@@ -1,0 +1,32 @@
+// Bundles each plugin into packages/<name>/dist/index.mjs with its dependencies inlined, and stamps
+// the plugin API numbers of the installed SDK into its package.json.
+import { execFileSync } from "node:child_process";
+import { copyFileSync, rmSync } from "node:fs";
+import { build } from "esbuild";
+import { noTestingEntry } from "./no-testing-entry.mjs";
+
+const STAMP = "node_modules/@tron-walletcli/plugin-sdk/bin/stamp.mjs";
+const PLUGINS =
+  process.argv.length > 2 ? process.argv.slice(2) : ["gasfree", "erc8004", "x402", "bai"];
+
+for (const name of PLUGINS) {
+  const dir = `packages/${name}`;
+  rmSync(`${dir}/dist`, { recursive: true, force: true });
+  await build({
+    entryPoints: [`${dir}/index.ts`],
+    outfile: `${dir}/dist/index.mjs`,
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    target: "node22",
+    logLevel: "warning",
+    legalComments: "none",
+    plugins: [noTestingEntry],
+    // CommonJS dependencies call require() for Node built-ins.
+    banner: {
+      js: 'import { createRequire as __pluginRequire } from "node:module"; const require = __pluginRequire(import.meta.url);',
+    },
+  });
+  copyFileSync("LICENSE", `${dir}/LICENSE`);
+  execFileSync(process.execPath, [STAMP, `${dir}/package.json`], { stdio: "inherit" });
+}

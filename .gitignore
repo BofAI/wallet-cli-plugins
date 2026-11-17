@@ -1,0 +1,6 @@
+node_modules/
+dist/
+packages/*/dist/
+*.tgz
+.e2e/
+packages/*/LICENSE
