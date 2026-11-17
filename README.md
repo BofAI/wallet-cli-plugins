@@ -86,7 +86,13 @@ test files too. Outbound adapters importing `application/` beyond ports and cont
 staying innermost, and integrations of one package importing each other are checked in review.
 
 `npm run test:e2e` runs the wallet-cli build named by `WALLET_CLI` (default
-`../wallet-cli/ts/dist/index.js`; build it with `npm run build` in `../wallet-cli/ts`).
+`../wallet-cli/ts/dist/index.js`; build it with `npm run build` in `../wallet-cli/ts`). Each test gets
+its own home, copied from a template home the plugins were installed into once:
+
+- project `e2e` installs all four and runs every file in `test/e2e/`;
+- project `e2e-<name>` installs only that plugin and runs `test/e2e/<name>*.test.ts` and the shared
+  files (`beta-*`, `protocol-*`); a shared test that uses another plugin is skipped there
+  (`has(...)` in `test/e2e/cli.ts`).
 
 ## Install into wallet-cli
 
