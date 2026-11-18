@@ -59,7 +59,6 @@ import {
   ChainError,
   errorMessage,
   ExecutionError,
-  inputRef,
   TransportError,
   UsageError,
   CliError,
@@ -341,7 +340,7 @@ export class X402PaymentClient implements X402PaymentPort {
       if (isBinaryContentType(contentType)) {
         throw new UsageError(
           "invalid_option",
-          errorMessage`binary response requires ${inputRef("out")} to save its bytes; check payment details before any further payment`,
+          "binary response requires --out to save its bytes; check payment details before any further payment",
           responseDetails,
         );
       }
@@ -352,7 +351,7 @@ export class X402PaymentClient implements X402PaymentPort {
       } catch {
         throw new TransportError(
           "invalid_x402_response",
-          errorMessage`endpoint returned invalid UTF-8; ${inputRef("out")} is required to save raw bytes; check payment details before any further payment`,
+          "endpoint returned invalid UTF-8; --out is required to save raw bytes; check payment details before any further payment",
           responseDetails,
         );
       }

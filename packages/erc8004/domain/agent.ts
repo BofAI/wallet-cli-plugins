@@ -1,10 +1,5 @@
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
-import {
-  errorMessage,
-  inputRef,
-  UsageError,
-  ExecutionError,
-} from "@tron-walletcli/plugin-sdk/domain";
+import { UsageError, ExecutionError } from "@tron-walletcli/plugin-sdk/domain";
 
 export function parseAgentId(value: string): bigint {
   if (!/^\d+$/.test(value)) {
@@ -35,7 +30,7 @@ export function resolveAgentId(value: string, network: NetworkDescriptor): bigin
   if (!/^\d+$/.test(chainId)) {
     throw new UsageError(
       "invalid_value",
-      errorMessage`Agent ID prefixes require a numeric chain ID (for example tron:3448148188:170); use ${inputRef("network")} for aliases`,
+      "Agent ID prefixes require a numeric chain ID (for example tron:3448148188:170); use --network for aliases",
     );
   }
   if (`${namespace}:${chainId}` !== network.id) {

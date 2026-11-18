@@ -18,8 +18,6 @@ import {
   ChainError,
   CliError,
   errorMessage,
-  followUp,
-  inputRef,
   matchTokenSymbol,
   toBaseUnits,
   TransportError,
@@ -44,7 +42,6 @@ import {
   recoverGasFreeSigner,
 } from "../../domain/typed-data.js";
 import { gasfreeNetworkConfig } from "../../domain/network.js";
-import { GASFREE_TRACE } from "../follow-ups.js";
 
 const MAX_DEADLINE_SECONDS = 86_400n;
 const POLL_MS = 1_000;
@@ -161,7 +158,7 @@ export class GasFreeService {
     }
     const asset = selectAsset(addressInfo, token);
     const value = toBaseUnits(input.amount, token.decimals, token.symbol);
-    assertPositiveAmount(BigInt(value), inputRef("amount"));
+    assertPositiveAmount(BigInt(value), "--amount");
     const activateFee = addressInfo.active ? "0" : asset.activateFee;
     // Authorize activation plus transfer fees even when activation is already paid.
     const authorizedMaxFee = add(asset.activateFee, asset.transferFee);
@@ -400,7 +397,7 @@ export class GasFreeService {
         scope.warn(
           errorMessage`GasFree trace could not be polled (${
             error instanceof CliError ? error.code : "provider_error"
-          }); returning submitted — reconcile with \`${followUp(GASFREE_TRACE, initial.id)}\``,
+          }); returning submitted — reconcile with \`gasfree trace ${initial.id}\``,
         );
         return undefined;
       }

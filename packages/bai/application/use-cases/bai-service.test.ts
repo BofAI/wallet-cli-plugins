@@ -125,13 +125,13 @@ it.each([
   expect(resolveAddress).not.toHaveBeenCalled();
 });
 
-it("names the offset and limit inputs when the page offset is unaligned", async () => {
+it("names the offset and limit options when the page offset is unaligned", async () => {
   const error = await new BaiService(api())
     .usageList(NO_DEADLINE, { limit: 20, offset: 5, sort: "desc" })
     .catch((e: unknown) => e);
   expect(error).toMatchObject({
     code: "invalid_value",
-    message: "offset must be a multiple of limit for the B.AI page API",
+    message: "--offset must be a multiple of --limit for the B.AI page API",
   });
   expect(errorEnvelope(error as CliError).message).toBe(
     "--offset must be a multiple of --limit for the B.AI page API",

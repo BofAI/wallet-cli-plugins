@@ -9,12 +9,7 @@ import type {
   TronTransactionArtifact,
   TypedDataPayload,
 } from "@tron-walletcli/plugin-sdk/domain";
-import {
-  ChainError,
-  errorMessage,
-  inputRef,
-  type UserMessage,
-} from "@tron-walletcli/plugin-sdk/domain";
+import { ChainError, errorMessage, type UserMessage } from "@tron-walletcli/plugin-sdk/domain";
 import { EvmAddress, tronHexFromHash20, tronHexToBase58 } from "@tron-walletcli/plugin-sdk/domain";
 import { resolvePrimaryType } from "../../../domain/typed-data.js";
 
@@ -134,7 +129,7 @@ function warnUncappedFee(payload: TypedDataPayload, options: X402WalletOptions):
     const percent = (BigInt(fee) * 10000n) / BigInt(value);
     const share = `${percent / 100n}.${String(percent % 100n).padStart(2, "0")}%`;
     options.warn?.(
-      errorMessage`GasFree maximum authorized fee ${fee} for payment ${value} (${share} in base units). This is a ceiling, not the actual charge. Set ${inputRef("maxGasfreeFee")} or ${inputRef("maxGasfreeFeeRaw")} to limit it.`,
+      errorMessage`GasFree maximum authorized fee ${fee} for payment ${value} (${share} in base units). This is a ceiling, not the actual charge. Set --max-gasfree-fee or --max-gasfree-fee-raw to limit it.`,
     );
   }
 }

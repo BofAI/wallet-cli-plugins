@@ -5,12 +5,7 @@ import {
 } from "@tron-walletcli/plugin-sdk/application";
 import type { DispatchCheck, ExecutionDeadline } from "@tron-walletcli/plugin-sdk/application";
 import { addressCodec, CHAIN_FAMILIES } from "@tron-walletcli/plugin-sdk/domain";
-import {
-  errorMessage,
-  ExecutionError,
-  inputRef,
-  UsageError,
-} from "@tron-walletcli/plugin-sdk/domain";
+import { errorMessage, ExecutionError, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import type { BaseUnits } from "@tron-walletcli/plugin-sdk/domain";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { supportsScheme } from "../../domain/families.js";
@@ -63,7 +58,7 @@ export function paywallTerms(
   if (input.maxGasfreeFee !== undefined && input.maxGasfreeFeeRaw !== undefined)
     throw new UsageError("invalid_option", "GasFree fee limits are mutually exclusive");
   if (input.maxGasfreeFeeRaw !== undefined)
-    paymentRawAmount(input.maxGasfreeFeeRaw, "maxGasfreeFeeRaw");
+    paymentRawAmount(input.maxGasfreeFeeRaw, "--max-gasfree-fee-raw");
   if (input.gasfreeRelay !== undefined) assertRelaySelection(input.gasfreeRelay);
   if (input.amount !== undefined && input.rawAmount !== undefined)
     throw new UsageError("invalid_option", "amount and raw amount are mutually exclusive");
@@ -72,7 +67,7 @@ export function paywallTerms(
   if (input.decimals !== undefined && (!input.asset || !isPaymentDecimals(input.decimals)))
     throw new UsageError(
       "invalid_option",
-      errorMessage`${inputRef("decimals")} requires ${inputRef("asset")} and must be from 0 to ${X402_MAX_TOKEN_DECIMALS}`,
+      errorMessage`--decimals requires --asset and must be from 0 to ${X402_MAX_TOKEN_DECIMALS}`,
     );
   const symbol = input.token ?? X402_SERVE_DEFAULT_TOKEN;
   const known = input.asset
@@ -92,14 +87,14 @@ export function paywallTerms(
     );
   const asset = known ?? { address: input.asset!, decimals: input.decimals! };
   if (input.maxGasfreeFee !== undefined)
-    paymentBaseUnits(input.maxGasfreeFee, asset.decimals, "maxGasfreeFee");
+    paymentBaseUnits(input.maxGasfreeFee, asset.decimals, "--max-gasfree-fee");
   assertPayTo(network, input.payTo);
-  const validForSeconds = paymentValidity(input.validForSeconds, "validForSeconds");
+  const validForSeconds = paymentValidity(input.validForSeconds, "--valid-for-seconds");
   if (input.resourceUrl !== undefined) assertResourceUrl(input.resourceUrl);
   const rawAmount: BaseUnits =
     input.rawAmount !== undefined
-      ? paymentRawAmount(input.rawAmount, "rawAmount")
-      : paymentBaseUnits(input.amount ?? DEFAULT_PAYWALL_AMOUNT, asset.decimals, "amount");
+      ? paymentRawAmount(input.rawAmount, "--raw-amount")
+      : paymentBaseUnits(input.amount ?? DEFAULT_PAYWALL_AMOUNT, asset.decimals, "--amount");
   return {
     network,
     scheme: input.scheme,
@@ -140,13 +135,10 @@ function assertPayTo(network: NetworkDescriptor, payTo: string): void {
     (family) => family !== network.family && addressCodec(family).validate(payTo),
   );
   if (elsewhere)
-    throw new UsageError(
-      "family_mismatch",
-      errorMessage`${inputRef("payTo")} belongs to a different chain family`,
-    );
+    throw new UsageError("family_mismatch", "--pay-to belongs to a different chain family");
   throw new UsageError(
     "invalid_address",
-    errorMessage`invalid ${network.family.toUpperCase()} ${inputRef("payTo")} address`,
+    errorMessage`invalid ${network.family.toUpperCase()} --pay-to address`,
   );
 }
 
@@ -163,10 +155,7 @@ function assertResourceUrl(value: string): void {
     resource.username ||
     resource.password
   )
-    throw new UsageError(
-      "invalid_value",
-      errorMessage`${inputRef("resourceUrl")} must be HTTP(S) without credentials`,
-    );
+    throw new UsageError("invalid_value", "--resource-url must be HTTP(S) without credentials");
 }
 
 // Gives each payment request its deadline; dispose() runs when the request ends.
@@ -181,7 +170,7 @@ export function freshRequestDeadlines(limitMs: number): RequestDeadlines {
   if (!Number.isInteger(limitMs) || limitMs < 0 || limitMs > X402_MAX_REQUEST_TIMEOUT_MS)
     throw new UsageError(
       "invalid_value",
-      errorMessage`${inputRef("requestTimeout")} must be an integer from 0 to ${X402_MAX_REQUEST_TIMEOUT_MS}`,
+      errorMessage`--request-timeout must be an integer from 0 to ${X402_MAX_REQUEST_TIMEOUT_MS}`,
     );
   return () => {
     const deadline = new RequestTimer(limitMs);

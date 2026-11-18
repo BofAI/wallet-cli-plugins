@@ -7,7 +7,6 @@ import {
 import { integerLiteral, rawPaymentAmount, paymentAmount } from "./payment-values.js";
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import {
-  FollowUpTable,
   type PluginChainSpec as ChainSpec,
   type PluginCommand,
   type PluginCommandContext,
@@ -15,10 +14,7 @@ import {
 } from "@tron-walletcli/plugin-sdk/cli";
 import type { BaiService } from "../../application/use-cases/bai-service.js";
 import { isBaiTxHash } from "../../domain/chains.js";
-import { isUserMessage } from "@tron-walletcli/plugin-sdk/domain";
-import { cliMessage } from "@tron-walletcli/plugin-sdk/cli";
 import { baiDefaultToken } from "../../application/capabilities.js";
-import { BAI_FOLLOW_UPS } from "./follow-ups.js";
 
 const requires = ["config baiApiKey"];
 
@@ -100,16 +96,6 @@ export const baiRechargeSpec: ChainSpec = {
   ],
 };
 
-const FOLLOW_UPS = new FollowUpTable();
-FOLLOW_UPS.register(BAI_FOLLOW_UPS);
-
-// The result's warning field is a string; follow-up commands are spelled for the CLI.
-function spelledWarning<T extends object>(result: T) {
-  return "warning" in result && isUserMessage(result.warning)
-    ? { ...result, warning: cliMessage(result.warning, FOLLOW_UPS).message }
-    : result;
-}
-
 // `apiKey` is the configured B.AI credential.
 export function baiRechargeBinding(
   serviceFor: (ctx: PluginCommandContext) => BaiService,
@@ -139,7 +125,7 @@ export function baiRechargeBinding(
     },
     run: async (ctx, network, input) => {
       if (!network) throw new Error("B.AI recharge requires a resolved network");
-      const result = await serviceFor(ctx).recharge(ctx, network, {
+      return serviceFor(ctx).recharge(ctx, network, {
         amount: input.amount,
         token: input.token ?? baiDefaultToken(network.id),
         to: input.to,
@@ -150,7 +136,6 @@ export function baiRechargeBinding(
         maxGasfreeFee: input.maxGasfreeFee,
         maxGasfreeFeeRaw: input.maxGasfreeFeeRaw,
       });
-      return spelledWarning(result);
     },
   };
 }
@@ -215,7 +200,7 @@ export function baiCommands(
         type: "activity",
         message: "Submitting the existing transaction hash to B.AI; no new payment will be sent…",
       });
-      return spelledWarning(await serviceFor(ctx).rechargeReport(ctx.deadline, input));
+      return serviceFor(ctx).rechargeReport(ctx.deadline, input);
     },
   } satisfies PluginCommand);
 

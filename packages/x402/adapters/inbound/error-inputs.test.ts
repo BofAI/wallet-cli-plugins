@@ -173,7 +173,6 @@ describe("x402 not-sent errors keep CLI input spelling", () => {
     },
   ])("renders the $name response error with --out", async ({ body, contentType, message }) => {
     const error = await responseError(body, contentType);
-    expect(error.parts).toContainEqual({ input: "out" });
     expect(render(error, "text")).toContain(`]: ${message}\n`);
     expect(JSON.parse(render(error, "json")).error.message).toBe(message);
   });

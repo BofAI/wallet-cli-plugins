@@ -8,7 +8,6 @@ import { GasFreeService } from "./application/use-cases/gasfree-service.js";
 import { GASFREE_CAPABILITIES } from "./application/capabilities.js";
 import { GASFREE_ERROR_CODES } from "./domain/errors.js";
 import { GASFREE_CREDENTIALS } from "./domain/credentials.js";
-import { GASFREE_FOLLOW_UPS } from "./adapters/inbound/follow-ups.js";
 import {
   gasFreeInfoSpec,
   gasFreeInfoTronBinding,
@@ -45,7 +44,6 @@ const gasfree: PluginDefinition = {
     );
     host.errorCodes(GASFREE_ERROR_CODES);
     host.capabilities(GASFREE_CAPABILITIES);
-    host.followUps(GASFREE_FOLLOW_UPS);
     host.chainCommand(gasFreeInfoSpec, "tron", gasFreeInfoTronBinding(service));
     host.chainCommand(gasFreeTransferSpec, "tron", gasFreeTransferTronBinding(service));
     host.chainCommand(gasFreeTraceSpec, "tron", gasFreeTraceTronBinding(service));

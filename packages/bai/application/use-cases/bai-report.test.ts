@@ -69,11 +69,8 @@ it("does not retry when B.AI has not indexed the transaction; the hash and reaso
     ...request,
     creditStatus: "unconfirmed",
     code: "TX_NOT_FOUND_OR_INVALID",
-    warning: {
-      message:
-        "B.AI has not indexed the transaction yet; report it again in a minute with `bai-report-recharge`",
-      parts: expect.arrayContaining([{ followUp: "bai-report-recharge" }]),
-    },
+    warning:
+      "B.AI has not indexed the transaction yet; report it again in a minute with `bai report-recharge`",
     retryPayment: false,
   });
   expect(reportTxHash).toHaveBeenCalledOnce();
@@ -150,7 +147,7 @@ it("keeps the paid hash and dispatches no report when the deadline ends the inde
     creditStatus: "unconfirmed",
     code: "timeout",
     retryPayment: false,
-    warning: { parts: expect.arrayContaining([{ followUp: "bai-report-recharge" }]) },
+    warning: expect.stringContaining("report it with `bai report-recharge`"),
   });
   expect(pay).toHaveBeenCalledOnce();
   expect(reportTxHash).not.toHaveBeenCalled();
@@ -164,7 +161,7 @@ it("tells the caller to report later when the report is refused before dispatch"
       creditStatus: "unconfirmed",
       code: "timeout",
       retryPayment: false,
-      warning: { message: expect.stringContaining("Do not pay again") },
+      warning: expect.stringContaining("Do not pay again"),
     },
   );
 });

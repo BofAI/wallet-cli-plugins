@@ -13,7 +13,7 @@ import type {
 import { BaiRechargeFlow, reportBaiTransaction } from "./bai-recharge-flow.js";
 import { requireBaiChain, type BaiWalletBinding } from "./bai-wallet-binding.js";
 import type { BaiApi, BaiPageInput } from "../ports/bai-api.js";
-import { errorMessage, inputRef, UsageError } from "@tron-walletcli/plugin-sdk/domain";
+import { UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import {
   assertBaiRechargeMinimum,
   assertBaiRechargePrecision,
@@ -242,7 +242,7 @@ export class BaiService {
     ) {
       throw new UsageError(
         "invalid_value",
-        errorMessage`Recipient recovery requires both the original ${inputRef("to")} and ${inputRef("targetId")}`,
+        "Recipient recovery requires both the original --to and --target-id",
       );
     }
     const amount = input.amount === undefined ? undefined : baiRechargeAmount(input.amount);
@@ -329,7 +329,7 @@ function pageInput(input: BaiListCommandInput): BaiPageInput {
   if (input.offset % input.limit !== 0) {
     throw new UsageError(
       "invalid_value",
-      errorMessage`${inputRef("offset")} must be a multiple of ${inputRef("limit")} for the B.AI page API`,
+      "--offset must be a multiple of --limit for the B.AI page API",
     );
   }
   return {

@@ -10,22 +10,15 @@ import type { SignedGasFreeAuthorization } from "../../domain/types.js";
 import { GasFreeService } from "./gasfree-service.js";
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
-import { cliMessage, FollowUpTable } from "@tron-walletcli/plugin-sdk/cli";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { type MonotonicClock } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
-import { GASFREE_FOLLOW_UPS } from "../../adapters/inbound/follow-ups.js";
-
-const followUps = new FollowUpTable();
-followUps.register(GASFREE_FOLLOW_UPS);
 
 const cliWarnings = (ctx: TransactionScope) =>
   vi
     .mocked(ctx.warn)
     .mock.calls.map(([message]) =>
-      typeof message === "string" || "code" in message
-        ? message
-        : cliMessage(message, followUps).message,
+      typeof message === "string" || "code" in message ? message : message.message,
     );
 
 const OWNER = "TMVQGm1qAQYVdetCeGRRkTWYYrLXuHK2HC";

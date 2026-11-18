@@ -15,14 +15,7 @@ import type {
   BaiRechargePayment,
   BaiReportTransactionInput,
 } from "../ports/bai-recharge.js";
-import {
-  CliError,
-  errorMessage,
-  followUp,
-  UsageError,
-  TransportError,
-} from "@tron-walletcli/plugin-sdk/domain";
-import { BAI_REPORT_RECHARGE } from "../follow-ups.js";
+import { CliError, UsageError, TransportError } from "@tron-walletcli/plugin-sdk/domain";
 
 // No payment retries; retain the paid hash for report-only recovery.
 export class BaiRechargeFlow {
@@ -121,7 +114,8 @@ export class BaiRechargeFlow {
     return "code" in reported && reported.code === "TX_NOT_FOUND_OR_INVALID"
       ? {
           ...reported,
-          warning: errorMessage`B.AI has not indexed the transaction yet; report it again in a minute with \`${followUp(BAI_REPORT_RECHARGE)}\``,
+          warning:
+            "B.AI has not indexed the transaction yet; report it again in a minute with `bai report-recharge`",
         }
       : reported;
   }
@@ -182,5 +176,5 @@ export async function reportBaiTransaction(
 }
 
 function reportLaterWarning() {
-  return errorMessage`The command's time limit ended before the payment was reported to B.AI; report it with \`${followUp(BAI_REPORT_RECHARGE)}\`. Do not pay again`;
+  return "The command's time limit ended before the payment was reported to B.AI; report it with `bai report-recharge`. Do not pay again";
 }

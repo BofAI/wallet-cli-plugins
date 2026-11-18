@@ -8,9 +8,7 @@ import type { X402Permit2Approvals } from "./x402-permit2-approval.js";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import {
   classifyError,
-  errorMessage,
   ExecutionError,
-  inputRef,
   TransportError,
   UsageError,
   type CliError,
@@ -335,10 +333,7 @@ const NOT_SENT = { phase: "challenge", paymentStatus: "not_sent", retryPayment: 
 function checkedLimits(input: X402PayRequest, facts: X402PaymentFacts): BaseUnits | undefined {
   if (input.asset !== undefined && input.decimals !== undefined) {
     if (!isPaymentDecimals(input.decimals))
-      throw new UsageError(
-        "invalid_value",
-        errorMessage`explicit ${inputRef("decimals")} must be an integer from 0 to 18`,
-      );
+      throw new UsageError("invalid_value", "explicit --decimals must be an integer from 0 to 18");
     const known = facts.tokenDecimals(input.asset);
     if (known !== undefined && known !== input.decimals)
       throw new UsageError(
@@ -347,18 +342,18 @@ function checkedLimits(input: X402PayRequest, facts: X402PaymentFacts): BaseUnit
       );
   }
   if (input.maxAmount !== undefined && !/^\d+(?:\.\d+)?$/.test(input.maxAmount))
-    throw new UsageError("invalid_amount", errorMessage`${inputRef("maxAmount")} must be positive`);
+    throw new UsageError("invalid_amount", "--max-amount must be positive");
   if (input.maxAmount !== undefined && !/[1-9]/.test(input.maxAmount))
-    throw new UsageError("invalid_amount", errorMessage`${inputRef("maxAmount")} must be positive`);
+    throw new UsageError("invalid_amount", "--max-amount must be positive");
   if (input.maxGasfreeFeeRaw !== undefined)
-    paymentRawAmount(input.maxGasfreeFeeRaw, "maxGasfreeFeeRaw");
+    paymentRawAmount(input.maxGasfreeFeeRaw, "--max-gasfree-fee-raw");
   if (input.maxRawAmount === undefined) return undefined;
-  const limit = paymentRawAmount(input.maxRawAmount, "maxRawAmount");
+  const limit = paymentRawAmount(input.maxRawAmount, "--max-raw-amount");
   // Pin raw limits to a token so the seller cannot choose their units.
   if (input.token === undefined && input.asset === undefined)
     throw new UsageError(
       "invalid_option",
-      errorMessage`${inputRef("maxRawAmount")} requires ${inputRef("token")} or ${inputRef("asset")}; a raw limit has no unit, so pin it to one token or use ${inputRef("maxAmount")}`,
+      "--max-raw-amount requires --token or --asset; a raw limit has no unit, so pin it to one token or use --max-amount",
       { paymentStatus: "not_sent", retryPayment: false },
     );
   return limit;
@@ -393,11 +388,11 @@ function wholeTokenLimit(
     throw notSent(
       new UsageError(
         "invalid_option",
-        errorMessage`${inputRef("maxAmount")} requires a known token or explicit ${inputRef("decimals")}`,
+        "--max-amount requires a known token or explicit --decimals",
       ),
     );
   try {
-    return paymentBaseUnits(input.maxAmount, decimals, "maxAmount");
+    return paymentBaseUnits(input.maxAmount, decimals, "--max-amount");
   } catch (error) {
     throw notSent(error as CliError);
   }

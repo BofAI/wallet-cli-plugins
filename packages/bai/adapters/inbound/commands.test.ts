@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import { CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
 import { baiCommands, baiRechargeBinding, baiRechargeSpec } from "./commands.js";
 import type { BaiService } from "../../application/use-cases/bai-service.js";
-import { errorMessage, followUp } from "@tron-walletcli/plugin-sdk/domain";
 
 function registerBaiCommands(registry: CommandRegistry, service: BaiService): void {
   for (const family of ["tron", "evm"] as const)
@@ -138,11 +137,11 @@ it.each(["0", "0.000", "-1", "1e3", "9007199254740992", "1." + "0".repeat(100)])
   },
 );
 
-it("spells the follow-up command in the recharge result's warning and keeps it a string", async () => {
+it("returns the recharge result's warning as the service wrote it", async () => {
   const registry = new CommandRegistry();
   const recharge = vi.fn(async () => ({
     creditStatus: "unconfirmed",
-    warning: errorMessage`report it again with \`${followUp("bai-report-recharge")}\``,
+    warning: "report it again with `bai report-recharge`",
     payer: "payer",
   }));
   registerBaiCommands(registry, { ...service(), recharge } as unknown as BaiService);
@@ -160,12 +159,12 @@ it("spells the follow-up command in the recharge result's warning and keeps it a
   expect(Object.keys(result as object)).toEqual(["creditStatus", "warning", "payer"]);
 });
 
-it("spells the follow-up command in the report result's warning and keeps it a string", async () => {
+it("returns the report result's warning as the service wrote it", async () => {
   const registry = new CommandRegistry();
   const rechargeReport = vi.fn(async () => ({
     creditStatus: "unconfirmed",
     code: "timeout",
-    warning: errorMessage`report it with \`${followUp("bai-report-recharge")}\``,
+    warning: "report it with `bai report-recharge`",
   }));
   registerBaiCommands(registry, { ...service(), rechargeReport } as unknown as BaiService);
   const command = registry.resolveNeutral(["bai", "report-recharge"])!;

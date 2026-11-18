@@ -86,9 +86,9 @@ describe("paywallTerms", () => {
     );
   });
 
-  it("names inputs by field for the inbound adapter to spell", () => {
+  it("names the option in a refusal", () => {
     expect(() => paywallTerms(evm, input({ payTo: "nope" }), assets)).toThrow(
-      expect.objectContaining({ message: "invalid EVM payTo address" }),
+      expect.objectContaining({ message: "invalid EVM --pay-to address" }),
     );
   });
 

@@ -6,12 +6,7 @@ import {
   sentPaymentError,
   unsentPaymentError,
 } from "./payment-error.js";
-import {
-  errorMessage,
-  inputRef,
-  UsageError,
-  TransportError,
-} from "@tron-walletcli/plugin-sdk/domain";
+import { errorMessage, UsageError, TransportError } from "@tron-walletcli/plugin-sdk/domain";
 import { errorEnvelope } from "@tron-walletcli/plugin-sdk/testing";
 
 it.each([
@@ -224,14 +219,6 @@ it.each([
       code,
       details: { phase: "payment_request", paymentStatus: "not_sent", retryPayment: false },
     });
-    expect(error.parts).toEqual(
-      expect.arrayContaining([
-        inputRef("maxAmount"),
-        inputRef("maxRawAmount"),
-        inputRef("token"),
-        inputRef("asset"),
-      ]),
-    );
     expect(errorEnvelope(error).message).toBe(text);
   },
 );

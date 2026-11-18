@@ -26,8 +26,8 @@ hand, and a fix in GasFree's network lookup to x402's copy.
 
 ```
 packages/<name>/
-  index.ts              plugin definition: builds the services and registers commands, codes,
-                        capabilities and follow-ups
+  index.ts              plugin definition: builds the services and registers commands, codes
+                        and capabilities
   domain/               values and rules, including the plugin's error codes
   application/          use cases, ports and capability predicates
   adapters/inbound/     commands (one Zod schema each), text formatters, and for x402 its HTTP server

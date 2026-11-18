@@ -282,7 +282,7 @@ describe("payer limits", () => {
     await expect(f.service.pay(scope, network, { ...input, maxAmount: "1" })).rejects.toMatchObject(
       {
         code: "invalid_option",
-        message: "maxAmount requires a known token or explicit decimals",
+        message: "--max-amount requires a known token or explicit --decimals",
         details: { paymentStatus: "not_sent" },
       },
     );
