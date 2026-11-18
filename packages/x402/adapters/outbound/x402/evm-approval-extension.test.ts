@@ -145,7 +145,14 @@ it("ends a hung EVM RPC read at the command deadline and sends no later read", a
     vi.fn<typeof fetch>(async (input, init) => {
       const body = (await new Request(input, init).json()) as { method: string; id: number };
       methods.push(body.method);
-      if (methods.length === 1) await new Promise<void>((resolve) => (release = resolve));
+      if (methods.length === 1) {
+        // The deadline ends while this read hangs.
+        setTimeout(() => {
+          now = 2_100;
+          deadline.expired();
+        }, 0);
+        await new Promise<void>((resolve) => (release = resolve));
+      }
       const result = body.method === "eth_call" ? "0x" + "0".repeat(64) : "0x3";
       return Response.json({ jsonrpc: "2.0", id: body.id, result });
     }),
@@ -196,8 +203,9 @@ it("ends a hung EVM RPC read at the command deadline and sends no later read", a
     undefined,
     undefined,
   );
-  // Just above the submit reserve, so the payment starts and the read hangs past expiry.
-  const deadline = new CommandDeadline(2_100);
+  // Just above the submit reserve, so the payment starts; only the test moves this clock.
+  let now = 0;
+  const deadline = new CommandDeadline(2_100, 0, { now: () => now });
   await expect(
     client.pay(
       { activeAccount: "payer", deadline, emit() {}, warn() {} } as never,

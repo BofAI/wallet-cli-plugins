@@ -41,7 +41,9 @@ it("keeps a foreground server answering paid requests after its start-up deadlin
     },
     facilitator,
   );
-  const startup = new CommandDeadline(300);
+  // The test moves this clock, so start-up can take any real time.
+  let now = 0;
+  const startup = new CommandDeadline(300, 0, { now: () => now });
   const lifetime = new ProcessLifetime(startup);
   const host = new ManagedX402Server(
     new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
@@ -52,13 +54,13 @@ it("keeps a foreground server answering paid requests after its start-up deadlin
     { child: false, childEnv: () => ({}) },
   );
   const handle = await host.start(
-    new Paywall(facilitator, terms, freshRequestDeadlines(5000)),
+    new Paywall(facilitator, terms, freshRequestDeadlines(0)),
     { host: "127.0.0.1", port: 0, accessLog: "record", daemon: false, persistent: true },
     startup,
   );
   try {
     expect(lifetime.longLived).toBe(true);
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    now = 400;
     expect(startup.expired()).toBe(false);
     const response = await fetch(handle.details.payUrl, {
       headers: { "payment-signature": SIGNATURE },
