@@ -1,6 +1,6 @@
 import { errorMessage, type UserMessage } from "@tron-walletcli/plugin-sdk/domain";
 
-// Rewrites authored layout only; external values and references are kept as they are.
+// Rewrites authored layout only; external values are kept as they are.
 export function replaceMessageLayout(
   message: UserMessage,
   pattern: RegExp,
@@ -12,14 +12,14 @@ export function replaceMessageLayout(
       textMessage: message.textMessage.replace(pattern, replacement),
     };
   }
-  // errorMessage keeps references, and the parts of a nested message, as they are.
+  // errorMessage keeps the parts of a nested message, so each value keeps its text rendering.
   const layout = [""];
   const values: unknown[] = [];
   for (const part of message.parts) {
     if (typeof part === "string") {
       layout[layout.length - 1] += part.replace(pattern, replacement);
     } else {
-      values.push("value" in part ? { message: "", textMessage: "", parts: [part] } : part);
+      values.push({ message: "", textMessage: "", parts: [part] });
       layout.push("");
     }
   }
