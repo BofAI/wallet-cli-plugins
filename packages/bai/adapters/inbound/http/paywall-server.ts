@@ -3,6 +3,7 @@ import { ExecutionError } from "@tron-walletcli/plugin-sdk/domain";
 import {
   DeadlineExpiredError,
   type ExecutionDeadline,
+  type PluginLifetime,
 } from "@tron-walletcli/plugin-sdk/application";
 import type {
   X402ListenOptions,
@@ -16,12 +17,7 @@ const ROUTES = ["/health", "/.well-known/x402", "/pay"];
 
 // Serves one paywall over loopback HTTP: /health, /.well-known/x402 and /pay.
 export class X402PaywallHttpServer implements X402PaywallHost {
-  constructor(
-    // Persistent access log lines.
-    private readonly log: (line: string) => void,
-    // Diagnostic lines, shown only when diagnostics are enabled.
-    private readonly debugLog: (line: string) => void,
-  ) {}
+  constructor(private readonly log: PluginLifetime["log"]) {}
 
   async start(
     paywall: X402Paywall,
@@ -86,9 +82,15 @@ export class X402PaywallHttpServer implements X402PaywallHost {
           ? "Request completed"
           : "Request finished";
     const message = `${description}: HTTP ${status} (${durationMs} ms)`;
-    if (options.accessLog === "diagnostic") this.debugLog(message);
-    else if (options.accessLog === "text") this.log(message);
-    else this.log(JSON.stringify({ event: "x402.request", method, route, status, durationMs }));
+    if (options.accessLog === "diagnostic") this.log.diagnostic("debug", message);
+    else
+      this.log.record(message, {
+        event: "x402.request",
+        ...(method === undefined ? {} : { method }),
+        route,
+        status,
+        durationMs,
+      });
   }
 }
 

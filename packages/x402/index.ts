@@ -41,7 +41,7 @@ function x402ServiceFactory(
   });
   const catalog = new X402ProviderCatalog();
   const approvals = new X402Permit2Approvals(services.tronCalls);
-  return (ctx) =>
+  return () =>
     new X402Service(
       payments,
       services.signing,
@@ -52,10 +52,7 @@ function x402ServiceFactory(
       {
         facilitator,
         host: new ManagedX402Server(
-          new X402PaywallHttpServer(
-            (line) => ctx.log.line(line),
-            (line) => ctx.log.diagnostic("debug", line),
-          ),
+          new X402PaywallHttpServer(services.lifetime.log),
           createX402DaemonLog,
           services.lifetime,
           daemon,

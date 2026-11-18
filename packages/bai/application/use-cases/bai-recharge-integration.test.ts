@@ -216,10 +216,7 @@ it("previews a recipient recharge without creating an order or obtaining any sig
     { now: () => Date.now() },
     {
       facilitator: new X402FacilitatorClient(undefined),
-      host: new X402PaywallHttpServer(
-        () => {},
-        () => {},
-      ),
+      host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
     },
   );
   const api = {
@@ -307,10 +304,7 @@ it("checks relay configuration before creating any preorder", async () => {
     { now: () => Date.now() },
     {
       facilitator: new X402FacilitatorClient(),
-      host: new X402PaywallHttpServer(
-        () => {},
-        () => {},
-      ),
+      host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
     },
   );
   const service = new BaiService({} as never, undefined, payments, undefined, api as never, {

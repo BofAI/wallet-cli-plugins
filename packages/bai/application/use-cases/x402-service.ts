@@ -238,7 +238,7 @@ export class X402Service {
       {
         host: input.host,
         port: input.port,
-        accessLog: input.accessLog ?? "json",
+        accessLog: "record",
         daemon: input.daemon ?? false,
         persistent: true,
       },

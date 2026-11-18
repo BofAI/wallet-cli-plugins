@@ -44,10 +44,7 @@ it("keeps a foreground server answering paid requests after its start-up deadlin
   const startup = new CommandDeadline(300);
   const lifetime = new ProcessLifetime(startup);
   const host = new ManagedX402Server(
-    new X402PaywallHttpServer(
-      () => {},
-      () => {},
-    ),
+    new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
     async () => {
       throw new Error("no daemon here");
     },
@@ -56,7 +53,7 @@ it("keeps a foreground server answering paid requests after its start-up deadlin
   );
   const handle = await host.start(
     new Paywall(facilitator, terms, freshRequestDeadlines(5000)),
-    { host: "127.0.0.1", port: 0, accessLog: "json", daemon: false, persistent: true },
+    { host: "127.0.0.1", port: 0, accessLog: "record", daemon: false, persistent: true },
     startup,
   );
   try {

@@ -68,10 +68,7 @@ it.each([
       { now: () => Date.now() },
       {
         facilitator: new X402FacilitatorClient(facilitator as typeof fetch),
-        host: new X402PaywallHttpServer(
-          () => {},
-          () => {},
-        ),
+        host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
       },
       undefined,
     );
@@ -135,10 +132,7 @@ it.each([
     { now: () => Date.now() },
     {
       facilitator: new X402FacilitatorClient(facilitator),
-      host: new X402PaywallHttpServer(
-        () => {},
-        () => {},
-      ),
+      host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
     },
     undefined,
   );
@@ -196,10 +190,7 @@ it("pins a raw-amount roundtrip to the asset its own paywall serves", async () =
     { now: () => Date.now() },
     {
       facilitator: new X402FacilitatorClient(facilitator),
-      host: new X402PaywallHttpServer(
-        () => {},
-        () => {},
-      ),
+      host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
     },
     undefined,
   );
@@ -258,10 +249,7 @@ it("ends a roundtrip whose settlement hangs at the deadline and closes its liste
     { now: () => Date.now() },
     {
       facilitator: new X402FacilitatorClient(facilitator),
-      host: new X402PaywallHttpServer(
-        () => {},
-        () => {},
-      ),
+      host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
     },
     undefined,
   );

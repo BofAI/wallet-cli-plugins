@@ -24,12 +24,17 @@ async function startPaywall(
 ) {
   const facilitator = new X402FacilitatorClient(fetcher);
   const paywall = new Paywall(facilitator, paywallTerms(network, input, facilitator), UNBOUNDED);
-  return new X402PaywallHttpServer(log, () => {}).start(
+  // As the host writes records in JSON output mode.
+  const serverLog = {
+    record: (_text: string, data: unknown) => log(JSON.stringify(data)),
+    diagnostic: () => {},
+  };
+  return new X402PaywallHttpServer(serverLog).start(
     paywall,
     {
       host: input.host,
       port: input.port,
-      accessLog: "json",
+      accessLog: "record",
       daemon: false,
       persistent: true,
     },
@@ -322,7 +327,7 @@ it("answers a refused verification with 400 and a failed one with 502", async ()
   }
 });
 
-it("logs text and diagnostic access lines through the supplied sinks", async () => {
+it("logs access lines as records of the server log or as debug diagnostics", async () => {
   const facilitator = new X402FacilitatorClient(undefined);
   const net = { id: "eip155:84532", family: "evm", chainId: "84532" } as NetworkDescriptor;
   const input = {
@@ -333,14 +338,14 @@ it("logs text and diagnostic access lines through the supplied sinks", async () 
     scheme: "exact" as const,
     facilitatorUrl: "https://fake.invalid",
   };
-  for (const accessLog of ["text", "diagnostic"] as const) {
-    const lines: string[] = [];
-    const debug: string[] = [];
+  for (const accessLog of ["record", "diagnostic"] as const) {
+    const records: [string, unknown][] = [];
+    const debug: [string, string][] = [];
     const paywall = new Paywall(facilitator, paywallTerms(net, input, facilitator), UNBOUNDED);
-    const handle = await new X402PaywallHttpServer(
-      (line) => lines.push(line),
-      (line) => debug.push(line),
-    ).start(
+    const handle = await new X402PaywallHttpServer({
+      record: (text, data) => records.push([text, data]),
+      diagnostic: (level, text) => debug.push([level, text]),
+    }).start(
       paywall,
       {
         host: "127.0.0.1",
@@ -356,9 +361,25 @@ it("logs text and diagnostic access lines through the supplied sinks", async () 
     } finally {
       await handle.close();
     }
-    const written = accessLog === "text" ? lines : debug;
-    expect(written).toEqual([expect.stringMatching(/^Payment required: HTTP 402 \(\d+ ms\)$/)]);
-    expect(accessLog === "text" ? debug : lines).toEqual([]);
+    const text = expect.stringMatching(/^Payment required: HTTP 402 \(\d+ ms\)$/);
+    if (accessLog === "record") {
+      expect(records).toEqual([
+        [
+          text,
+          {
+            event: "x402.request",
+            method: "GET",
+            route: "/pay",
+            status: 402,
+            durationMs: expect.any(Number),
+          },
+        ],
+      ]);
+      expect(debug).toEqual([]);
+    } else {
+      expect(debug).toEqual([["debug", text]]);
+      expect(records).toEqual([]);
+    }
   }
 });
 
@@ -387,12 +408,9 @@ function hostWith(fetcher: typeof fetch, startup: CommandDeadline) {
     paywallTerms(TRON_NILE, NILE_INPUT, facilitator),
     UNBOUNDED,
   );
-  return new X402PaywallHttpServer(
-    () => {},
-    () => {},
-  ).start(
+  return new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }).start(
     paywall,
-    { host: "127.0.0.1", port: 0, accessLog: "json", daemon: false, persistent: true },
+    { host: "127.0.0.1", port: 0, accessLog: "record", daemon: false, persistent: true },
     startup,
   );
 }
@@ -420,12 +438,9 @@ it("closes the listener and fails with timeout when it is ready after the start-
     UNBOUNDED,
   );
   await expect(
-    new X402PaywallHttpServer(
-      () => {},
-      () => {},
-    ).start(
+    new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }).start(
       paywall,
-      { host: "127.0.0.1", port, accessLog: "json", daemon: false, persistent: true },
+      { host: "127.0.0.1", port, accessLog: "record", daemon: false, persistent: true },
       startup,
     ),
   ).rejects.toMatchObject({ code: "timeout" });

@@ -766,10 +766,7 @@ it("keeps the confirmed approval and pays nothing when a TRON roundtrip runs out
     { now: () => Date.now() },
     {
       facilitator: new X402FacilitatorClient(facilitator),
-      host: new X402PaywallHttpServer(
-        () => {},
-        () => {},
-      ),
+      host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
     },
     fake.approvals,
   );

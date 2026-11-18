@@ -12,7 +12,7 @@ export class ManagedX402Server implements X402PaywallHost {
   constructor(
     private readonly server: X402PaywallHost,
     private readonly createDaemonLog: () => Promise<X402DaemonLog>,
-    private readonly lifetime: PluginLifetime,
+    private readonly lifetime: Pick<PluginLifetime, "keepAlive">,
     private readonly role: DaemonRole,
   ) {}
   async start(

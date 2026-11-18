@@ -19,13 +19,11 @@ export interface X402Roundtrip {
   readonly settlement?: X402Settlement;
 }
 
-// How the listener reports requests: as JSON lines, text lines, or debug diagnostics.
-export type X402AccessLog = "json" | "text" | "diagnostic";
+// How the listener reports requests: as records of the server log, or as debug diagnostics.
+export type X402AccessLog = "record" | "diagnostic";
 
 // Amounts: amount in whole tokens, rawAmount in token base units.
 export interface X402ServeInput {
-  // Defaults to JSON lines; a roundtrip always reports diagnostics.
-  accessLog?: X402AccessLog;
   payTo: string;
   amount?: string;
   rawAmount?: string;

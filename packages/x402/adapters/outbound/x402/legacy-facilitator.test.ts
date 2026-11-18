@@ -93,10 +93,7 @@ it.each(
       { now: () => Date.now() },
       {
         facilitator: new X402FacilitatorClient(facilitator),
-        host: new X402PaywallHttpServer(
-          () => {},
-          () => {},
-        ),
+        host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
       },
       undefined,
     );

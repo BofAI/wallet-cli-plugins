@@ -271,12 +271,7 @@ export function x402Commands(
     run: async (ctx, network, input) => {
       if (!network) throw new Error("x402 serve requires a resolved network");
       const { requestTimeout, ...serve } = input;
-      return serviceFor(ctx).serve(
-        ctx.deadline,
-        network,
-        { ...serve, ...(ctx.output === "text" ? { accessLog: "text" as const } : {}) },
-        requestTimeout,
-      );
+      return serviceFor(ctx).serve(ctx.deadline, network, serve, requestTimeout);
     },
   } satisfies PluginCommand);
 
