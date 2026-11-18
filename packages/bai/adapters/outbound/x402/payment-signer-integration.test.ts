@@ -9,7 +9,7 @@ import type { TransactionScope } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor, TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { evmTransactionChainId } from "@tron-walletcli/plugin-sdk/testing";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 // Node answers the signing entry checks chain identity against.
 const signing = new SigningService({
@@ -81,7 +81,7 @@ function fixture(wrongType = false, multiple = false) {
       {} as never,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
       undefined,
       undefined,
     ),

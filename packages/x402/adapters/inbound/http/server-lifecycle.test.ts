@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import {
   Paywall,
   paywallTerms,

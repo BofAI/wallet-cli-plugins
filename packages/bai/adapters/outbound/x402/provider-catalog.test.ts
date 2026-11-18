@@ -1,6 +1,7 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
 import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
-import { CommandDeadline, requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { describe, expect, it, vi } from "vitest";
 import { X402ProviderCatalog as Catalog } from "./provider-catalog.js";
 
@@ -232,7 +233,7 @@ describe("provider network resolution", () => {
         catalog,
         registry,
         processBroadcastGuard,
-        { now: () => Date.now() },
+        () => Date.now(),
       );
       for (const alias of Object.keys(config.aliases)) {
         const id = registry.resolve(alias).id;

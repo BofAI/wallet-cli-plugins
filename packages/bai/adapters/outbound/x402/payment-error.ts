@@ -3,13 +3,13 @@ import {
   errorMessage,
   ExecutionError,
   inputRef,
-  replaceMessageLayout,
   TransportError,
   UsageError,
 } from "@tron-walletcli/plugin-sdk/domain";
 import { addressShape, CHAIN_FAMILIES, isTxHash } from "@tron-walletcli/plugin-sdk/domain";
 import { withErrorDetails } from "@tron-walletcli/plugin-sdk/application";
 import { retryAfterSeconds } from "@tron-walletcli/plugin-sdk/http";
+import { replaceMessageLayout } from "../../../domain/message-layout.js";
 
 // Only emit our own messages. SDK/provider messages can contain credentials and URLs.
 const transportCodes = ["ECONNRESET", "ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"] as const;

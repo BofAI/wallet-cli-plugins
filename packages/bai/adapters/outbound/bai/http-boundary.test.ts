@@ -1,4 +1,5 @@
-import { CommandDeadline, requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { expect, it, vi } from "vitest";
 import { BaiClient } from "./client.js";
 import { expiringCheck } from "@tron-walletcli/plugin-sdk/testing";

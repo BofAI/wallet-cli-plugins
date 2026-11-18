@@ -3,7 +3,7 @@ import { mkdtempSync, openSync, closeSync, rmSync, writeFileSync } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { startX402Daemon } from "./daemon.js";
 
 const directory = mkdtempSync(join(tmpdir(), "x402-daemon-test-"));

@@ -1,5 +1,6 @@
 import type { ExecutionDeadline } from "@tron-walletcli/plugin-sdk/application";
-import { CommandDeadline, requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { AbiCoder, Interface, id, toBeHex, zeroPadValue } from "ethers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentContractPorts } from "../../../application/ports/agent-registry.js";

@@ -5,7 +5,7 @@ import type { TxPipeline, TronTxPipelineParams } from "@tron-walletcli/plugin-sd
 import type { ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/testing";
 import type { TxOutcome } from "@tron-walletcli/plugin-sdk/domain";
 import { ChainError, ExecutionError, TransportError } from "@tron-walletcli/plugin-sdk/domain";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
 import { TxPipeline as RealTxPipeline } from "@tron-walletcli/plugin-sdk/testing";
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";

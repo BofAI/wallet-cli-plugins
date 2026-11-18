@@ -1,4 +1,5 @@
-import { CommandDeadline, requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { barBroadcasts, processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
 import { describe, expect, it, vi } from "vitest";
 import { networkBlock, type NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";

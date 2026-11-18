@@ -10,7 +10,7 @@ import { WalletError } from "@tron-walletcli/plugin-sdk/domain";
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
 import type { PayerPolicy } from "./payer-policy.js";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 const NETWORK = { id: "eip155:56", family: "evm", chainId: "56" } as never;
 const TOKEN = "0x55d398326f99059fF775485246999027B3197955";

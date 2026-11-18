@@ -17,7 +17,7 @@ import {
   tronAddressFromEvmHex,
   tronHexToBase58,
 } from "@tron-walletcli/plugin-sdk/domain";
-import { resolvePrimaryType } from "@tron-walletcli/plugin-sdk/domain";
+import { resolvePrimaryType } from "../../domain/typed-data.js";
 import { toBaseUnits } from "@tron-walletcli/plugin-sdk/domain";
 import { DEFAULT_FEE_LIMIT_SUN } from "@tron-walletcli/plugin-sdk/domain";
 

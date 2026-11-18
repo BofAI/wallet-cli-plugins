@@ -3,7 +3,8 @@ import { createHmac } from "node:crypto";
 import { gasfreeRelayClient } from "./gasfree-relay.js";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { DispatchCheck } from "@tron-walletcli/plugin-sdk/application";
-import { CommandDeadline, requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 const NO_CHECK = requestDispatchCheck(new CommandDeadline(0));
 const network = {

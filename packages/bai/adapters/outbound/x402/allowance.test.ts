@@ -15,7 +15,7 @@ import type { Permit2ApproveRequest } from "../../../application/contracts/x402-
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { evmTransactionChainId } from "@tron-walletcli/plugin-sdk/testing";
 import { exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError, type DispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import { X402Permit2Approvals } from "../../../application/use-cases/x402-permit2-approval.js";
 import { TxPipeline } from "@tron-walletcli/plugin-sdk/testing";
@@ -208,7 +208,7 @@ it.each(["sufficient", "auto", "sponsored", "reverted", "recheck-fails", "expire
       {} as never,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
       undefined,
       fake.approvals,
     );
@@ -363,7 +363,7 @@ it.each([
     {} as never,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
     undefined,
     undefined,
   );
@@ -503,7 +503,7 @@ describe("x402 TRON auto approve keeps its evidence", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
       undefined,
       fakeApprovals().approvals,
     );
@@ -579,7 +579,7 @@ describe("x402 TRON auto approve keeps its evidence", () => {
         {} as never,
         {} as never,
         processBroadcastGuard,
-        { now: () => Date.now() },
+        () => Date.now(),
         undefined,
         fakeApprovals().approvals,
       );
@@ -643,7 +643,7 @@ describe("x402 TRON auto approve keeps its evidence", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
       undefined,
       fakeApprovals().approvals,
     );
@@ -701,7 +701,7 @@ it("reports the SDK's default $1 ceiling as amount_exceeds_limit before anything
     {} as never,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
     undefined,
     undefined,
   );
@@ -763,7 +763,7 @@ it("keeps the confirmed approval and pays nothing when a TRON roundtrip runs out
     {} as never,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
     {
       facilitator: new X402FacilitatorClient(facilitator),
       host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
@@ -847,7 +847,7 @@ it("ends a hung TRON SDK read at the command deadline and refuses every later SD
     {} as never,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
     undefined,
     fakeApprovals().approvals,
   );
@@ -928,7 +928,7 @@ it("names a sent approval whose confirmation the command deadline ended", async 
     {} as never,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
     undefined,
     approvals,
   );
@@ -1031,7 +1031,7 @@ describe("x402 TRON approval through the real approval pipeline", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
       undefined,
       approvals,
     );

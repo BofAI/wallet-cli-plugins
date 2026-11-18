@@ -1,5 +1,5 @@
 import type { ExecutionDeadline } from "@tron-walletcli/plugin-sdk/application";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { describe, expect, it, vi } from "vitest";
 import { AgentService } from "./agent-service.js";
 import type { AgentContractPorts } from "../ports/agent-registry.js";

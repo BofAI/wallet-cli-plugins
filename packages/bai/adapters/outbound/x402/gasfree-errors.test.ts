@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import { x402Client, wrapFetchWithPayment } from "@bankofai/x402-fetch";
 import { ExactGasFreeTronScheme } from "@bankofai/x402-tron/gasfree/client";
 import { X402PaymentClient } from "./payment-client.js";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 it("reports the installed SDK's GasFree shortfall before signing, without a wallet fallback", async () => {
   const payer = "TCLBgkbfVkJroVBJVqBEsxtPNQEQMTQCLQ";
@@ -61,7 +61,7 @@ it("reports the installed SDK's GasFree shortfall before signing, without a wall
     {} as never,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
   );
   await expect(
     client.pay(

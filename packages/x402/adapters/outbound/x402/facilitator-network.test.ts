@@ -1,4 +1,5 @@
-import { CommandDeadline, requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { expect, it, vi } from "vitest";
 import { facilitatorNetwork } from "./facilitator-network.js";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";

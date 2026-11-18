@@ -14,7 +14,7 @@ import type { TransactionScope } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor, TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { evmTransactionChainId } from "@tron-walletcli/plugin-sdk/testing";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 // Node answers the signing entry checks chain identity against.
 const signing = new SigningService({
@@ -125,7 +125,7 @@ async function payEvm(asset: string, input: Partial<X402PayRequest>): Promise<Ou
       {} as never,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
       undefined,
       undefined,
     ).pay(
@@ -192,7 +192,7 @@ async function payTron(
       {} as never,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
       undefined,
       undefined,
     ).pay(

@@ -41,7 +41,7 @@ const gasfree: PluginDefinition = {
       services.signing,
       services.recipients,
       services.config,
-      services.clock,
+      () => Date.now(),
     );
     host.errorCodes(GASFREE_ERROR_CODES);
     host.capabilities(GASFREE_CAPABILITIES);

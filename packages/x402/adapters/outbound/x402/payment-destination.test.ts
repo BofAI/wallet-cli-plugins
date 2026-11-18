@@ -4,7 +4,7 @@ import { X402Service } from "../../../application/use-cases/x402-service.js";
 import { expect, it, vi } from "vitest";
 import { X402PaymentClient } from "./payment-client.js";
 import { baseUnitAmount } from "@tron-walletcli/plugin-sdk/domain";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 const address = "0x060f7fd9c9622bdcf9f2887c8171d6e6b4b4ba17";
 const network = { id: "eip155:56", family: "evm", chainId: "56" };
@@ -47,7 +47,7 @@ function fixture(
     {} as never,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
   );
   const pay = (dryRun = false) =>
     client.pay(
@@ -112,7 +112,7 @@ it("rejects a registered token precision override before HTTP or signing", async
     {} as never,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
   );
   await expect(
     client.pay({ emit: vi.fn() } as never, network as never, {

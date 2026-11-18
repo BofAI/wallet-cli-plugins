@@ -1,7 +1,7 @@
 import { Interface, type InterfaceAbi } from "ethers";
 import type { DispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import { TransportError } from "@tron-walletcli/plugin-sdk/domain";
-import { createTimedFetch } from "@tron-walletcli/plugin-sdk/http";
+import { createTimedFetch } from "./timed-fetch.js";
 
 // The reads the EVM SDK makes for an approval extension. Given on the signer, they replace the
 // SDK's own RPC client, so every request runs the command's dispatch check and aborts with it.

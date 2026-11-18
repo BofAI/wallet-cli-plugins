@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { BaiWalletBinding } from "./bai-wallet-binding.js";
 import { baiChain } from "../../domain/chains.js";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 const NO_DEADLINE = new CommandDeadline(0);
 it.each([

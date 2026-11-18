@@ -9,7 +9,7 @@ import type { BaiApi } from "../ports/bai-api.js";
 import type { X402PaymentResult, X402ResponseResult } from "../ports/x402-payment.js";
 import type { X402ServeDetails } from "../ports/x402-server.js";
 import type { BaiRawOrder } from "../ports/bai-recharge.js";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 const NO_DEADLINE = new CommandDeadline(0);
 
@@ -213,7 +213,7 @@ it("previews a recipient recharge without creating an order or obtaining any sig
     {} as never,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
     {
       facilitator: new X402FacilitatorClient(undefined),
       host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
@@ -301,7 +301,7 @@ it("checks relay configuration before creating any preorder", async () => {
     {} as never,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
     {
       facilitator: new X402FacilitatorClient(),
       host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
@@ -499,7 +499,7 @@ it.each([false, true])(
       {} as never,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
       {
         facilitator: new X402FacilitatorClient(),
         host: {

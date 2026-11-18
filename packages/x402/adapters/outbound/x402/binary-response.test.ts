@@ -11,7 +11,7 @@ import type { Signer } from "@tron-walletcli/plugin-sdk/testing";
 import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
 import { CliError } from "@tron-walletcli/plugin-sdk/domain";
 import { exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 const net = { id: "eip155:56", family: "evm", chainId: "56" } as NetworkDescriptor;
 const signer = {
@@ -51,7 +51,7 @@ function harness(
           {} as never,
           {} as never,
           processBroadcastGuard,
-          { now: () => Date.now() },
+          () => Date.now(),
         )
       : new X402Service(
           new X402PaymentClient(challengeFetch, async () => fetcher),
@@ -59,7 +59,7 @@ function harness(
           {} as never,
           {} as never,
           processBroadcastGuard,
-          { now: () => Date.now() },
+          () => Date.now(),
         );
   return { client, fetcher, resolver };
 }
@@ -166,7 +166,7 @@ describe("x402 response bytes", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
     );
     const error = await rejection(client.pay(scope, net, input));
     expect(error).toMatchObject({
@@ -251,7 +251,7 @@ describe("x402 response bytes", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
     );
     const error = await rejection(client.pay(scope, net, input));
     expect(error).toMatchObject({

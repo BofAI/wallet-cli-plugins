@@ -12,7 +12,7 @@ import { tronSignStrategy } from "@tron-walletcli/plugin-sdk/testing";
 import type { TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { evmTransactionChainId } from "@tron-walletcli/plugin-sdk/testing";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 // Node answers the signing entry checks chain identity against.
 const signing = new SigningService({
@@ -162,7 +162,7 @@ it.each([true, false])(
       {} as never,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
       undefined,
       undefined,
     );

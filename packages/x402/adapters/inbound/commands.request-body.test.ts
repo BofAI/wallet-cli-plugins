@@ -12,7 +12,7 @@ import { pluginCommandContext } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../application/use-cases/x402-service.js";
 import { X402PaymentClient } from "../outbound/x402/payment-client.js";
 import { StreamManager } from "@tron-walletcli/plugin-sdk/testing";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
 
@@ -120,7 +120,7 @@ describe.each(["file", "stdin"])("x402 request bytes from %s", (source) => {
         {} as never,
         {} as never,
         processBroadcastGuard,
-        { now: () => Date.now() },
+        () => Date.now(),
       );
       await command(client).run(context() as never, network, {
         url: `http://127.0.0.1:${address.port}`,
@@ -159,7 +159,7 @@ describe.each(["file", "stdin"])("x402 request bytes from %s", (source) => {
           {} as never,
           {} as never,
           processBroadcastGuard,
-          { now: () => Date.now() },
+          () => Date.now(),
         ),
       ).run(context() as never, network, {
         url: "http://example.test",
@@ -192,7 +192,7 @@ it("keeps inline --body as text", async () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
     ),
   ).run(context() as never, network, {
     url: "http://example.test",

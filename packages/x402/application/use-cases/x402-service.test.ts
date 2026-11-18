@@ -1,5 +1,5 @@
 import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { X402Service } from "./x402-service.js";
@@ -58,7 +58,7 @@ function fixture(failure?: "prepare" | "resolve" | "pay") {
     catalog,
     { resolve: vi.fn() },
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
     {
       facilitator: {
         assetBySymbol: () => ({ symbol: "USDT", address: "0xasset", decimals: 6 }),
@@ -244,7 +244,7 @@ describe("payer limits", () => {
       {} as ProviderCatalogPort,
       { resolve: vi.fn() },
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
     );
     return { service, request, pay, close };
   }
@@ -449,7 +449,7 @@ describe("X402Service.serve", () => {
       {} as ProviderCatalogPort,
       { resolve: vi.fn() },
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
       {
         facilitator: {
           assetBySymbol: () => USDT,

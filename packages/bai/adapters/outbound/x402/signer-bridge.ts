@@ -16,7 +16,7 @@ import {
   type UserMessage,
 } from "@tron-walletcli/plugin-sdk/domain";
 import { EvmAddress, tronHexFromHash20, tronHexToBase58 } from "@tron-walletcli/plugin-sdk/domain";
-import { resolvePrimaryType } from "@tron-walletcli/plugin-sdk/domain";
+import { resolvePrimaryType } from "../../../domain/typed-data.js";
 
 // TRON reads getAddress(); EVM reads address.
 export interface X402Wallet {

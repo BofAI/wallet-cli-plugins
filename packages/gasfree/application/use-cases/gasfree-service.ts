@@ -7,7 +7,6 @@ import {
   submitDispatchCheck,
   waitsForConfirmation,
   type ExecutionDeadline,
-  type PluginClock,
   type PluginConfig,
   type PluginGateways,
   type PluginRecipients,
@@ -62,6 +61,9 @@ interface ResolvedGasFreeToken extends GasFreeTokenConfig {
   decimals: number;
 }
 
+// Wall-clock milliseconds since the epoch.
+type Clock = () => number;
+
 export class GasFreeService {
   constructor(
     private readonly provider: GasFreeProvider,
@@ -69,7 +71,7 @@ export class GasFreeService {
     private readonly signing: PluginSigningService,
     private readonly recipients: PluginRecipients,
     private readonly config: Pick<PluginConfig, "networkBlock">,
-    private readonly clock: PluginClock,
+    private readonly clock: Clock,
     private readonly sleep: (
       milliseconds: number,
       deadline: ExecutionDeadline,
@@ -180,7 +182,7 @@ export class GasFreeService {
       receiver: recipient.address,
       value,
       maxFee: authorizedMaxFee,
-      deadline: String(BigInt(Math.floor(this.clock.now() / 1000)) + duration),
+      deadline: String(BigInt(Math.floor(this.clock() / 1000)) + duration),
       version: "1",
       nonce: addressInfo.nonce,
     };

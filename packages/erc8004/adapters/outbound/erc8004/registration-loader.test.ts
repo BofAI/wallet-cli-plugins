@@ -1,4 +1,5 @@
-import { CommandDeadline, requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { lookup } from "node:dns/promises";
 import { EventEmitter } from "node:events";
 import { request as httpRequest } from "node:http";

@@ -1,4 +1,4 @@
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { expect, it, vi } from "vitest";
 import { createServer } from "node:net";
 import { request } from "node:http";

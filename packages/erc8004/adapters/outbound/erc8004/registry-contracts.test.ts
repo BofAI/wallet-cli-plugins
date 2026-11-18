@@ -1,4 +1,4 @@
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { describe, expect, it, vi } from "vitest";
 import { Interface } from "ethers";
 import { registryContracts } from "./registry-contracts.js";

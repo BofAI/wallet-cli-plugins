@@ -12,7 +12,7 @@ import {
   type UnguardedPayer,
 } from "../../../application/services/payer-policy.js";
 import type { TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
-import { tronHexAddress } from "@tron-walletcli/plugin-sdk/domain";
+import { tronHexAddress } from "@tron-walletcli/plugin-sdk/testing";
 import { inputRef, type UserMessage } from "@tron-walletcli/plugin-sdk/domain";
 import { cliMessage } from "@tron-walletcli/plugin-sdk/cli";
 

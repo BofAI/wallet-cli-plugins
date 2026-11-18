@@ -11,7 +11,7 @@ import { GasFreeService } from "./gasfree-service.js";
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { cliMessage, FollowUpTable } from "@tron-walletcli/plugin-sdk/cli";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { type MonotonicClock } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
 import { GASFREE_FOLLOW_UPS } from "../../adapters/inbound/follow-ups.js";
@@ -186,7 +186,7 @@ function fixture(
     new PluginSigning(signers, new SigningService(gateways as never)),
     recipients as never,
     { networkBlock },
-    { now: () => now },
+    () => now,
     async (milliseconds: number) => {
       now += milliseconds;
     },
@@ -650,7 +650,7 @@ describe("GasFree submit under the command deadline", () => {
       new PluginSigning(fixtureValue.signers, new SigningService({} as never)),
       fixtureValue.recipients as never,
       { networkBlock },
-      { now: () => 1_700_000_000_000 },
+      () => 1_700_000_000_000,
     );
     vi.mocked(fixtureValue.provider.trace).mockImplementation(
       (_network, _id, check) =>

@@ -1,6 +1,5 @@
 import {
   assertSubmitAdmitted,
-  CommandDeadline,
   requestDispatchCheck,
   submitDispatchCheck,
 } from "@tron-walletcli/plugin-sdk/application";
@@ -15,6 +14,7 @@ import {
 import type { BaseUnits } from "@tron-walletcli/plugin-sdk/domain";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { supportsScheme } from "../../domain/families.js";
+import { RequestTimer } from "../services/request-timer.js";
 import {
   isPaymentDecimals,
   paymentBaseUnits,
@@ -184,7 +184,7 @@ export function freshRequestDeadlines(limitMs: number): RequestDeadlines {
       errorMessage`${inputRef("requestTimeout")} must be an integer from 0 to ${X402_MAX_REQUEST_TIMEOUT_MS}`,
     );
   return () => {
-    const deadline = new CommandDeadline(limitMs);
+    const deadline = new RequestTimer(limitMs);
     return { deadline, dispose: () => deadline.dispose() };
   };
 }

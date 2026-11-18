@@ -7,7 +7,7 @@ import { X402PaymentClient } from "./payment-client.js";
 import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
 import type { NetworkDescriptor, TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
 
 const network = { id: "eip155:8453", family: "evm", chainId: "8453" } as NetworkDescriptor;
@@ -78,7 +78,7 @@ function fixture(
     {} as never,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
     undefined,
     undefined,
   );

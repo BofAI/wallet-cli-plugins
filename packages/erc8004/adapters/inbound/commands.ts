@@ -5,7 +5,8 @@ import type {
   PluginFamilyBinding as FamilyBinding,
 } from "@tron-walletcli/plugin-sdk/cli";
 import type { AgentService } from "../../application/use-cases/agent-service.js";
-import { Schemas, addressFamilyFieldsFor } from "@tron-walletcli/plugin-sdk/cli";
+import { Schemas } from "@tron-walletcli/plugin-sdk/cli";
+import { addressFamilyFieldsFor } from "./address-fields.js";
 import {
   tronExpirationRefine,
   tronTxModeFields,

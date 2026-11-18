@@ -11,7 +11,7 @@ import { X402PaywallHttpServer } from "../../inbound/http/paywall-server.js";
 import { baiPaymentResult } from "../../../application/services/bai-payment-result.js";
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { evmTransactionChainId } from "@tron-walletcli/plugin-sdk/testing";
-import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
+import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 // Node answers the signing entry checks chain identity against.
 const signing = new SigningService({
@@ -66,7 +66,7 @@ it.each([
       {} as ProviderCatalogPort,
       {} as never,
       processBroadcastGuard,
-      { now: () => Date.now() },
+      () => Date.now(),
       {
         facilitator: new X402FacilitatorClient(facilitator as typeof fetch),
         host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
@@ -134,7 +134,7 @@ it.each([
     {} as ProviderCatalogPort,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
     {
       facilitator: new X402FacilitatorClient(facilitator),
       host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
@@ -192,7 +192,7 @@ it("pins a raw-amount roundtrip to the asset its own paywall serves", async () =
     {} as ProviderCatalogPort,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
     {
       facilitator: new X402FacilitatorClient(facilitator),
       host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
@@ -251,7 +251,7 @@ it("ends a roundtrip whose settlement hangs at the deadline and closes its liste
     {} as ProviderCatalogPort,
     {} as never,
     processBroadcastGuard,
-    { now: () => Date.now() },
+    () => Date.now(),
     {
       facilitator: new X402FacilitatorClient(facilitator),
       host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
