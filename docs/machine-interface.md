@@ -14,7 +14,7 @@ The [time limit](../../wallet-cli/ts/docs/machine-interface.md#time-limit---time
 
 - ERC-8004 metadata fetching keeps a 10 s safety cap of its own. ERC-8004 metadata is optional data: when the time limit ends while it is read, the command fails with `timeout` and returns no partial result.
 - GasFree, x402 and B.AI report an interrupted submission as described in [Out of time after a submission](#out-of-time-after-a-submission).
-- `x402 serve` applies the limit to start-up and then to each request; see [`x402 serve`](commands/x402/serve.md).
+- `x402 serve` applies the limit to start-up only; each request then has the limit of its own `--request-timeout` option; see [`x402 serve`](commands/x402/serve.md).
 
 ## Discovery
 

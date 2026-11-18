@@ -72,8 +72,6 @@ export type X402PayResult =
 export interface X402PaywallRuntime {
   readonly facilitator: X402FacilitatorPort;
   readonly host: X402PaywallHost;
-  // The resolved command duration; each request of a long-lived server gets this much (0 = no limit).
-  readonly requestTimeoutMs: number;
 }
 
 export class X402Service {
@@ -219,8 +217,14 @@ export class X402Service {
     this.payments.validateConfiguration?.(network, input);
   }
 
-  async serve(deadline: ExecutionDeadline, network: NetworkDescriptor, input: X402ServeInput) {
-    const { facilitator, host, requestTimeoutMs } = this.#paywalls();
+  // `deadline` limits start-up; each request then gets `requestTimeoutMs` (0 = no limit).
+  async serve(
+    deadline: ExecutionDeadline,
+    network: NetworkDescriptor,
+    input: X402ServeInput,
+    requestTimeoutMs: number,
+  ) {
+    const { facilitator, host } = this.#paywalls();
     const paywall = new Paywall(
       facilitator,
       paywallTerms(network, input, facilitator),

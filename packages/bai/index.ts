@@ -68,10 +68,8 @@ function x402ServiceFactory(
           ),
           createX402DaemonLog,
           services.lifetime,
-          ctx.timeoutMs,
           daemon,
         ),
-        requestTimeoutMs: ctx.timeoutMs,
       },
       approvals,
     );

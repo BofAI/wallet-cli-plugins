@@ -21,6 +21,10 @@ import type { HttpHeader } from "../../application/ports/x402-payment.js";
 import { DEFAULT_X402_FACILITATOR_URL } from "../../application/services/facilitator.js";
 import { X402_SERVE_DEFAULT_TOKEN } from "../../application/capabilities.js";
 import {
+  X402_DEFAULT_REQUEST_TIMEOUT_MS,
+  X402_MAX_REQUEST_TIMEOUT_MS,
+} from "../../application/use-cases/x402-paywall.js";
+import {
   X402_DEFAULT_VALIDITY_SECONDS,
   X402_MAX_VALIDITY_SECONDS,
 } from "../../domain/payment-terms.js";
@@ -197,6 +201,13 @@ const serveExclusive: ExclusiveGroup[] = [
   { label: "the payment token", flags: ["token", "asset"], select: "at-most-one" },
 ];
 
+// Only a server that outlives its command has a per-request limit.
+const persistentServeFields = serveFields.extend({
+  requestTimeout: integerLiteral(0, X402_MAX_REQUEST_TIMEOUT_MS)
+    .default(X402_DEFAULT_REQUEST_TIMEOUT_MS)
+    .describe("milliseconds each /pay request may take; 0 means no limit"),
+});
+
 const roundtripFields = serveFields.omit({ host: true, resourceUrl: true, daemon: true }).extend({
   gasfreeRelay: payFields.shape.gasfreeRelay,
   maxGasfreeFee: payFields.shape.maxGasfreeFee,
@@ -249,20 +260,23 @@ export function x402Commands(
     capability: "x402.serve",
     summary: "Run a local x402-protected endpoint",
     description:
-      "Run a local x402-protected endpoint. --timeout limits startup and each request's\n" +
-      "verify-and-settle; the ready server keeps running until stopped.",
-    fields: serveFields,
-    input: serveFields.superRefine(serveRefinement),
+      "Run a local x402-protected endpoint. --timeout limits startup; --request-timeout limits\n" +
+      "each request's verify-and-settle. The ready server keeps running until stopped.",
+    fields: persistentServeFields,
+    input: persistentServeFields.superRefine(serveRefinement),
     exclusive: serveExclusive,
     examples: [
       { cmd: "wallet-cli x402 serve --pay-to T... --amount 1 --token USDT --network tron" },
     ],
     run: async (ctx, network, input) => {
       if (!network) throw new Error("x402 serve requires a resolved network");
-      return serviceFor(ctx).serve(ctx.deadline, network, {
-        ...input,
-        ...(ctx.output === "text" ? { accessLog: "text" as const } : {}),
-      });
+      const { requestTimeout, ...serve } = input;
+      return serviceFor(ctx).serve(
+        ctx.deadline,
+        network,
+        { ...serve, ...(ctx.output === "text" ? { accessLog: "text" as const } : {}) },
+        requestTimeout,
+      );
     },
   } satisfies PluginCommand);
 

@@ -64,7 +64,6 @@ function fixture(failure?: "prepare" | "resolve" | "pay") {
         offer: vi.fn(),
       },
       host: { start },
-      requestTimeoutMs: 0,
     },
   );
   return { service, request, pay, close, signers, catalog, serverClose, start, facts };

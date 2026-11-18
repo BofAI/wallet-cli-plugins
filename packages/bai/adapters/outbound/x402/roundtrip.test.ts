@@ -68,7 +68,6 @@ it.each([
       processBroadcastGuard,
       {
         facilitator: new X402FacilitatorClient(facilitator as typeof fetch),
-        requestTimeoutMs: 0,
         host: new X402PaywallHttpServer(
           () => {},
           () => {},
@@ -139,7 +138,6 @@ it.each([
     processBroadcastGuard,
     {
       facilitator: new X402FacilitatorClient(facilitator),
-      requestTimeoutMs: 0,
       host: new X402PaywallHttpServer(
         () => {},
         () => {},
@@ -200,7 +198,6 @@ it("pins a raw-amount roundtrip to the asset its own paywall serves", async () =
     processBroadcastGuard,
     {
       facilitator: new X402FacilitatorClient(facilitator),
-      requestTimeoutMs: 0,
       host: new X402PaywallHttpServer(
         () => {},
         () => {},
@@ -266,7 +263,6 @@ it("ends a roundtrip whose settlement hangs at the deadline and closes its liste
         () => {},
         () => {},
       ),
-      requestTimeoutMs: 0,
     },
     undefined,
   );

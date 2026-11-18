@@ -22,7 +22,7 @@ function registerX402Commands(registry: CommandRegistry, service: X402Service): 
     registry.add({
       ...command,
       run: (ctx: never, net: never, input: never) =>
-        command.run(pluginCommandContext(ctx, 0), net, input),
+        command.run(pluginCommandContext(ctx), net, input),
     } as never);
 }
 

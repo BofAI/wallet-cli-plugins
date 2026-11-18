@@ -7,8 +7,8 @@ import type {
   X402ServerHandle,
 } from "../../../application/ports/x402-server.js";
 
-// Starts the child with `args` before this run's own arguments.
-export type DaemonLauncher = (args: readonly string[], options: ForkOptions) => ChildProcess;
+// Starts the child with `argv` as its arguments.
+export type DaemonLauncher = (argv: readonly string[], options: ForkOptions) => ChildProcess;
 
 // How this process takes part in a detached server.
 export interface DaemonRole {
@@ -19,12 +19,11 @@ export interface DaemonRole {
 }
 
 // Runs this CLI again with the same arguments as the detached child.
-function launchSelf(args: readonly string[], options: ForkOptions): ChildProcess {
+function launchSelf(argv: readonly string[], options: ForkOptions): ChildProcess {
   // Bun executables have a virtual entrypoint that cannot be forked as a script.
   const standalone =
     Boolean(process.versions.bun) &&
     /^(?:\/\$bunfs\/|[A-Za-z]:[\\/]~BUN[\\/])/.test(process.argv[1] ?? "");
-  const argv = [...args, ...process.argv.slice(2)];
   return standalone
     ? spawn(process.execPath, argv, options)
     : fork(process.argv[1]!, argv, options);
@@ -35,16 +34,14 @@ function launchSelf(args: readonly string[], options: ForkOptions): ChildProcess
 export async function startX402Daemon(
   createLog: () => Promise<X402DaemonLog>,
   startup: ExecutionDeadline,
-  timeoutMs: number,
   env: NodeJS.ProcessEnv,
   launch: DaemonLauncher = launchSelf,
 ): Promise<X402ServerHandle> {
   startup.assertActive();
   const log = await createLog();
   const logFile = log.path;
-  // The child resolves its command time limit from the global option, which the user's own
-  // --timeout, if any, repeats with the same value.
-  const child = launch(["--timeout", String(timeoutMs)], {
+  // The child resolves every global and command option from this run's arguments.
+  const child = launch(process.argv.slice(2), {
     detached: true,
     stdio: ["ignore", "ignore", log.fd, "ipc"],
     env,

@@ -92,7 +92,6 @@ it.each(
       processBroadcastGuard,
       {
         facilitator: new X402FacilitatorClient(facilitator),
-        requestTimeoutMs: 0,
         host: new X402PaywallHttpServer(
           () => {},
           () => {},

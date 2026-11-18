@@ -47,12 +47,12 @@ function exited(child: ChildProcess): Promise<void> {
   return new Promise((resolve) => child.once("exit", () => resolve()));
 }
 
-it("announces a child that reports ready and hands it the resolved duration", async () => {
+it("announces a child that reports ready, started with this run's arguments and nothing added", async () => {
   const startup = new CommandDeadline(5000);
-  const handle = await startX402Daemon(log, startup, 5000, { MARKER: "1" }, launcher("ready"));
+  const handle = await startX402Daemon(log, startup, { MARKER: "1" }, launcher("ready"));
   startup.dispose();
   expect(handle.details).toMatchObject({
-    payUrl: "--timeout 5000",
+    payUrl: process.argv.slice(2).join(" "),
     marker: "1",
     daemon: true,
     pid: children[0]!.pid,
@@ -63,7 +63,7 @@ it("announces a child that reports ready and hands it the resolved duration", as
 
 it("reports a child that exits before it is ready", async () => {
   const startup = new CommandDeadline(5000);
-  await expect(startX402Daemon(log, startup, 5000, {}, launcher("exit"))).rejects.toMatchObject({
+  await expect(startX402Daemon(log, startup, {}, launcher("exit"))).rejects.toMatchObject({
     code: "provider_error",
     details: { logFile: expect.any(String) },
   });
@@ -72,7 +72,7 @@ it("reports a child that exits before it is ready", async () => {
 
 it("stops a child that is not ready within the start-up deadline", async () => {
   const startup = new CommandDeadline(200);
-  await expect(startX402Daemon(log, startup, 200, {}, launcher("silent"))).rejects.toMatchObject({
+  await expect(startX402Daemon(log, startup, {}, launcher("silent"))).rejects.toMatchObject({
     code: "timeout",
     details: { logFile: expect.any(String) },
   });
@@ -83,7 +83,7 @@ it("stops a child that is not ready within the start-up deadline", async () => {
 it("stops a child whose ready report arrives after expiry, before the timer fires", async () => {
   let now = 0;
   const startup = new CommandDeadline(1000, 0, { now: () => now });
-  const pending = startX402Daemon(log, startup, 1000, {}, launcher("late"));
+  const pending = startX402Daemon(log, startup, {}, launcher("late"));
   now = 1001;
   await expect(pending).rejects.toMatchObject({ code: "timeout" });
   startup.dispose();
@@ -94,7 +94,7 @@ it("starts no child once the start-up deadline has run out", async () => {
   const startup = new CommandDeadline(1);
   await new Promise((resolve) => setTimeout(resolve, 5));
   const launch = vi.fn(launcher("ready"));
-  await expect(startX402Daemon(log, startup, 1, {}, launch)).rejects.toMatchObject({
+  await expect(startX402Daemon(log, startup, {}, launch)).rejects.toMatchObject({
     code: "timeout",
   });
   expect(launch).not.toHaveBeenCalled();

@@ -764,7 +764,6 @@ it("keeps the confirmed approval and pays nothing when a TRON roundtrip runs out
         () => {},
         () => {},
       ),
-      requestTimeoutMs: 0,
     },
     fake.approvals,
   );

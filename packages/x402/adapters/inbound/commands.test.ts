@@ -11,7 +11,7 @@ function registerX402Commands(registry: CommandRegistry, service: X402Service): 
     registry.add({
       ...command,
       run: (ctx: never, net: never, input: never) =>
-        command.run(pluginCommandContext(ctx, 0), net, input),
+        command.run(pluginCommandContext(ctx), net, input),
     } as never);
 }
 
@@ -249,5 +249,62 @@ describe("x402 roundtrip output", () => {
     await expect(
       roundtrip.run({} as never, { id: "eip155:56" } as never, { payTo: "p", scheme: "exact" }),
     ).resolves.toEqual({ serve: { payUrl: "u" }, pay: { settled: true } });
+  });
+});
+
+describe("x402 serve --request-timeout", () => {
+  const base = { payTo: "p", scheme: "exact" };
+
+  function commands(svc = service()) {
+    const registry = new CommandRegistry();
+    registerX402Commands(registry, svc);
+    return {
+      svc,
+      serve: registry.resolveNeutral(["x402", "serve"])!,
+      roundtrip: registry.resolveNeutral(["x402", "roundtrip"])!,
+    };
+  }
+
+  it("defaults to 90000 ms", () => {
+    const { serve } = commands();
+    expect(neutralInputSchema(serve).parse(base)).toMatchObject({ requestTimeout: 90_000 });
+  });
+
+  it.each([
+    ["0", 0],
+    ["2147483647", 2_147_483_647],
+  ])("accepts %s", (value, parsed) => {
+    const { serve } = commands();
+    expect(neutralInputSchema(serve).parse({ ...base, requestTimeout: value })).toMatchObject({
+      requestTimeout: parsed,
+    });
+  });
+
+  it.each(["2147483648", "1.5", "-1", "abc"])("refuses %s", (value) => {
+    const { serve } = commands();
+    expect(neutralInputSchema(serve).safeParse({ ...base, requestTimeout: value }).success).toBe(
+      false,
+    );
+  });
+
+  it("is not an option of roundtrip, whose server lives inside the command", () => {
+    const { roundtrip } = commands();
+    expect(Object.keys(roundtrip.fields.shape)).not.toContain("requestTimeout");
+  });
+
+  it("hands the option to the service, whatever the command's own time limit", async () => {
+    const { svc, serve } = commands();
+    const deadline = {
+      signal: new AbortController().signal,
+      remainingMs: () => 5000,
+      expired: () => false,
+      assertActive: () => {},
+    };
+    const input = neutralInputSchema(serve).parse({ ...base, requestTimeout: "7000" });
+    await serve.run({ deadline, output: "json" } as never, { id: "eip155:56" } as never, input);
+    const [, , serveInput, requestTimeoutMs] = (svc.serve as ReturnType<typeof vi.fn>).mock
+      .calls[0]!;
+    expect(requestTimeoutMs).toBe(7000);
+    expect(serveInput).not.toHaveProperty("requestTimeout");
   });
 });

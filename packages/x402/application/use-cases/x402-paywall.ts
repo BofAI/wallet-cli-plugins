@@ -172,8 +172,17 @@ function assertResourceUrl(value: string): void {
 // Gives each payment request its deadline; dispose() runs when the request ends.
 export type RequestDeadlines = () => { readonly deadline: ExecutionDeadline; dispose(): void };
 
+// Milliseconds each request of a server that outlives its command may take; 0 means no limit.
+export const X402_DEFAULT_REQUEST_TIMEOUT_MS = 90_000;
+export const X402_MAX_REQUEST_TIMEOUT_MS = 2_147_483_647;
+
 // A server that lives on: every request gets its own deadline of `limitMs` (0 = unbounded).
 export function freshRequestDeadlines(limitMs: number): RequestDeadlines {
+  if (!Number.isInteger(limitMs) || limitMs < 0 || limitMs > X402_MAX_REQUEST_TIMEOUT_MS)
+    throw new UsageError(
+      "invalid_value",
+      errorMessage`${inputRef("requestTimeout")} must be an integer from 0 to ${X402_MAX_REQUEST_TIMEOUT_MS}`,
+    );
   return () => {
     const deadline = new CommandDeadline(limitMs);
     return { deadline, dispose: () => deadline.dispose() };
