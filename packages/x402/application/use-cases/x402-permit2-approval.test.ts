@@ -1,4 +1,3 @@
-import { systemWallClock } from "@tron-walletcli/plugin-sdk/application";
 import { TronContractCalls } from "@tron-walletcli/plugin-sdk/testing";
 import { describe, expect, it, vi } from "vitest";
 import { X402Permit2Approvals } from "./x402-permit2-approval.js";
@@ -47,7 +46,7 @@ function harness(outcome: TxOutcome | Error, allowanceAfter = "1000000") {
       {
         runTron: run,
       } as unknown as TxPipeline,
-      systemWallClock,
+      () => Date.now(),
     ),
   ).approver(scope, NETWORK, FACTS);
   const request = {
@@ -241,7 +240,7 @@ describe("X402Permit2Approvals through the TRON pipeline", () => {
       new TronContractCalls(
         { get: () => gateway } as unknown as ChainGatewayProvider,
         pipeline,
-        systemWallClock,
+        () => Date.now(),
       ),
     ).approver(scope as never, NETWORK, FACTS);
     const request = {

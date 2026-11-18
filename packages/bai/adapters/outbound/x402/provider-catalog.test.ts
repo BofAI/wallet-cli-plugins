@@ -232,6 +232,7 @@ describe("provider network resolution", () => {
         catalog,
         registry,
         processBroadcastGuard,
+        { now: () => Date.now() },
       );
       for (const alias of Object.keys(config.aliases)) {
         const id = registry.resolve(alias).id;

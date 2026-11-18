@@ -78,6 +78,7 @@ function fixture(
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     undefined,
     undefined,
   );

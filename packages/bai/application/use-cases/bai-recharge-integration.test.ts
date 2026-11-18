@@ -213,6 +213,7 @@ it("previews a recipient recharge without creating an order or obtaining any sig
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     {
       facilitator: new X402FacilitatorClient(undefined),
       host: new X402PaywallHttpServer(
@@ -303,6 +304,7 @@ it("checks relay configuration before creating any preorder", async () => {
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     {
       facilitator: new X402FacilitatorClient(),
       host: new X402PaywallHttpServer(
@@ -503,6 +505,7 @@ it.each([false, true])(
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
       {
         facilitator: new X402FacilitatorClient(),
         host: {

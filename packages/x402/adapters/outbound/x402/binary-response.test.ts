@@ -51,6 +51,7 @@ function harness(
           {} as never,
           {} as never,
           processBroadcastGuard,
+          { now: () => Date.now() },
         )
       : new X402Service(
           new X402PaymentClient(challengeFetch, async () => fetcher),
@@ -58,6 +59,7 @@ function harness(
           {} as never,
           {} as never,
           processBroadcastGuard,
+          { now: () => Date.now() },
         );
   return { client, fetcher, resolver };
 }
@@ -164,6 +166,7 @@ describe("x402 response bytes", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
     const error = await rejection(client.pay(scope, net, input));
     expect(error).toMatchObject({
@@ -248,6 +251,7 @@ describe("x402 response bytes", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
     const error = await rejection(client.pay(scope, net, input));
     expect(error).toMatchObject({

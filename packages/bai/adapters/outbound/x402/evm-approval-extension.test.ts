@@ -93,6 +93,7 @@ it.each(["56", "8453"])(
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
       undefined,
       undefined,
     );
@@ -191,6 +192,7 @@ it("ends a hung EVM RPC read at the command deadline and sends no later read", a
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     undefined,
     undefined,
   );

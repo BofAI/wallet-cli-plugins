@@ -4,7 +4,6 @@ import type {
   PayerSigner,
   SignedApproval,
 } from "../contracts/x402-payer.js";
-import { systemWallClock } from "@tron-walletcli/plugin-sdk/application";
 import type {
   SignedTxOf,
   TypedDataPayload,
@@ -33,8 +32,8 @@ export interface PayerPolicy {
   readonly maxGasfreeFee?: string;
   // Decimals by family-native token address; undefined when unknown.
   readonly gasfreeFeeDecimals?: (token: string) => number | undefined;
-  // Unix seconds; defaults to the current wall clock.
-  readonly now?: () => number;
+  // Unix seconds.
+  readonly now: () => number;
   // Only approve(spender, MaxUint256) on these tokens from the payer; absent forbids signing transactions.
   readonly approveIntent?: { readonly spender: string; readonly tokens: readonly string[] };
 }
@@ -218,11 +217,10 @@ export function withPayerPolicy(payer: UnguardedPayer, policy: PayerPolicy): Pay
       }
       assertPayerMatches(payload, primaryType, payer.address, policy.family);
       assertFeeWithinCap(payload, primaryType, policy);
-      const now = policy.now ?? (() => Math.floor(systemWallClock() / 1000));
-      assertNotExpired(payload, primaryType, now());
+      assertNotExpired(payload, primaryType, policy.now());
       const signed = await payer.signTypedData(payload);
       assertSignedTheRequest(signed, primaryType);
-      assertNotExpired(payload, primaryType, now());
+      assertNotExpired(payload, primaryType, policy.now());
       return signed;
     },
     async signTransaction(tx, decoded) {

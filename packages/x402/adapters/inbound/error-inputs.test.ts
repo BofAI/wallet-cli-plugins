@@ -116,6 +116,7 @@ describe("untrusted input in text errors (WALLETCLI-SEC-002)", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
     const error = thrown(() =>
       client.prepare({ activeAccount: "missing\nFAKE_LOG" } as never, { family: "tron" } as never),
@@ -146,6 +147,7 @@ describe("x402 not-sent errors keep CLI input spelling", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
     const error = await client
       .pay(scope, net, { url: "https://api.example/resource", method: "GET", headers: [] })

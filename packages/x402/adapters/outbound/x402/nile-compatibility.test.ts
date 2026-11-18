@@ -72,6 +72,7 @@ it.each(["tron:3448148188", "tron:0xcd8690dc"])(
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
       undefined,
       undefined,
     );
@@ -176,6 +177,7 @@ it("uses the selected relay to construct and sign the final GasFree permit", asy
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     undefined,
     undefined,
   );

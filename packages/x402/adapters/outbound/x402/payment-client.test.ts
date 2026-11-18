@@ -54,6 +54,7 @@ describe("X402PaymentClient", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
 
     await expect(
@@ -99,6 +100,7 @@ describe("X402PaymentClient", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
 
     await expect(
@@ -132,6 +134,7 @@ describe("X402PaymentClient", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
 
     await expect(
@@ -170,6 +173,7 @@ describe("X402PaymentClient", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
 
     await barBroadcasts("x402 pay --dry-run", async () => {
@@ -189,6 +193,7 @@ describe("X402PaymentClient", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
     await expect(
       client.pay(scope, net, {
@@ -219,6 +224,7 @@ describe("X402PaymentClient", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
 
     const result = await client.pay(scope, net, {
@@ -258,6 +264,7 @@ describe("X402PaymentClient", () => {
         {} as never,
         {} as never,
         processBroadcastGuard,
+        { now: () => Date.now() },
       );
       await expect(
         client.pay(scope, net, {
@@ -289,6 +296,7 @@ describe("X402PaymentClient", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
     await expect(
       client.pay(scope, net, {
@@ -329,6 +337,7 @@ it.each([
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   const pending = client.pay(scope, net, {
     url: "https://example.test",
@@ -371,6 +380,7 @@ it.each([
         {} as never,
         {} as never,
         processBroadcastGuard,
+        { now: () => Date.now() },
       );
       const error = await client
         .pay(scope, net, {
@@ -420,6 +430,7 @@ it("classifies a failed settlement without a transaction hash", async () => {
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   await expect(
     client.pay(scope, net, {
@@ -454,6 +465,7 @@ it("bounds oversized 402 bodies before the SDK or signer handles them", async ()
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   await expect(
     client.pay(scope, net, { url: "https://example.test", method: "GET", headers: [] }),
@@ -487,6 +499,7 @@ it("retains settlement when the paid response is malformed JSON", async () => {
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   const error = await client
     .pay(scope, net, { url: "https://api.example/paid", method: "GET", headers: [] })
@@ -538,6 +551,7 @@ it.each([
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   const error = await client
     .pay(scope, net, { url: "https://api.example/paid", method: "GET", headers: [] })
@@ -563,6 +577,7 @@ it("retains settlement when reading the paid body exceeds its limit", async () =
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   await expect(
     client.pay(scope, net, { url: "https://api.example/paid", method: "GET", headers: [] }),
@@ -588,6 +603,7 @@ it.each(["verify", "settle"])(
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
     const error = await client
       .pay(scope, net, { url: "https://api.example/paid", method: "GET", headers: [] })
@@ -621,6 +637,7 @@ it("retains safe failed-settlement evidence from the local paywall without marki
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   const error = await client
     .pay(scope, net, { url: "https://api.example/paid", method: "GET", headers: [] })
@@ -655,6 +672,7 @@ it.each(["ECONNRESET", "ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "SECRET"])(
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
     const error = await client
       .pay(scope, net, { url: "https://api.example/paid", method: "GET", headers: [] })
@@ -687,6 +705,7 @@ it.each([
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   await expect(
     client.pay(scope, net, { url: "https://example.test/a", method: "GET", headers: [] }),
@@ -707,6 +726,7 @@ it("carries Retry-After seconds on an endpoint rate limit", async () => {
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   await expect(
     client.pay(scope, net, { url: "https://example.test/a", method: "GET", headers: [] }),
@@ -726,6 +746,7 @@ it.each(["tron:3448148188", "tron:0xcd8690dc"])(
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
     await expect(
       client.pay(
@@ -776,6 +797,7 @@ it.each([
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   await expect(
     client.pay(scope, net, {
@@ -825,6 +847,7 @@ it.each([
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   await expect(
     client.pay(scope, net, {
@@ -873,6 +896,7 @@ it("does not resolve or prepare a payer or invoke a paid factory for a free resp
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   await expect(
     service.pay(scope, net, { url: "https://example.test", method: "GET", headers: [] }),
@@ -906,6 +930,7 @@ it.each(["preview", "payer-failure", "payment-failure"])(
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
     try {
       const result = service.pay(scope, net, {

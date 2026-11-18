@@ -60,9 +60,11 @@ it.each([null, "0x1234", []])(
 // The production payer: the application's policy around the signer, then the SDK bridge.
 const bridged = (
   payer: UnguardedPayer,
-  policy: PayerPolicy & Omit<X402WalletOptions, "signTransaction" | "feeCapped">,
+  policy: Omit<PayerPolicy, "now"> &
+    Partial<Pick<PayerPolicy, "now">> &
+    Omit<X402WalletOptions, "signTransaction" | "feeCapped">,
 ) =>
-  toX402Wallet(withPayerPolicy(payer, policy), {
+  toX402Wallet(withPayerPolicy(payer, { now: () => Math.floor(Date.now() / 1000), ...policy }), {
     ...policy,
     signTransaction: policy.family === "evm" ? signEvmPaymentTransaction : signTronPermit2Approval,
     feeCapped: policy.maxGasfreeFee !== undefined || policy.maxGasfreeFeeRaw !== undefined,

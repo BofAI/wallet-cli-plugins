@@ -61,6 +61,7 @@ it("reports the installed SDK's GasFree shortfall before signing, without a wall
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   await expect(
     client.pay(

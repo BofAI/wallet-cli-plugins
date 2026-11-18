@@ -90,6 +90,7 @@ it.each(
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
       {
         facilitator: new X402FacilitatorClient(facilitator),
         host: new X402PaywallHttpServer(

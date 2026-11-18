@@ -1,4 +1,3 @@
-import { systemWallClock } from "@tron-walletcli/plugin-sdk/application";
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
 import { TronContractCalls } from "@tron-walletcli/plugin-sdk/testing";
 import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
@@ -209,6 +208,7 @@ it.each(["sufficient", "auto", "sponsored", "reverted", "recheck-fails", "expire
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
       undefined,
       fake.approvals,
     );
@@ -363,6 +363,7 @@ it.each([
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     undefined,
     undefined,
   );
@@ -502,6 +503,7 @@ describe("x402 TRON auto approve keeps its evidence", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
       undefined,
       fakeApprovals().approvals,
     );
@@ -577,6 +579,7 @@ describe("x402 TRON auto approve keeps its evidence", () => {
         {} as never,
         {} as never,
         processBroadcastGuard,
+        { now: () => Date.now() },
         undefined,
         fakeApprovals().approvals,
       );
@@ -640,6 +643,7 @@ describe("x402 TRON auto approve keeps its evidence", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
       undefined,
       fakeApprovals().approvals,
     );
@@ -697,6 +701,7 @@ it("reports the SDK's default $1 ceiling as amount_exceeds_limit before anything
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     undefined,
     undefined,
   );
@@ -758,6 +763,7 @@ it("keeps the confirmed approval and pays nothing when a TRON roundtrip runs out
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     {
       facilitator: new X402FacilitatorClient(facilitator),
       host: new X402PaywallHttpServer(
@@ -844,6 +850,7 @@ it("ends a hung TRON SDK read at the command deadline and refuses every later SD
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     undefined,
     fakeApprovals().approvals,
   );
@@ -924,6 +931,7 @@ it("names a sent approval whose confirmation the command deadline ended", async 
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     undefined,
     approvals,
   );
@@ -1017,7 +1025,7 @@ describe("x402 TRON approval through the real approval pipeline", () => {
       new TronContractCalls(
         { get: () => gateway } as never,
         new TxPipeline(signers, new SigningService({} as never)),
-        systemWallClock,
+        () => Date.now(),
       ),
     );
     const client = new X402Service(
@@ -1026,6 +1034,7 @@ describe("x402 TRON approval through the real approval pipeline", () => {
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
       undefined,
       approvals,
     );

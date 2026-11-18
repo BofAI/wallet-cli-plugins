@@ -125,6 +125,7 @@ async function payEvm(asset: string, input: Partial<X402PayRequest>): Promise<Ou
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
       undefined,
       undefined,
     ).pay(
@@ -191,6 +192,7 @@ async function payTron(
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
       undefined,
       undefined,
     ).pay(

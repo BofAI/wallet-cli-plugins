@@ -65,6 +65,7 @@ it.each([
       {} as ProviderCatalogPort,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
       {
         facilitator: new X402FacilitatorClient(facilitator as typeof fetch),
         host: new X402PaywallHttpServer(
@@ -131,6 +132,7 @@ it.each([
     {} as ProviderCatalogPort,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     {
       facilitator: new X402FacilitatorClient(facilitator),
       host: new X402PaywallHttpServer(
@@ -191,6 +193,7 @@ it("pins a raw-amount roundtrip to the asset its own paywall serves", async () =
     {} as ProviderCatalogPort,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     {
       facilitator: new X402FacilitatorClient(facilitator),
       host: new X402PaywallHttpServer(
@@ -252,6 +255,7 @@ it("ends a roundtrip whose settlement hangs at the deadline and closes its liste
     {} as ProviderCatalogPort,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
     {
       facilitator: new X402FacilitatorClient(facilitator),
       host: new X402PaywallHttpServer(

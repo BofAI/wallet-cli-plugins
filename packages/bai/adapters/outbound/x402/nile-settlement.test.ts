@@ -162,6 +162,7 @@ it.each([true, false])(
       {} as never,
       {} as never,
       processBroadcastGuard,
+      { now: () => Date.now() },
       undefined,
       undefined,
     );

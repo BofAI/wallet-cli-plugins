@@ -48,6 +48,7 @@ function x402ServiceFactory(
       catalog,
       services.networks,
       services.broadcastGuard,
+      services.clock,
       {
         facilitator,
         host: new ManagedX402Server(

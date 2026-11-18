@@ -15,7 +15,11 @@ import { CommandDeadline } from "@tron-walletcli/plugin-sdk/application";
 const NETWORK = { id: "eip155:56", family: "evm", chainId: "56" } as never;
 const TOKEN = "0x55d398326f99059fF775485246999027B3197955";
 const PERMIT2 = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
-const POLICY: PayerPolicy = { family: "evm", approveIntent: { spender: PERMIT2, tokens: [TOKEN] } };
+const POLICY: PayerPolicy = {
+  family: "evm",
+  now: () => Math.floor(Date.now() / 1000),
+  approveIntent: { spender: PERMIT2, tokens: [TOKEN] },
+};
 const APPROVE = { token: TOKEN, valueWei: "0", unlimitedApproveSpender: PERMIT2 };
 
 // The fake device signs with this key, so the signing service's check of a device reply passes.

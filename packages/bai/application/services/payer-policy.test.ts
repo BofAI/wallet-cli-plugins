@@ -4,8 +4,10 @@ import type { DecodedEvmApprove } from "../contracts/x402-payer.js";
 
 const TOKEN = "0x55d398326f99059fF775485246999027B3197955";
 const PERMIT2 = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
+const NOW = () => Math.floor(Date.now() / 1000);
 const EVM_POLICY: PayerPolicy = {
   family: "evm",
+  now: NOW,
   approveIntent: { spender: PERMIT2, tokens: [TOKEN] },
 };
 const APPROVE: DecodedEvmApprove = {
@@ -25,7 +27,10 @@ describe("withPayerPolicy", () => {
     const payer = payerOf();
 
     await expect(
-      withPayerPolicy(payer, { family: "tron" }).signTransaction({ txID: "ab" } as never, APPROVE),
+      withPayerPolicy(payer, { family: "tron", now: NOW }).signTransaction(
+        { txID: "ab" } as never,
+        APPROVE,
+      ),
     ).rejects.toMatchObject({ code: "signed_payload_mismatch" });
     expect(payer.signTransaction).not.toHaveBeenCalled();
   });
@@ -38,7 +43,7 @@ describe("withPayerPolicy", () => {
   });
 
   it.each<[string, PayerPolicy, DecodedEvmApprove]>([
-    ["no approve was requested", { family: "evm" }, APPROVE],
+    ["no approve was requested", { family: "evm", now: NOW }, APPROVE],
     ["a token outside the payment tokens", EVM_POLICY, { ...APPROVE, token: PERMIT2 }],
     ["a contract creation", EVM_POLICY, { valueWei: "0", unlimitedApproveSpender: PERMIT2 }],
     ["a native value", EVM_POLICY, { ...APPROVE, valueWei: "1" }],

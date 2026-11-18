@@ -47,6 +47,7 @@ function fixture(
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   const pay = (dryRun = false) =>
     client.pay(
@@ -111,6 +112,7 @@ it("rejects a registered token precision override before HTTP or signing", async
     {} as never,
     {} as never,
     processBroadcastGuard,
+    { now: () => Date.now() },
   );
   await expect(
     client.pay({ emit: vi.fn() } as never, network as never, {

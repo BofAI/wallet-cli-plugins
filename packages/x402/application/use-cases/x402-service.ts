@@ -29,6 +29,7 @@ import {
 } from "@tron-walletcli/plugin-sdk/application";
 import type {
   BroadcastGuard,
+  PluginClock,
   PluginNetworks,
   TransactionScope,
 } from "@tron-walletcli/plugin-sdk/application";
@@ -82,6 +83,7 @@ export class X402Service {
     private readonly networks: Pick<PluginNetworks, "resolve">,
     // Checked before the payment is submitted.
     private readonly guard: BroadcastGuard,
+    private readonly clock: PluginClock,
     private readonly paywalls?: X402PaywallRuntime,
     private readonly approvals?: Pick<X402Permit2Approvals, "approver">,
   ) {}
@@ -137,6 +139,7 @@ export class X402Service {
         if (dryRun) return resource.inspection;
         payer = createPayerSigner(this.signing, scope, network, {
           family: network.family,
+          now: () => Math.floor(this.clock.now() / 1000),
           ...(maxGasfreeFeeRaw === undefined ? {} : { maxGasfreeFeeRaw }),
           ...(maxGasfreeFee === undefined ? {} : { maxGasfreeFee }),
           gasfreeFeeDecimals: (token) => facts.tokenDecimals(token),

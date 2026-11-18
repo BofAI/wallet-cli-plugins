@@ -57,6 +57,7 @@ function fixture(failure?: "prepare" | "resolve" | "pay") {
     catalog,
     { resolve: vi.fn() },
     processBroadcastGuard,
+    { now: () => Date.now() },
     {
       facilitator: {
         assetBySymbol: () => ({ symbol: "USDT", address: "0xasset", decimals: 6 }),
@@ -242,6 +243,7 @@ describe("payer limits", () => {
       {} as ProviderCatalogPort,
       { resolve: vi.fn() },
       processBroadcastGuard,
+      { now: () => Date.now() },
     );
     return { service, request, pay, close };
   }
