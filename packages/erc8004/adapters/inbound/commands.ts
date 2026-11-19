@@ -1,6 +1,6 @@
 import { agentReceiptText, agentShowText, operatorCheckText } from "./render.js";
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type { Command, FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { Command, FamilyCommand, FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
 import type { AgentService } from "../../application/use-cases/agent-service.js";
 import { Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { addressFamilyFieldsFor } from "./address-fields.js";
@@ -42,7 +42,7 @@ const uri = z
 const address = Schemas.address();
 
 // A command without its family handlers, which need the service.
-type AgentCommand = Omit<Extract<Command, { families: unknown }>, "families">;
+type AgentCommand = Omit<FamilyCommand, "families">;
 
 const tronWriteFields = z.object({
   feeLimit: Schemas.positiveIntString()
@@ -65,7 +65,6 @@ function writeCommand(
 ): AgentCommand {
   return {
     path: ["erc8004", verb],
-    network: "optional",
     wallet: "optional",
     auth: "conditional",
     broadcasts: true,
@@ -82,7 +81,6 @@ function writeCommand(
 
 export const showCommand: AgentCommand = {
   path: ["erc8004", "show"],
-  network: "optional",
   wallet: "none",
   auth: "none",
   capability: "erc8004.identity.read",
@@ -165,7 +163,6 @@ export const operatorRemoveCommand = writeCommand(
 
 export const operatorCheckCommand: AgentCommand = {
   path: ["erc8004", "operator-check"],
-  network: "optional",
   wallet: "none",
   auth: "none",
   capability: "erc8004.identity.read",

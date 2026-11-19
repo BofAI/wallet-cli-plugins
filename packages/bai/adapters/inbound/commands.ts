@@ -115,7 +115,6 @@ export function baiRechargeCommand(
   return {
     path: ["bai", "recharge"],
     formatText: baiRechargeText,
-    network: "optional",
     wallet: "optional",
     auth: "conditional",
     broadcasts: true,

@@ -6,7 +6,6 @@ import { GasFreeFormatters } from "./render.js";
 
 export const gasFreeInfoCommand = (service: GasFreeService): Command => ({
   path: ["gasfree", "info"],
-  network: "optional",
   wallet: "optional",
   auth: "none",
   capability: "gasfree.info",
@@ -48,7 +47,6 @@ const transferFields = z.object({
 
 export const gasFreeTransferCommand = (service: GasFreeService): Command => ({
   path: ["gasfree", "transfer"],
-  network: "optional",
   wallet: "optional",
   auth: "conditional",
   broadcasts: true,
@@ -86,7 +84,6 @@ const traceFields = z.object({
 
 export const gasFreeTraceCommand = (service: GasFreeService): Command => ({
   path: ["gasfree", "trace"],
-  network: "optional",
   wallet: "none",
   auth: "none",
   capability: "gasfree.trace",
