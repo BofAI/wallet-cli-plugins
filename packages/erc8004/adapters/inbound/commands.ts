@@ -1,6 +1,6 @@
 import { agentReceiptText, agentShowText, operatorCheckText } from "./render.js";
 import { z } from "@tron-walletcli/plugin-sdk/cli";
-import type { PluginCommand, PluginFamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
+import type { Command, FamilyHandler } from "@tron-walletcli/plugin-sdk/cli";
 import type { AgentService } from "../../application/use-cases/agent-service.js";
 import { Schemas } from "@tron-walletcli/plugin-sdk/cli";
 import { addressFamilyFieldsFor } from "./address-fields.js";
@@ -42,7 +42,7 @@ const uri = z
 const address = Schemas.address();
 
 // A command without its family handlers, which need the service.
-type AgentCommand = Omit<Extract<PluginCommand, { families: unknown }>, "families">;
+type AgentCommand = Omit<Extract<Command, { families: unknown }>, "families">;
 
 const tronWriteFields = z.object({
   feeLimit: Schemas.positiveIntString()
@@ -184,10 +184,10 @@ export const operatorCheckCommand: AgentCommand = {
 
 function handler(
   family: ChainFamily,
-  run: PluginFamilyHandler["run"],
+  run: FamilyHandler["run"],
   addressFields: string[] = [],
   write = false,
-): PluginFamilyHandler {
+): FamilyHandler {
   const writeFields = write ? WRITE_FIELDS[family] : undefined;
   return {
     run,
@@ -195,7 +195,7 @@ function handler(
     ...(addressFields.length ? { refine: addressFamilyFieldsFor(family, ...addressFields) } : {}),
   };
 }
-export function showEvmHandler(service: AgentService): PluginFamilyHandler {
+export function showEvmHandler(service: AgentService): FamilyHandler {
   return handler(
     "evm",
     async (ctx, net, input) => {
@@ -207,7 +207,7 @@ export function showEvmHandler(service: AgentService): PluginFamilyHandler {
     false,
   );
 }
-export function showTronHandler(service: AgentService): PluginFamilyHandler {
+export function showTronHandler(service: AgentService): FamilyHandler {
   return handler(
     "tron",
     async (ctx, net, input) => {
@@ -219,19 +219,19 @@ export function showTronHandler(service: AgentService): PluginFamilyHandler {
     false,
   );
 }
-export function registerEvmHandler(service: AgentService): PluginFamilyHandler {
+export function registerEvmHandler(service: AgentService): FamilyHandler {
   return handler("evm", async (ctx, net, input) => service.register(ctx, net, input), [], true);
 }
-export function registerTronHandler(service: AgentService): PluginFamilyHandler {
+export function registerTronHandler(service: AgentService): FamilyHandler {
   return handler("tron", async (ctx, net, input) => service.register(ctx, net, input), [], true);
 }
-export function updateEvmHandler(service: AgentService): PluginFamilyHandler {
+export function updateEvmHandler(service: AgentService): FamilyHandler {
   return handler("evm", async (ctx, net, input) => service.update(ctx, net, input), [], true);
 }
-export function updateTronHandler(service: AgentService): PluginFamilyHandler {
+export function updateTronHandler(service: AgentService): FamilyHandler {
   return handler("tron", async (ctx, net, input) => service.update(ctx, net, input), [], true);
 }
-export function transferEvmHandler(service: AgentService): PluginFamilyHandler {
+export function transferEvmHandler(service: AgentService): FamilyHandler {
   return handler(
     "evm",
     async (ctx, net, input) => service.transfer(ctx, net, input),
@@ -239,7 +239,7 @@ export function transferEvmHandler(service: AgentService): PluginFamilyHandler {
     true,
   );
 }
-export function transferTronHandler(service: AgentService): PluginFamilyHandler {
+export function transferTronHandler(service: AgentService): FamilyHandler {
   return handler(
     "tron",
     async (ctx, net, input) => service.transfer(ctx, net, input),
@@ -247,7 +247,7 @@ export function transferTronHandler(service: AgentService): PluginFamilyHandler 
     true,
   );
 }
-export function approveEvmHandler(service: AgentService): PluginFamilyHandler {
+export function approveEvmHandler(service: AgentService): FamilyHandler {
   return handler(
     "evm",
     async (ctx, net, input) => service.approve(ctx, net, input),
@@ -255,7 +255,7 @@ export function approveEvmHandler(service: AgentService): PluginFamilyHandler {
     true,
   );
 }
-export function approveTronHandler(service: AgentService): PluginFamilyHandler {
+export function approveTronHandler(service: AgentService): FamilyHandler {
   return handler(
     "tron",
     async (ctx, net, input) => service.approve(ctx, net, input),
@@ -263,7 +263,7 @@ export function approveTronHandler(service: AgentService): PluginFamilyHandler {
     true,
   );
 }
-export function operatorAddEvmHandler(service: AgentService): PluginFamilyHandler {
+export function operatorAddEvmHandler(service: AgentService): FamilyHandler {
   return handler(
     "evm",
     async (ctx, net, input) => service.operatorAdd(ctx, net, input),
@@ -271,7 +271,7 @@ export function operatorAddEvmHandler(service: AgentService): PluginFamilyHandle
     true,
   );
 }
-export function operatorAddTronHandler(service: AgentService): PluginFamilyHandler {
+export function operatorAddTronHandler(service: AgentService): FamilyHandler {
   return handler(
     "tron",
     async (ctx, net, input) => service.operatorAdd(ctx, net, input),
@@ -279,7 +279,7 @@ export function operatorAddTronHandler(service: AgentService): PluginFamilyHandl
     true,
   );
 }
-export function operatorRemoveEvmHandler(service: AgentService): PluginFamilyHandler {
+export function operatorRemoveEvmHandler(service: AgentService): FamilyHandler {
   return handler(
     "evm",
     async (ctx, net, input) => service.operatorRemove(ctx, net, input),
@@ -287,7 +287,7 @@ export function operatorRemoveEvmHandler(service: AgentService): PluginFamilyHan
     true,
   );
 }
-export function operatorRemoveTronHandler(service: AgentService): PluginFamilyHandler {
+export function operatorRemoveTronHandler(service: AgentService): FamilyHandler {
   return handler(
     "tron",
     async (ctx, net, input) => service.operatorRemove(ctx, net, input),
@@ -295,7 +295,7 @@ export function operatorRemoveTronHandler(service: AgentService): PluginFamilyHa
     true,
   );
 }
-export function operatorCheckEvmHandler(service: AgentService): PluginFamilyHandler {
+export function operatorCheckEvmHandler(service: AgentService): FamilyHandler {
   return handler(
     "evm",
     async (ctx, net, input) =>
@@ -304,7 +304,7 @@ export function operatorCheckEvmHandler(service: AgentService): PluginFamilyHand
     false,
   );
 }
-export function operatorCheckTronHandler(service: AgentService): PluginFamilyHandler {
+export function operatorCheckTronHandler(service: AgentService): FamilyHandler {
   return handler(
     "tron",
     async (ctx, net, input) =>
@@ -315,7 +315,7 @@ export function operatorCheckTronHandler(service: AgentService): PluginFamilyHan
 }
 
 // Every ERC-8004 command, with its handler per family, in registration order.
-export function erc8004Commands(service: AgentService): PluginCommand[] {
+export function erc8004Commands(service: AgentService): Command[] {
   return (
     [
       [showCommand, showTronHandler, showEvmHandler],

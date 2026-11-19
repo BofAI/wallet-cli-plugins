@@ -1,6 +1,6 @@
-import type { PluginHost } from "@tron-walletcli/plugin-sdk";
+import type { Host } from "@tron-walletcli/plugin-sdk";
 import type { HostServices } from "@tron-walletcli/plugin-sdk/application";
-import type { PluginCommandContext } from "@tron-walletcli/plugin-sdk/cli";
+import type { CommandContext } from "@tron-walletcli/plugin-sdk/cli";
 import { networkBlock, type NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { gasfreeNetworkConfig, type GasFreeNetworkConfig } from "./domain/network.js";
 import { X402FacilitatorClient } from "./adapters/outbound/x402/facilitator-client.js";
@@ -28,7 +28,7 @@ function x402ServiceFactory(
   services: HostServices,
   facilitator: X402FacilitatorClient,
   daemon: DaemonRole,
-): (ctx: PluginCommandContext) => X402Service {
+): (ctx: CommandContext) => X402Service {
   const payments = new X402PaymentClient(undefined, undefined, {
     gasfreeApiKey: services.config.credential("gasfreeApiKey"),
     gasfreeApiSecret: services.config.credential("gasfreeApiSecret"),
@@ -57,7 +57,7 @@ function x402ServiceFactory(
     );
 }
 
-export function register(host: PluginHost): void {
+export function register(host: Host): void {
   const facilitator = new X402FacilitatorClient();
   // A detached `x402 serve` runs this CLI again; the variable marks that child.
   const serviceFor = x402ServiceFactory(host.services, facilitator, {

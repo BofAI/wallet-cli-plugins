@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../../application/use-cases/x402-service.js";
 import { expect, it, vi } from "vitest";
 import { X402PaymentClient } from "./payment-client.js";
@@ -43,7 +43,7 @@ function fixture(
   );
   const client = new X402Service(
     new X402PaymentClient(fetcher),
-    new PluginSigning({ resolve, assertCanSign: vi.fn() } as never as never, {} as never),
+    new HostSigning({ resolve, assertCanSign: vi.fn() } as never as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -108,7 +108,7 @@ it("rejects a registered token precision override before HTTP or signing", async
   const resolve = vi.fn();
   const client = new X402Service(
     new X402PaymentClient(fetcher),
-    new PluginSigning({ resolve } as never as never, {} as never),
+    new HostSigning({ resolve } as never as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,

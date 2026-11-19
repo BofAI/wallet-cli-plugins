@@ -1,4 +1,4 @@
-import type { ExecutionDeadline, PluginGateways } from "@tron-walletcli/plugin-sdk/application";
+import type { ExecutionDeadline, Gateways } from "@tron-walletcli/plugin-sdk/application";
 import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { AbiCoder, Interface, id, toBeHex, zeroPadValue } from "ethers";
@@ -89,7 +89,7 @@ function harness(
   const gateways = {
     get: (_network: NetworkDescriptor, family: "evm" | "tron") =>
       family === "evm" ? evmGateway : tronGateway,
-  } as unknown as PluginGateways;
+  } as unknown as Gateways;
   return { registry: new SdkAgentRegistry(contracts, gateways), calls };
 }
 
@@ -244,7 +244,7 @@ it.each(["evm", "tron"] as const)(
     const call = vi.fn();
     const registry = new SdkAgentRegistry(
       { [family]: { call } } as unknown as AgentContractPorts,
-      {} as PluginGateways,
+      {} as Gateways,
     );
     call.mockRejectedValueOnce({ details: { revertData: nonexistent } });
     await expect(

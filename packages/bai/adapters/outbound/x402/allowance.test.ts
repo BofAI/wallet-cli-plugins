@@ -1,6 +1,6 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
 import { TronContractCalls } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../../application/use-cases/x402-service.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Wallet, Interface } from "ethers";
@@ -193,7 +193,7 @@ it.each(["sufficient", "auto", "sponsored", "reverted", "recheck-fails", "expire
     });
     const client = new X402Service(
       new X402PaymentClient(fetcher),
-      new PluginSigning(
+      new HostSigning(
         {
           assertCanSign() {},
           resolve: () => ({
@@ -353,7 +353,7 @@ it.each([
   });
   const client = new X402Service(
     new X402PaymentClient(fetcher),
-    new PluginSigning(
+    new HostSigning(
       {
         assertCanSign() {},
         resolve: () => ({ kind: "software", address, sign, signTypedData }),
@@ -493,7 +493,7 @@ describe("x402 TRON auto approve keeps its evidence", () => {
     );
     const client = new X402Service(
       new X402PaymentClient(fetcher),
-      new PluginSigning(
+      new HostSigning(
         {
           assertCanSign() {},
           resolve: () => ({ kind: "software", address, sign, signTypedData }),
@@ -569,7 +569,7 @@ describe("x402 TRON auto approve keeps its evidence", () => {
       });
       const client = new X402Service(
         new X402PaymentClient(fetcher),
-        new PluginSigning(
+        new HostSigning(
           {
             assertCanSign() {},
             resolve: () => ({ kind: "software", address, sign, signTypedData }),
@@ -633,7 +633,7 @@ describe("x402 TRON auto approve keeps its evidence", () => {
     });
     const client = new X402Service(
       new X402PaymentClient(fetcher),
-      new PluginSigning(
+      new HostSigning(
         {
           assertCanSign() {},
           resolve: () => ({ kind: "software", address, sign, signTypedData }),
@@ -691,7 +691,7 @@ it("reports the SDK's default $1 ceiling as amount_exceeds_limit before anything
   );
   const client = new X402Service(
     new X402PaymentClient(fetcher),
-    new PluginSigning(
+    new HostSigning(
       {
         assertCanSign() {},
         resolve: () => ({ kind: "software", address, sign, signTypedData }),
@@ -753,7 +753,7 @@ it("keeps the confirmed approval and pays nothing when a TRON roundtrip runs out
   });
   const service = new X402Service(
     new X402PaymentClient(),
-    new PluginSigning(
+    new HostSigning(
       {
         assertCanSign() {},
         resolve: () => ({ kind: "software", address, signTypedData }),
@@ -837,7 +837,7 @@ it("ends a hung TRON SDK read at the command deadline and refuses every later SD
   );
   const client = new X402Service(
     new X402PaymentClient(fetcher),
-    new PluginSigning(
+    new HostSigning(
       {
         assertCanSign() {},
         resolve: () => ({ kind: "software", address, sign: vi.fn(), signTypedData }),
@@ -918,7 +918,7 @@ it("names a sent approval whose confirmation the command deadline ended", async 
   };
   const client = new X402Service(
     new X402PaymentClient(fetcher),
-    new PluginSigning(
+    new HostSigning(
       {
         assertCanSign() {},
         resolve: () => ({ kind: "software", address, sign: vi.fn(), signTypedData }),
@@ -1027,7 +1027,7 @@ describe("x402 TRON approval through the real approval pipeline", () => {
     );
     const client = new X402Service(
       new X402PaymentClient(fetcher),
-      new PluginSigning(signers as never, signing),
+      new HostSigning(signers as never, signing),
       {} as never,
       {} as never,
       processBroadcastGuard,

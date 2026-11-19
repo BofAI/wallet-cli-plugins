@@ -7,9 +7,9 @@ import {
   submitDispatchCheck,
   waitsForConfirmation,
   type ExecutionDeadline,
-  type PluginGateways,
-  type PluginRecipients,
-  type PluginSigningService,
+  type Gateways,
+  type Recipients,
+  type SigningService,
   type TransactionScope,
 } from "@tron-walletcli/plugin-sdk/application";
 import {
@@ -64,9 +64,9 @@ type Clock = () => number;
 export class GasFreeService {
   constructor(
     private readonly provider: GasFreeProvider,
-    private readonly gateways: PluginGateways,
-    private readonly signing: PluginSigningService,
-    private readonly recipients: PluginRecipients,
+    private readonly gateways: Gateways,
+    private readonly signing: SigningService,
+    private readonly recipients: Recipients,
     private readonly clock: Clock,
     private readonly sleep: (
       milliseconds: number,

@@ -3,7 +3,7 @@ import { ExecutionError } from "@tron-walletcli/plugin-sdk/domain";
 import {
   DeadlineExpiredError,
   type ExecutionDeadline,
-  type PluginLifetime,
+  type Lifetime,
 } from "@tron-walletcli/plugin-sdk/application";
 import type {
   X402ListenOptions,
@@ -17,7 +17,7 @@ const ROUTES = ["/health", "/.well-known/x402", "/pay"];
 
 // Serves one paywall over loopback HTTP: /health, /.well-known/x402 and /pay.
 export class X402PaywallHttpServer implements X402PaywallHost {
-  constructor(private readonly log: PluginLifetime["log"]) {}
+  constructor(private readonly log: Lifetime["log"]) {}
 
   async start(
     paywall: X402Paywall,

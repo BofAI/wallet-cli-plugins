@@ -8,7 +8,7 @@ import type { Signer } from "@tron-walletcli/plugin-sdk/testing";
 import type { TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
 import { WalletError } from "@tron-walletcli/plugin-sdk/domain";
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import type { PayerPolicy } from "./payer-policy.js";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
@@ -54,7 +54,7 @@ const signingOn = (chainId: string | undefined) =>
   } as never);
 
 const payerFor = (signers: SignerResolver, s = scope(), signing = signingOn("56")) =>
-  createPayerSigner(new PluginSigning(signers, signing), s, NETWORK, POLICY);
+  createPayerSigner(new HostSigning(signers, signing), s, NETWORK, POLICY);
 
 const PAYLOAD: TypedDataPayload = {
   domain: { name: "x402" },

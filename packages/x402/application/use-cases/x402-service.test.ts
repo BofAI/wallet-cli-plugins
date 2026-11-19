@@ -1,4 +1,4 @@
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -54,7 +54,7 @@ function fixture(failure?: "prepare" | "resolve" | "pay") {
   }));
   const service = new X402Service(
     { request, facts },
-    new PluginSigning(signers as never, {} as never),
+    new HostSigning(signers as never, {} as never),
     catalog,
     { resolve: vi.fn() },
     processBroadcastGuard,
@@ -240,7 +240,7 @@ describe("payer limits", () => {
     };
     const service = new X402Service(
       { request, facts: () => ({ tokenDecimals: () => decimals }) },
-      new PluginSigning(signers as never, {} as never),
+      new HostSigning(signers as never, {} as never),
       {} as ProviderCatalogPort,
       { resolve: vi.fn() },
       processBroadcastGuard,
@@ -445,7 +445,7 @@ describe("X402Service.serve", () => {
     });
     const service = new X402Service(
       {} as never,
-      new PluginSigning({} as never, {} as never),
+      new HostSigning({} as never, {} as never),
       {} as ProviderCatalogPort,
       { resolve: vi.fn() },
       processBroadcastGuard,

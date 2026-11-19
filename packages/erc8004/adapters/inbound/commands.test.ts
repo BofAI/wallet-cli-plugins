@@ -2,12 +2,12 @@ import { errorEnvelope } from "@tron-walletcli/plugin-sdk/testing";
 import type { UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import { resolveAgentId } from "../../domain/agent.js";
 import { describe, expect, it } from "vitest";
-import { addPluginCommand, CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
+import { addCommand, CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
 import type { AgentService } from "../../application/use-cases/agent-service.js";
 import { erc8004Commands } from "./commands.js";
 
 function registerAgentCommands(registry: CommandRegistry, agents: AgentService) {
-  for (const command of erc8004Commands(agents)) addPluginCommand(registry, command);
+  for (const command of erc8004Commands(agents)) addCommand(registry, command);
 }
 
 describe("ERC-8004 command surface", () => {

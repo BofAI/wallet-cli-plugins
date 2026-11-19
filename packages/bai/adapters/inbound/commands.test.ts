@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { addPluginCommand, CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
+import { addCommand, CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
 import { baiCommands, baiRechargeCommand } from "./commands.js";
 import type { BaiService } from "../../application/use-cases/bai-service.js";
 
 function registerBaiCommands(registry: CommandRegistry, service: BaiService): void {
-  addPluginCommand(
+  addCommand(
     registry,
     baiRechargeCommand(() => service, "k"),
   );
-  for (const command of baiCommands(() => service)) addPluginCommand(registry, command);
+  for (const command of baiCommands(() => service)) addCommand(registry, command);
 }
 
 function service(): BaiService {

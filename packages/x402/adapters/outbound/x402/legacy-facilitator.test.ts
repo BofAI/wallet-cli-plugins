@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { afterEach, expect, it, vi } from "vitest";
 import { Wallet } from "ethers";
 import { TronWeb, providers } from "tronweb";
@@ -86,7 +86,7 @@ it.each(
     };
     const service = new X402Service(
       new X402PaymentClient(),
-      new PluginSigning(signers as never as never, signing),
+      new HostSigning(signers as never as never, signing),
       {} as never,
       {} as never,
       processBroadcastGuard,

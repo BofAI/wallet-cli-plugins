@@ -1,8 +1,8 @@
 import { endedByDeadline, requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import type { ExecutionDeadline } from "@tron-walletcli/plugin-sdk/application";
 import type {
-  PluginAccounts,
-  PluginGateways as ChainGatewayProvider,
+  Accounts,
+  Gateways as ChainGatewayProvider,
 } from "@tron-walletcli/plugin-sdk/application";
 import type {
   BaiRechargeApi,
@@ -60,7 +60,7 @@ export class BaiService {
     private readonly rechargeConfig?: BaiRechargeConfig,
     private readonly reportDelay?: BaiReportDelay,
     private readonly gateways?: ChainGatewayProvider,
-    private readonly accounts?: PluginAccounts,
+    private readonly accounts?: Accounts,
   ) {}
 
   async recharge(

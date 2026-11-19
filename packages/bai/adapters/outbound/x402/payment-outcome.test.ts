@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../../application/use-cases/x402-service.js";
 import { BaiRechargeFlow } from "../../../application/use-cases/bai-recharge-flow.js";
 import { afterEach, expect, it } from "vitest";
@@ -75,7 +75,7 @@ function fixture(
   };
   const service = new X402Service(
     new X402PaymentClient(fetcher as typeof fetch),
-    new PluginSigning(resolver as never, signing),
+    new HostSigning(resolver as never, signing),
     {} as never,
     {} as never,
     processBroadcastGuard,

@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../../application/use-cases/x402-service.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -47,7 +47,7 @@ function harness(
     mode === "free"
       ? new X402Service(
           new X402PaymentClient(fetcher),
-          new PluginSigning(resolver as never, {} as never),
+          new HostSigning(resolver as never, {} as never),
           {} as never,
           {} as never,
           processBroadcastGuard,
@@ -55,7 +55,7 @@ function harness(
         )
       : new X402Service(
           new X402PaymentClient(challengeFetch, async () => fetcher),
-          new PluginSigning(resolver as never, {} as never),
+          new HostSigning(resolver as never, {} as never),
           {} as never,
           {} as never,
           processBroadcastGuard,
@@ -162,7 +162,7 @@ describe("x402 response bytes", () => {
     );
     const client = new X402Service(
       new X402PaymentClient(fetcher),
-      new PluginSigning(resolver as never, {} as never),
+      new HostSigning(resolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -247,7 +247,7 @@ describe("x402 response bytes", () => {
         challengeFetch,
         async () => async () => new Response(body, { headers }),
       ),
-      new PluginSigning(resolver as never, {} as never),
+      new HostSigning(resolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,

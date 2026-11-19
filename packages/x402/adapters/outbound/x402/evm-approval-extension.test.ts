@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../../application/use-cases/x402-service.js";
 import { afterEach, expect, it, vi } from "vitest";
 import { Interface, Transaction, Wallet } from "ethers";
@@ -78,7 +78,7 @@ it.each(["56", "8453"])(
     });
     const client = new X402Service(
       new X402PaymentClient(fetcher),
-      new PluginSigning(
+      new HostSigning(
         {
           assertCanSign() {},
           resolve: () => ({
@@ -183,7 +183,7 @@ it("ends a hung EVM RPC read at the command deadline and sends no later read", a
   const sign = vi.fn((tx: UnsignedTx) => evmSignStrategy.sign(wallet.privateKey, tx));
   const client = new X402Service(
     new X402PaymentClient(fetcher),
-    new PluginSigning(
+    new HostSigning(
       {
         assertCanSign() {},
         resolve: () => ({

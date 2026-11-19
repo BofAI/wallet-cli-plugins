@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
 import { x402Commands } from "./commands.js";
-import { addPluginCommand } from "@tron-walletcli/plugin-sdk/testing";
+import { addCommand } from "@tron-walletcli/plugin-sdk/testing";
 import { neutralInputSchema, parseInputSchema } from "@tron-walletcli/plugin-sdk/testing";
 
 // Registers the plugin's commands as the host does.
 function registerX402Commands(registry: CommandRegistry, service: never): void {
-  for (const command of x402Commands(() => service)) addPluginCommand(registry, command);
+  for (const command of x402Commands(() => service)) addCommand(registry, command);
 }
 
 const registry = new CommandRegistry();

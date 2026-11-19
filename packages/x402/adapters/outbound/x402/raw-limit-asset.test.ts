@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../../application/use-cases/x402-service.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Wallet } from "ethers";
@@ -121,7 +121,7 @@ async function payEvm(asset: string, input: Partial<X402PayRequest>): Promise<Ou
   try {
     out.result = await new X402Service(
       new X402PaymentClient(fetcher),
-      new PluginSigning(signers as never, signing),
+      new HostSigning(signers as never, signing),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -188,7 +188,7 @@ async function payTron(
   try {
     out.result = await new X402Service(
       new X402PaymentClient(fetcher),
-      new PluginSigning(signers as never, signing),
+      new HostSigning(signers as never, signing),
       {} as never,
       {} as never,
       processBroadcastGuard,

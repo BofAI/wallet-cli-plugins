@@ -7,9 +7,9 @@ import {
 import { integerLiteral, rawPaymentAmount, paymentAmount } from "./payment-values.js";
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import {
-  type PluginCommand,
-  type PluginCommandContext,
-  type PluginFamilyHandler,
+  type Command,
+  type CommandContext,
+  type FamilyHandler,
 } from "@tron-walletcli/plugin-sdk/cli";
 import type { BaiService } from "../../application/use-cases/bai-service.js";
 import { isBaiTxHash } from "../../domain/chains.js";
@@ -64,9 +64,9 @@ const rechargeFields = z.object({
 
 // `apiKey` is the configured B.AI credential.
 function baiRechargeHandler(
-  serviceFor: (ctx: PluginCommandContext) => BaiService,
+  serviceFor: (ctx: CommandContext) => BaiService,
   apiKey: string | undefined,
-): PluginFamilyHandler {
+): FamilyHandler {
   return {
     refine: (input, ctx) => {
       let amount: ReturnType<typeof baiRechargeAmount>;
@@ -108,9 +108,9 @@ function baiRechargeHandler(
 
 // One recharge command for TRON and EVM networks.
 export function baiRechargeCommand(
-  serviceFor: (ctx: PluginCommandContext) => BaiService,
+  serviceFor: (ctx: CommandContext) => BaiService,
   apiKey: string | undefined,
-): PluginCommand {
+): Command {
   const handler = baiRechargeHandler(serviceFor, apiKey);
   return {
     path: ["bai", "recharge"],
@@ -148,10 +148,8 @@ export function baiRechargeCommand(
 }
 
 // The neutral B.AI commands in registration order.
-export function baiCommands(
-  serviceFor: (ctx: PluginCommandContext) => BaiService,
-): PluginCommand[] {
-  const commands: PluginCommand[] = [];
+export function baiCommands(serviceFor: (ctx: CommandContext) => BaiService): Command[] {
+  const commands: Command[] = [];
 
   const reportFields = z.object({
     txHash: z.string().max(66).describe("existing transaction hash from the original recharge"),
@@ -209,7 +207,7 @@ export function baiCommands(
       });
       return serviceFor(ctx).rechargeReport(ctx.deadline, input);
     },
-  } satisfies PluginCommand);
+  } satisfies Command);
 
   const empty = z.object({});
   commands.push({
@@ -228,7 +226,7 @@ export function baiCommands(
       ctx.emit({ type: "activity", message: "Fetching B.AI credit balance and usage summary…" });
       return serviceFor(ctx).usage(ctx.deadline);
     },
-  } satisfies PluginCommand);
+  } satisfies Command);
 
   const usageListFields = listFields.extend({
     cursor: z
@@ -252,7 +250,7 @@ export function baiCommands(
       ctx.emit({ type: "activity", message: "Fetching B.AI usage records…" });
       return serviceFor(ctx).usageList(ctx.deadline, input);
     },
-  } satisfies PluginCommand);
+  } satisfies Command);
 
   commands.push({
     path: ["bai", "recharge-orders"],
@@ -273,6 +271,6 @@ export function baiCommands(
       for (const warning of warnings ?? []) context.warn(warning);
       return result;
     },
-  } satisfies PluginCommand);
+  } satisfies Command);
   return commands;
 }

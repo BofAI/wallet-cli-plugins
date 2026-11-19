@@ -2,14 +2,11 @@ import { CliError, TransportError, UsageError } from "@tron-walletcli/plugin-sdk
 import type { ChainFamily } from "@tron-walletcli/plugin-sdk/domain";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { PayerSigner } from "../contracts/x402-payer.js";
-import type {
-  PluginSigningService,
-  TransactionScope,
-} from "@tron-walletcli/plugin-sdk/application";
+import type { SigningService, TransactionScope } from "@tron-walletcli/plugin-sdk/application";
 import { withPayerPolicy, type PayerPolicy } from "./payer-policy.js";
 
 export type PayerSigning = Pick<
-  PluginSigningService,
+  SigningService,
   "assertCanSign" | "prepare" | "signerAddress" | "sign"
 >;
 

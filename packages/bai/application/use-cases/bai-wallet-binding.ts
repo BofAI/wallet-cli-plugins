@@ -1,9 +1,6 @@
 import { assertSubmitAdmitted, submitDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import { randomBytes } from "node:crypto";
-import type {
-  PluginSigningService,
-  TransactionScope,
-} from "@tron-walletcli/plugin-sdk/application";
+import type { SigningService, TransactionScope } from "@tron-walletcli/plugin-sdk/application";
 import type { BaiRechargeApi } from "../ports/bai-recharge.js";
 import { UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
@@ -21,7 +18,7 @@ export function requireBaiChain(network: NetworkDescriptor): string {
 // Caller must check live binding status and signing credentials first.
 export class BaiWalletBinding {
   constructor(
-    private readonly signing: Pick<PluginSigningService, "sign">,
+    private readonly signing: Pick<SigningService, "sign">,
     private readonly now: () => number = Date.now,
     private readonly nonce: () => string = () => randomBytes(16).toString("hex"),
   ) {}

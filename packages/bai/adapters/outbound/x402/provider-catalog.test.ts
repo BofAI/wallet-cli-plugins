@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { describe, expect, it, vi } from "vitest";
@@ -229,7 +229,7 @@ describe("provider network resolution", () => {
       const catalog = new X402ProviderCatalog(async () => Response.json({ version: 1, providers }));
       const service = new X402Service(
         {} as never,
-        new PluginSigning({} as never as never, {} as never),
+        new HostSigning({} as never as never, {} as never),
         catalog,
         registry,
         processBroadcastGuard,

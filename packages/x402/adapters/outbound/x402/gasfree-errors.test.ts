@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../../application/use-cases/x402-service.js";
 import { expect, it, vi } from "vitest";
 import { x402Client, wrapFetchWithPayment } from "@bankofai/x402-fetch";
@@ -54,7 +54,7 @@ it("reports the installed SDK's GasFree shortfall before signing, without a wall
   );
   const client = new X402Service(
     new X402PaymentClient(fetcher, async () => wrapFetchWithPayment(fetcher, sdk)),
-    new PluginSigning(
+    new HostSigning(
       { assertCanSign: vi.fn(), resolve: () => ({ address: payer }) } as never as never,
       {} as never,
     ),

@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { X402FacilitatorClient } from "../../adapters/outbound/x402/facilitator-client.js";
 import { X402PaywallHttpServer } from "../../adapters/inbound/http/paywall-server.js";
 import { paywallTerms } from "./x402-paywall.js";
@@ -209,7 +209,7 @@ it("previews a recipient recharge without creating an order or obtaining any sig
   };
   const payments = new X402Service(
     new X402PaymentClient(),
-    new PluginSigning(signing as never as never, {} as never),
+    new HostSigning(signing as never as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -297,7 +297,7 @@ it("checks relay configuration before creating any preorder", async () => {
   const api = { createOrder: vi.fn(), reportTxHash: vi.fn() };
   const payments = new X402Service(
     new X402PaymentClient(),
-    new PluginSigning({} as never as never, {} as never),
+    new HostSigning({} as never as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -495,7 +495,7 @@ it.each([false, true])(
     });
     const payments = new X402Service(
       { request, facts: () => ({ tokenDecimals: () => 18 }) },
-      new PluginSigning({ prepare } as never as never, {} as never),
+      new HostSigning({ prepare } as never as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,

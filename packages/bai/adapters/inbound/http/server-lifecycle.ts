@@ -1,5 +1,5 @@
 import { startX402Daemon, type DaemonRole } from "./daemon.js";
-import type { ExecutionDeadline, PluginLifetime } from "@tron-walletcli/plugin-sdk/application";
+import type { ExecutionDeadline, Lifetime } from "@tron-walletcli/plugin-sdk/application";
 import type { X402DaemonLog, X402ServerHandle } from "../../../application/ports/x402-server.js";
 import type {
   X402ListenOptions,
@@ -12,7 +12,7 @@ export class ManagedX402Server implements X402PaywallHost {
   constructor(
     private readonly server: X402PaywallHost,
     private readonly createDaemonLog: () => Promise<X402DaemonLog>,
-    private readonly lifetime: Pick<PluginLifetime, "keepAlive" | "startDetached">,
+    private readonly lifetime: Pick<Lifetime, "keepAlive" | "startDetached">,
     private readonly role: DaemonRole,
   ) {}
   async start(

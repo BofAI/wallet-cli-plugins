@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../../application/use-cases/x402-service.js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Wallet } from "ethers";
@@ -68,7 +68,7 @@ it.each(["tron:3448148188", "tron:0xcd8690dc"])(
       .mockResolvedValueOnce(new Response("ok"));
     const client = new X402Service(
       new X402PaymentClient(fetcher),
-      new PluginSigning(signers as never as never, signing),
+      new HostSigning(signers as never as never, signing),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -173,7 +173,7 @@ it("uses the selected relay to construct and sign the final GasFree permit", asy
   });
   const client = new X402Service(
     new X402PaymentClient(fetcher),
-    new PluginSigning(signers as never as never, signing),
+    new HostSigning(signers as never as never, signing),
     {} as never,
     {} as never,
     processBroadcastGuard,

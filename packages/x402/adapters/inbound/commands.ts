@@ -13,8 +13,8 @@ import { z } from "@tron-walletcli/plugin-sdk/cli";
 import {
   sanitizeText,
   type ExclusiveGroup,
-  type PluginCommand,
-  type PluginCommandContext,
+  type Command,
+  type CommandContext,
 } from "@tron-walletcli/plugin-sdk/cli";
 import type { X402Service } from "../../application/use-cases/x402-service.js";
 import type { HttpHeader } from "../../application/ports/x402-payment.js";
@@ -129,7 +129,7 @@ const payCommand = {
       cmd: "wallet-cli x402 pay https://service.example/task --method POST --body '{}' --network tron",
     },
   ],
-} satisfies Omit<Extract<PluginCommand, { run: unknown }>, "run">;
+} satisfies Omit<Extract<Command, { run: unknown }>, "run">;
 
 const listFields = z.object({
   limit: integerLiteral(1, 200).default(20).describe("maximum providers to return"),
@@ -218,10 +218,8 @@ const PROVIDER_GLOBALS =
   "provider commands do not accept --account; --network is only a provider-list filter";
 
 // The x402 commands in registration order; `serviceFor` builds the service for one command run.
-export function x402Commands(
-  serviceFor: (ctx: PluginCommandContext) => X402Service,
-): PluginCommand[] {
-  const commands: PluginCommand[] = [];
+export function x402Commands(serviceFor: (ctx: CommandContext) => X402Service): Command[] {
+  const commands: Command[] = [];
   commands.push({
     ...payCommand,
     run: async (ctx, network, input) => {
@@ -272,7 +270,7 @@ export function x402Commands(
       const { requestTimeout, ...serve } = input;
       return serviceFor(ctx).serve(ctx.deadline, network, serve, requestTimeout);
     },
-  } satisfies PluginCommand);
+  } satisfies Command);
 
   commands.push({
     path: ["x402", "roundtrip"],
@@ -299,7 +297,7 @@ export function x402Commands(
       });
       return { serve, pay };
     },
-  } satisfies PluginCommand);
+  } satisfies Command);
 
   commands.push({
     path: ["x402", "provider-list"],
@@ -316,7 +314,7 @@ export function x402Commands(
     ],
     run: async (ctx, _network, input) =>
       providerResult(ctx, serviceFor(ctx).providerList(ctx.deadline, input)),
-  } satisfies PluginCommand);
+  } satisfies Command);
 
   for (const [verb, summary, run] of [
     [
@@ -348,7 +346,7 @@ export function x402Commands(
       examples: [{ cmd: `wallet-cli x402 ${verb} defillama` }],
       run: async (ctx, _network, input) =>
         providerResult(ctx, run(serviceFor(ctx), ctx.deadline, input.provider)),
-    } satisfies PluginCommand);
+    } satisfies Command);
   }
 
   const empty = z.object({});
@@ -362,7 +360,7 @@ export function x402Commands(
     fields: empty,
     examples: [{ cmd: "wallet-cli x402 update-catalog" }],
     run: async (ctx) => providerResult(ctx, serviceFor(ctx).providerUpdate(ctx.deadline)),
-  } satisfies PluginCommand);
+  } satisfies Command);
   return commands;
 }
 
@@ -376,7 +374,7 @@ function headerFields(lines: readonly string[]): HttpHeader[] {
 }
 
 async function requestBody(
-  ctx: PluginCommandContext,
+  ctx: CommandContext,
   inline?: string,
   path?: string,
 ): Promise<string | Uint8Array | undefined> {
@@ -401,7 +399,7 @@ function checkedBody(body: Uint8Array, source: string): Uint8Array {
   return body;
 }
 
-async function providerResult(ctx: PluginCommandContext, pending: Promise<{ warnings?: unknown }>) {
+async function providerResult(ctx: CommandContext, pending: Promise<{ warnings?: unknown }>) {
   ctx.emit({ type: "activity", message: "Loading provider catalog data…" });
   const { warnings, ...data } = await pending;
   // Sanitize remote warnings; the diagnostic channel bypasses the result renderer.

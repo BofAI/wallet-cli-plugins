@@ -2,14 +2,14 @@ import type { DispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import { describe, expect, it, vi } from "vitest";
 import { ChainError, TransportError } from "@tron-walletcli/plugin-sdk/domain";
 import type { GasFreeProvider } from "../ports/gasfree-provider.js";
-import type { PluginGateways } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways } from "@tron-walletcli/plugin-sdk/application";
 import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
 import type { TransactionScope } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { SignedGasFreeAuthorization } from "../../domain/types.js";
 import { GasFreeService } from "./gasfree-service.js";
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { type MonotonicClock } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
@@ -151,7 +151,7 @@ function fixture(
   };
   const gateways = {
     get: () => gateway,
-  } as unknown as PluginGateways;
+  } as unknown as Gateways;
   const signer = {
     kind: "software" as const,
     address: OWNER,
@@ -176,7 +176,7 @@ function fixture(
   const service = new GasFreeService(
     provider,
     gateways,
-    new PluginSigning(signers, new SigningService(gateways as never)),
+    new HostSigning(signers, new SigningService(gateways as never)),
     recipients as never,
     () => now,
     async (milliseconds: number) => {
@@ -638,8 +638,8 @@ describe("GasFree submit under the command deadline", () => {
           getTokenInfo: async () => ({ symbol: "USDT", decimals: 6 }),
           getTrc20Balance: async () => "100000000",
         }),
-      } as unknown as PluginGateways,
-      new PluginSigning(fixtureValue.signers, new SigningService({} as never)),
+      } as unknown as Gateways,
+      new HostSigning(fixtureValue.signers, new SigningService({} as never)),
       fixtureValue.recipients as never,
       () => 1_700_000_000_000,
     );

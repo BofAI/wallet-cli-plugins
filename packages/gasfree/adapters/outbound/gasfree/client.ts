@@ -5,11 +5,7 @@ import {
   parse as parseLosslessJson,
   stringify as stringifyLosslessJson,
 } from "lossless-json";
-import type {
-  BroadcastGuard,
-  DispatchCheck,
-  PluginConfig,
-} from "@tron-walletcli/plugin-sdk/application";
+import type { BroadcastGuard, DispatchCheck, Config } from "@tron-walletcli/plugin-sdk/application";
 import {
   ChainError,
   CliError,
@@ -42,7 +38,7 @@ type Fetch = typeof globalThis.fetch;
 // Never retry transfer submissions.
 export class GasFreeClient implements GasFreeProvider {
   constructor(
-    private readonly config: PluginConfig,
+    private readonly config: Config,
     private readonly guard: BroadcastGuard,
     private readonly fetchImpl: Fetch = globalThis.fetch,
     private readonly clock: () => number = () => Date.now(),

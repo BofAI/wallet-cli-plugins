@@ -27,7 +27,7 @@ import {
 } from "@tron-walletcli/plugin-sdk/application";
 import type {
   BroadcastGuard,
-  PluginNetworks,
+  Networks,
   TransactionScope,
 } from "@tron-walletcli/plugin-sdk/application";
 import type { Clock } from "../contracts/clock.js";
@@ -78,7 +78,7 @@ export class X402Service {
     private readonly payments: X402PaymentPort,
     private readonly signing: PayerSigning,
     private readonly catalog: ProviderCatalogPort,
-    private readonly networks: Pick<PluginNetworks, "resolve">,
+    private readonly networks: Pick<Networks, "resolve">,
     // Checked before the payment is submitted.
     private readonly guard: BroadcastGuard,
     private readonly clock: Clock,

@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { expect, it, vi } from "vitest";
 import { createServer } from "node:net";
 import { X402Service } from "../../../application/use-cases/x402-service.js";
@@ -61,7 +61,7 @@ it.each([
     });
     const service = new X402Service(
       new X402PaymentClient(),
-      new PluginSigning(resolver as never, signing),
+      new HostSigning(resolver as never, signing),
       {} as ProviderCatalogPort,
       {} as never,
       processBroadcastGuard,
@@ -125,7 +125,7 @@ it.each([
   };
   const service = new X402Service(
     new X402PaymentClient(),
-    new PluginSigning(resolver as never, signing),
+    new HostSigning(resolver as never, signing),
     {} as ProviderCatalogPort,
     {} as never,
     processBroadcastGuard,
@@ -183,7 +183,7 @@ it("pins a raw-amount roundtrip to the asset its own paywall serves", async () =
     );
   const service = new X402Service(
     new X402PaymentClient(),
-    new PluginSigning(resolver as never, signing),
+    new HostSigning(resolver as never, signing),
     {} as ProviderCatalogPort,
     {} as never,
     processBroadcastGuard,
@@ -236,7 +236,7 @@ it("ends a roundtrip whose settlement hangs at the deadline and closes its liste
       : new Promise<Response>(() => {});
   const service = new X402Service(
     new X402PaymentClient(),
-    new PluginSigning(
+    new HostSigning(
       {
         assertCanSign: vi.fn(),
         resolve: () => ({ address: payer, kind: "software", signTypedData }),

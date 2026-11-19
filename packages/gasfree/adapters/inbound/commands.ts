@@ -1,10 +1,10 @@
-import { z, type PluginCommand } from "@tron-walletcli/plugin-sdk/cli";
+import { z, type Command } from "@tron-walletcli/plugin-sdk/cli";
 import { isZeroAmount } from "@tron-walletcli/plugin-sdk/domain";
 import type { GasFreeService } from "../../application/use-cases/gasfree-service.js";
 import { GASFREE_DEFAULT_TOKEN } from "../../application/capabilities.js";
 import { GasFreeFormatters } from "./render.js";
 
-export const gasFreeInfoCommand = (service: GasFreeService): PluginCommand => ({
+export const gasFreeInfoCommand = (service: GasFreeService): Command => ({
   path: ["gasfree", "info"],
   network: "optional",
   wallet: "optional",
@@ -46,7 +46,7 @@ const transferFields = z.object({
     ),
 });
 
-export const gasFreeTransferCommand = (service: GasFreeService): PluginCommand => ({
+export const gasFreeTransferCommand = (service: GasFreeService): Command => ({
   path: ["gasfree", "transfer"],
   network: "optional",
   wallet: "optional",
@@ -84,7 +84,7 @@ const traceFields = z.object({
     .describe("trace id returned by `gasfree transfer`"),
 });
 
-export const gasFreeTraceCommand = (service: GasFreeService): PluginCommand => ({
+export const gasFreeTraceCommand = (service: GasFreeService): Command => ({
   path: ["gasfree", "trace"],
   network: "optional",
   wallet: "none",

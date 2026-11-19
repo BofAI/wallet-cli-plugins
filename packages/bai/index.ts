@@ -1,6 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
-import type { PluginHost } from "@tron-walletcli/plugin-sdk";
-import type { PluginCommandContext } from "@tron-walletcli/plugin-sdk/cli";
+import type { Host } from "@tron-walletcli/plugin-sdk";
+import type { CommandContext } from "@tron-walletcli/plugin-sdk/cli";
 import type { HostServices } from "@tron-walletcli/plugin-sdk/application";
 import { networkBlock, type NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { gasfreeNetworkConfig, type GasFreeNetworkConfig } from "./domain/network.js";
@@ -38,7 +38,7 @@ function x402ServiceFactory(
   services: HostServices,
   facilitator: X402FacilitatorClient = new X402FacilitatorClient(),
   daemon: DaemonRole = NO_DAEMON,
-): (ctx: PluginCommandContext) => X402Service {
+): (ctx: CommandContext) => X402Service {
   const payments = new X402PaymentClient(undefined, undefined, {
     gasfreeApiKey: services.config.credential("gasfreeApiKey"),
     gasfreeApiSecret: services.config.credential("gasfreeApiSecret"),
@@ -67,12 +67,12 @@ function x402ServiceFactory(
     );
 }
 
-export function register(host: PluginHost): void {
+export function register(host: Host): void {
   const { services } = host;
   const credentials = { baiApiKey: services.config.credential("baiApiKey") };
   const x402For = x402ServiceFactory(services);
   // B.AI pays through x402; both are built for the command run.
-  const serviceFor = (ctx: PluginCommandContext) =>
+  const serviceFor = (ctx: CommandContext) =>
     new BaiService(
       new BaiClient(credentials),
       () => new Date(),

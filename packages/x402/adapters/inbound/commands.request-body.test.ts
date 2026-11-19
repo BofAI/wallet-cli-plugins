@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Readable } from "node:stream";
 import { createServer } from "node:http";
@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
 import { x402Commands } from "./commands.js";
-import { addPluginCommand } from "@tron-walletcli/plugin-sdk/testing";
+import { addCommand } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../application/use-cases/x402-service.js";
 import { X402PaymentClient } from "../outbound/x402/payment-client.js";
 import { StreamManager } from "@tron-walletcli/plugin-sdk/testing";
@@ -18,7 +18,7 @@ import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
 
 // Registers the plugin's commands as the host does.
 function registerX402Commands(registry: CommandRegistry, service: X402Service): void {
-  for (const command of x402Commands(() => service)) addPluginCommand(registry, command);
+  for (const command of x402Commands(() => service)) addCommand(registry, command);
 }
 
 const network = { id: "eip155:56", family: "evm", chainId: "56" } as NetworkDescriptor;
@@ -111,7 +111,7 @@ describe.each(["file", "stdin"])("x402 request bytes from %s", (source) => {
       if (!address || typeof address === "string") throw new Error("missing server port");
       const client = new X402Service(
         new X402PaymentClient(globalThis.fetch, retry ? async () => paidFetch : undefined),
-        new PluginSigning(resolver as never, {} as never),
+        new HostSigning(resolver as never, {} as never),
         {} as never,
         {} as never,
         processBroadcastGuard,
@@ -150,7 +150,7 @@ describe.each(["file", "stdin"])("x402 request bytes from %s", (source) => {
       const result = command(
         new X402Service(
           new X402PaymentClient(fetcher),
-          new PluginSigning({} as never as never, {} as never),
+          new HostSigning({} as never as never, {} as never),
           {} as never,
           {} as never,
           processBroadcastGuard,
@@ -183,7 +183,7 @@ it("keeps inline --body as text", async () => {
   await command(
     new X402Service(
       new X402PaymentClient(fetcher),
-      new PluginSigning({} as never as never, {} as never),
+      new HostSigning({} as never as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,

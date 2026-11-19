@@ -10,7 +10,7 @@ import {
 } from "@tron-walletcli/plugin-sdk/domain";
 import type {
   ContractParameter,
-  PluginTronCalls,
+  TronCalls,
   TransactionScope,
 } from "@tron-walletcli/plugin-sdk/application";
 import type {
@@ -25,7 +25,7 @@ const APPROVE = "approve(address,uint256)";
 
 // The payment is signed only after the approval is confirmed and the allowance has landed.
 export class X402Permit2Approvals {
-  constructor(private readonly calls: PluginTronCalls) {}
+  constructor(private readonly calls: TronCalls) {}
 
   approver(
     scope: TransactionScope,

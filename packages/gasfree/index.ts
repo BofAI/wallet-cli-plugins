@@ -1,4 +1,4 @@
-import type { PluginHost } from "@tron-walletcli/plugin-sdk";
+import type { Host } from "@tron-walletcli/plugin-sdk";
 import { GasFreeClient } from "./adapters/outbound/gasfree/client.js";
 import { GasFreeService } from "./application/use-cases/gasfree-service.js";
 import { GASFREE_CAPABILITIES } from "./application/capabilities.js";
@@ -9,7 +9,7 @@ import {
   gasFreeTransferCommand,
 } from "./adapters/inbound/commands.js";
 
-export function register(host: PluginHost): void {
+export function register(host: Host): void {
   const { services } = host;
   const service = new GasFreeService(
     new GasFreeClient(services.config, services.broadcastGuard),

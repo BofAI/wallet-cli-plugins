@@ -8,12 +8,12 @@ import {
   AtomicFileStore,
   CommandRegistry,
   Keystore,
-  PluginSigning,
+  HostSigning,
   SignerResolver,
   StreamManager,
   createOutputFormatter,
   normalizeCliError,
-  addPluginCommand,
+  addCommand,
   processBroadcastGuard,
 } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../application/use-cases/x402-service.js";
@@ -23,7 +23,7 @@ import { x402Commands } from "./commands.js";
 
 // Registers the plugin's commands as the host does.
 function registerX402Commands(registry: CommandRegistry, service: never): void {
-  for (const command of x402Commands(() => service)) addPluginCommand(registry, command);
+  for (const command of x402Commands(() => service)) addCommand(registry, command);
 }
 
 function thrown(action: () => unknown): CliError {
@@ -107,7 +107,7 @@ describe("untrusted input in text errors (WALLETCLI-SEC-002)", () => {
     const resolver = new SignerResolver(keystore, {} as never, {} as never);
     const client = new X402Service(
       new X402PaymentClient(),
-      new PluginSigning(resolver as never, {} as never),
+      new HostSigning(resolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -135,10 +135,7 @@ describe("x402 not-sent errors keep CLI input spelling", () => {
     );
     const client = new X402Service(
       new X402PaymentClient(fetcher),
-      new PluginSigning(
-        { resolve: vi.fn(), assertCanSign: vi.fn() } as never as never,
-        {} as never,
-      ),
+      new HostSigning({ resolve: vi.fn(), assertCanSign: vi.fn() } as never as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,

@@ -1,5 +1,5 @@
 import { ExecutionError } from "@tron-walletcli/plugin-sdk/domain";
-import type { ExecutionDeadline, PluginLifetime } from "@tron-walletcli/plugin-sdk/application";
+import type { ExecutionDeadline, Lifetime } from "@tron-walletcli/plugin-sdk/application";
 import type {
   X402DaemonLog,
   X402ServeDetails,
@@ -7,7 +7,7 @@ import type {
 } from "../../../application/ports/x402-server.js";
 
 // Starts a detached copy of this CLI as the child.
-export type DaemonLauncher = PluginLifetime["startDetached"];
+export type DaemonLauncher = Lifetime["startDetached"];
 
 // How this process takes part in a detached server.
 export interface DaemonRole {

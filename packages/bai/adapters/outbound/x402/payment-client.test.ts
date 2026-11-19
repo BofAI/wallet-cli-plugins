@@ -1,5 +1,5 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
-import { PluginSigning } from "@tron-walletcli/plugin-sdk/testing";
+import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { barBroadcasts } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../../application/use-cases/x402-service.js";
 import { describe, expect, it, vi } from "vitest";
@@ -51,7 +51,7 @@ describe("X402PaymentClient", () => {
     );
     const client = new X402Service(
       new X402PaymentClient(fetcher as typeof fetch),
-      new PluginSigning(localResolver as never, {} as never),
+      new HostSigning(localResolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -97,7 +97,7 @@ describe("X402PaymentClient", () => {
     );
     const client = new X402Service(
       new X402PaymentClient(fetcher as typeof fetch),
-      new PluginSigning(localResolver as never, {} as never),
+      new HostSigning(localResolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -131,7 +131,7 @@ describe("X402PaymentClient", () => {
     const factory = vi.fn(async () => paidFetch as typeof fetch);
     const client = new X402Service(
       new X402PaymentClient(challengeFetch, factory),
-      new PluginSigning(resolver as never, {} as never),
+      new HostSigning(resolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -170,7 +170,7 @@ describe("X402PaymentClient", () => {
     const factory = vi.fn(async () => paidFetch as typeof fetch);
     const client = new X402Service(
       new X402PaymentClient(challengeFetch, factory),
-      new PluginSigning(resolver as never, {} as never),
+      new HostSigning(resolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -190,7 +190,7 @@ describe("X402PaymentClient", () => {
     const factory = vi.fn();
     const client = new X402Service(
       new X402PaymentClient(challengeFetch, factory),
-      new PluginSigning(resolver as never, {} as never),
+      new HostSigning(resolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -221,7 +221,7 @@ describe("X402PaymentClient", () => {
         challengeFetch,
         vi.fn(async () => paidFetch as typeof fetch),
       ),
-      new PluginSigning(resolver as never, {} as never),
+      new HostSigning(resolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -261,7 +261,7 @@ describe("X402PaymentClient", () => {
           fetcher as typeof fetch,
           vi.fn(async () => paidFetch as typeof fetch),
         ),
-        new PluginSigning(localResolver as never, {} as never),
+        new HostSigning(localResolver as never, {} as never),
         {} as never,
         {} as never,
         processBroadcastGuard,
@@ -293,7 +293,7 @@ describe("X402PaymentClient", () => {
     });
     const client = new X402Service(
       new X402PaymentClient(fetcher as typeof fetch),
-      new PluginSigning(resolver as never, {} as never),
+      new HostSigning(resolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -334,7 +334,7 @@ it.each([
           },
         }),
     ),
-    new PluginSigning(resolver as never, {} as never),
+    new HostSigning(resolver as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -377,7 +377,7 @@ it.each([
               },
             }),
         ),
-        new PluginSigning(resolver as never, {} as never),
+        new HostSigning(resolver as never, {} as never),
         {} as never,
         {} as never,
         processBroadcastGuard,
@@ -427,7 +427,7 @@ it("classifies a failed settlement without a transaction hash", async () => {
           },
         }),
     ),
-    new PluginSigning(resolver as never, {} as never),
+    new HostSigning(resolver as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -462,7 +462,7 @@ it("bounds oversized 402 bodies before the SDK or signer handles them", async ()
           { status: 402 },
         ),
     ),
-    new PluginSigning(local as never, {} as never),
+    new HostSigning(local as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -496,7 +496,7 @@ it("retains settlement when the paid response is malformed JSON", async () => {
   );
   const client = new X402Service(
     new X402PaymentClient(challengeFetch, async () => paidFetch),
-    new PluginSigning(resolver as never, {} as never),
+    new HostSigning(resolver as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -548,7 +548,7 @@ it.each([
   });
   const client = new X402Service(
     new X402PaymentClient(challengeFetch, async () => paidFetch),
-    new PluginSigning(resolver as never, {} as never),
+    new HostSigning(resolver as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -574,7 +574,7 @@ it("retains settlement when reading the paid body exceeds its limit", async () =
   });
   const client = new X402Service(
     new X402PaymentClient(challengeFetch, async () => async () => response),
-    new PluginSigning(resolver as never, {} as never),
+    new HostSigning(resolver as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -600,7 +600,7 @@ it.each(["verify", "settle"])(
             { status: 502 },
           ),
       ),
-      new PluginSigning(resolver as never, {} as never),
+      new HostSigning(resolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -634,7 +634,7 @@ it("retains safe failed-settlement evidence from the local paywall without marki
           { status: 502 },
         ),
     ),
-    new PluginSigning(resolver as never, {} as never),
+    new HostSigning(resolver as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -669,7 +669,7 @@ it.each(["ECONNRESET", "ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "SECRET"])(
             { status: 502 },
           ),
       ),
-      new PluginSigning(resolver as never, {} as never),
+      new HostSigning(resolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -702,7 +702,7 @@ it.each([
   const resolve = vi.fn();
   const client = new X402Service(
     new X402PaymentClient(fetcher),
-    new PluginSigning({ resolve } as never, {} as never),
+    new HostSigning({ resolve } as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -723,7 +723,7 @@ it("carries Retry-After seconds on an endpoint rate limit", async () => {
   );
   const client = new X402Service(
     new X402PaymentClient(fetcher),
-    new PluginSigning({ resolve: vi.fn() } as never, {} as never),
+    new HostSigning({ resolve: vi.fn() } as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -743,7 +743,7 @@ it.each(["tron:3448148188", "tron:0xcd8690dc"])(
           { status: 402 },
         ),
       ),
-      new PluginSigning(resolver as never, {} as never),
+      new HostSigning(resolver as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,
@@ -794,7 +794,7 @@ it.each([
   );
   const client = new X402Service(
     new X402PaymentClient(fetcher),
-    new PluginSigning({ resolve, assertCanSign: vi.fn() } as never, {} as never),
+    new HostSigning({ resolve, assertCanSign: vi.fn() } as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -844,7 +844,7 @@ it.each([
   } as unknown as SignerResolver;
   const client = new X402Service(
     new X402PaymentClient(fetcher, factory),
-    new PluginSigning(local as never, {} as never),
+    new HostSigning(local as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -893,7 +893,7 @@ it("does not resolve or prepare a payer or invoke a paid factory for a free resp
   const fetcher = vi.fn(async () => new Response("free"));
   const service = new X402Service(
     new X402PaymentClient(fetcher, factory),
-    new PluginSigning(local as never, {} as never),
+    new HostSigning(local as never, {} as never),
     {} as never,
     {} as never,
     processBroadcastGuard,
@@ -927,7 +927,7 @@ it.each(["preview", "payer-failure", "payment-failure"])(
     } as unknown as SignerResolver;
     const service = new X402Service(
       new X402PaymentClient(challengeFetch, factory),
-      new PluginSigning(local as never, {} as never),
+      new HostSigning(local as never, {} as never),
       {} as never,
       {} as never,
       processBroadcastGuard,

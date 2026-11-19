@@ -6,7 +6,7 @@ import type {
   AgentRegistryReader,
   AgentRegistryValue,
 } from "../../../application/ports/agent-sdk.js";
-import type { PluginGateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
+import type { Gateways as ChainGatewayProvider } from "@tron-walletcli/plugin-sdk/application";
 import { UsageError, ExecutionError } from "@tron-walletcli/plugin-sdk/domain";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { sameAddress, type ChainFamily } from "@tron-walletcli/plugin-sdk/domain";
