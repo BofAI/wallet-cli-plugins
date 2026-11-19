@@ -7,10 +7,9 @@ import {
 import { integerLiteral, rawPaymentAmount, paymentAmount } from "./payment-values.js";
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import {
-  type PluginChainSpec as ChainSpec,
   type PluginCommand,
   type PluginCommandContext,
-  type PluginFamilyBinding as FamilyBinding,
+  type PluginFamilyHandler,
 } from "@tron-walletcli/plugin-sdk/cli";
 import type { BaiService } from "../../application/use-cases/bai-service.js";
 import { isBaiTxHash } from "../../domain/chains.js";
@@ -63,44 +62,11 @@ const rechargeFields = z.object({
     .describe("B.AI recipient email or EVM, TRON, or Solana address; omit to recharge yourself"),
 });
 
-export const baiRechargeSpec: ChainSpec = {
-  path: ["bai", "recharge"],
-  formatText: baiRechargeText,
-  network: "optional",
-  wallet: "optional",
-  auth: "conditional",
-  broadcasts: true,
-  rejectsWait: "the recharge payment follows its own workflow and is reported to B.AI",
-  capability: "bai.recharge",
-  requires,
-  positionals: [{ field: "amount" }],
-  summary: "Recharge your own or another B.AI account",
-  description:
-    "Recharge B.AI using the selected network and token. Each recharge checks wallet binding with B.AI and signs a binding message if needed before creating an order or paying. Dry-run checks binding but never signs or binds. Omit --to to recharge the API-key account, or set --to to the recipient's email or wallet address. Both modes use the same recharge flow. Recharge uses local x402 on mainnet (exact, or TRON exact_gasfree): TRON USDT/USDD, BSC USDT, or Base USDC. USDT/USDC minimum: 1. Token and amount precision are checked before an order is created.",
-  baseFields: rechargeFields,
-  exclusive: [
-    {
-      label: "GasFree fee limit",
-      flags: ["max-gasfree-fee", "max-gasfree-fee-raw"],
-      select: "at-most-one",
-    },
-  ],
-  examples: [
-    { cmd: "wallet-cli bai recharge 10 --token USDT --network tron --password-stdin" },
-    {
-      cmd: "wallet-cli bai recharge 10 --token USDT --network tron --to recipient@example.com --password-stdin",
-      note: "recharge another B.AI account",
-    },
-    { cmd: "wallet-cli bai recharge 10 --token USDT --network bsc --password-stdin" },
-    { cmd: "wallet-cli bai recharge 1 --token USDC --network base --password-stdin" },
-  ],
-};
-
 // `apiKey` is the configured B.AI credential.
-export function baiRechargeBinding(
+function baiRechargeHandler(
   serviceFor: (ctx: PluginCommandContext) => BaiService,
   apiKey: string | undefined,
-): FamilyBinding {
+): PluginFamilyHandler {
   return {
     refine: (input, ctx) => {
       let amount: ReturnType<typeof baiRechargeAmount>;
@@ -137,6 +103,47 @@ export function baiRechargeBinding(
         maxGasfreeFeeRaw: input.maxGasfreeFeeRaw,
       });
     },
+  };
+}
+
+// One recharge command for TRON and EVM networks.
+export function baiRechargeCommand(
+  serviceFor: (ctx: PluginCommandContext) => BaiService,
+  apiKey: string | undefined,
+): PluginCommand {
+  const handler = baiRechargeHandler(serviceFor, apiKey);
+  return {
+    path: ["bai", "recharge"],
+    formatText: baiRechargeText,
+    network: "optional",
+    wallet: "optional",
+    auth: "conditional",
+    broadcasts: true,
+    rejectsWait: "the recharge payment follows its own workflow and is reported to B.AI",
+    capability: "bai.recharge",
+    requires,
+    positionals: [{ field: "amount" }],
+    summary: "Recharge your own or another B.AI account",
+    description:
+      "Recharge B.AI using the selected network and token. Each recharge checks wallet binding with B.AI and signs a binding message if needed before creating an order or paying. Dry-run checks binding but never signs or binds. Omit --to to recharge the API-key account, or set --to to the recipient's email or wallet address. Both modes use the same recharge flow. Recharge uses local x402 on mainnet (exact, or TRON exact_gasfree): TRON USDT/USDD, BSC USDT, or Base USDC. USDT/USDC minimum: 1. Token and amount precision are checked before an order is created.",
+    fields: rechargeFields,
+    exclusive: [
+      {
+        label: "GasFree fee limit",
+        flags: ["max-gasfree-fee", "max-gasfree-fee-raw"],
+        select: "at-most-one",
+      },
+    ],
+    examples: [
+      { cmd: "wallet-cli bai recharge 10 --token USDT --network tron --password-stdin" },
+      {
+        cmd: "wallet-cli bai recharge 10 --token USDT --network tron --to recipient@example.com --password-stdin",
+        note: "recharge another B.AI account",
+      },
+      { cmd: "wallet-cli bai recharge 10 --token USDT --network bsc --password-stdin" },
+      { cmd: "wallet-cli bai recharge 1 --token USDC --network base --password-stdin" },
+    ],
+    families: { tron: handler, evm: handler },
   };
 }
 
@@ -178,7 +185,7 @@ export function baiCommands(
     description:
       "Recover a failed B.AI report using the original API key, chain, hash, amount and recipient. For recipient recharge, supply both original --to and --target-id; omit both only for self recharge. Reconcile any unconfirmed candidate hash before reporting. This command does not create an order, sign, pay, or resolve a new recipient. B.AI verifies whether the reported transaction can be credited.",
     fields: reportFields,
-    input: reportFields.superRefine((value, ctx) => {
+    refine: (value, ctx) => {
       if (!isBaiTxHash(value.chain, value.txHash))
         ctx.addIssue({
           code: "custom",
@@ -191,7 +198,7 @@ export function baiCommands(
           path: ["targetId"],
           message: "--to and --target-id must be supplied together",
         });
-    }),
+    },
     examples: [
       { cmd: "wallet-cli bai report-recharge 0x" + "a".repeat(64) + " --chain base --amount 1" },
     ],
@@ -216,7 +223,6 @@ export function baiCommands(
     description:
       "Show the API-provided credit balance, current-month spend, and monthly usage trend.",
     fields: empty,
-    input: empty,
     examples: [{ cmd: "wallet-cli bai usage-summary" }],
     run: async (ctx) => {
       ctx.emit({ type: "activity", message: "Fetching B.AI credit balance and usage summary…" });
@@ -241,7 +247,6 @@ export function baiCommands(
     requires,
     summary: "List individual B.AI usage records",
     fields: usageListFields,
-    input: usageListFields,
     examples: [{ cmd: "wallet-cli bai usage-records --limit 20" }],
     run: async (ctx, _network, input) => {
       ctx.emit({ type: "activity", message: "Fetching B.AI usage records…" });
@@ -258,7 +263,6 @@ export function baiCommands(
     requires,
     summary: "List B.AI recharge orders",
     fields: listFields,
-    input: listFields,
     examples: [{ cmd: "wallet-cli bai recharge-orders --limit 20" }],
     run: async (context, _network, input) => {
       context.emit({ type: "activity", message: "Fetching B.AI recharge orders…" });

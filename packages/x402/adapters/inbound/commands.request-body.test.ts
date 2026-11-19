@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
 import { x402Commands } from "./commands.js";
-import { pluginCommandContext } from "@tron-walletcli/plugin-sdk/testing";
+import { addPluginCommand } from "@tron-walletcli/plugin-sdk/testing";
 import { X402Service } from "../../application/use-cases/x402-service.js";
 import { X402PaymentClient } from "../outbound/x402/payment-client.js";
 import { StreamManager } from "@tron-walletcli/plugin-sdk/testing";
@@ -16,14 +16,9 @@ import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
 
-// Registers the plugin's commands as the host does: each run gets the plugin context.
+// Registers the plugin's commands as the host does.
 function registerX402Commands(registry: CommandRegistry, service: X402Service): void {
-  for (const command of x402Commands(() => service))
-    registry.add({
-      ...command,
-      run: (ctx: never, net: never, input: never) =>
-        command.run(pluginCommandContext(ctx), net, input),
-    } as never);
+  for (const command of x402Commands(() => service)) addPluginCommand(registry, command);
 }
 
 const network = { id: "eip155:56", family: "evm", chainId: "56" } as NetworkDescriptor;

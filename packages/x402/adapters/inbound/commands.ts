@@ -66,7 +66,7 @@ const payFields = z.object({
     .optional()
     .describe("maximum GasFree relay fee in smallest units"),
 });
-const payInput = payFields.superRefine((value, context) => {
+const payRefinement = (value: z.output<typeof payFields>, context: z.RefinementCtx) => {
   // Pin raw limits to a token so the seller cannot choose their units.
   if (value.maxRawAmount !== undefined && !value.token && !value.asset) {
     context.addIssue({
@@ -94,7 +94,7 @@ const payInput = payFields.superRefine((value, context) => {
       message: "requires --asset",
     });
   }
-});
+};
 
 const gasfreeFeeLimitGroup: ExclusiveGroup = {
   label: "GasFree fee limit",
@@ -102,7 +102,8 @@ const gasfreeFeeLimitGroup: ExclusiveGroup = {
   select: "at-most-one",
 };
 
-const payCommand: PluginCommand = {
+// Everything of x402 pay but its run, which needs the service.
+const payCommand = {
   path: ["x402", "pay"],
   formatText: paymentText,
   network: "optional",
@@ -116,7 +117,7 @@ const payCommand: PluginCommand = {
   description:
     "Call an HTTP endpoint and authorize a supported x402 payment with the selected wallet account.",
   fields: payFields,
-  input: payInput,
+  refine: payRefinement,
   exclusive: [
     { label: "request body", flags: ["body", "body-file"], select: "at-most-one" },
     { label: "payment limit", flags: ["max-amount", "max-raw-amount"], select: "at-most-one" },
@@ -128,8 +129,7 @@ const payCommand: PluginCommand = {
       cmd: "wallet-cli x402 pay https://service.example/task --method POST --body '{}' --network tron",
     },
   ],
-  run: async () => ({}),
-};
+} satisfies Omit<Extract<PluginCommand, { run: unknown }>, "run">;
 
 const listFields = z.object({
   limit: integerLiteral(1, 200).default(20).describe("maximum providers to return"),
@@ -213,7 +213,6 @@ const roundtripFields = serveFields.omit({ host: true, resourceUrl: true, daemon
   maxGasfreeFee: payFields.shape.maxGasfreeFee,
   maxGasfreeFeeRaw: payFields.shape.maxGasfreeFeeRaw,
 });
-const roundtripInput = roundtripFields.superRefine(serveRefinement);
 
 const PROVIDER_GLOBALS =
   "provider commands do not accept --account; --network is only a provider-list filter";
@@ -263,7 +262,7 @@ export function x402Commands(
       "Run a local x402-protected endpoint. --timeout limits startup; --request-timeout limits\n" +
       "each request's verify-and-settle. The ready server keeps running until stopped.",
     fields: persistentServeFields,
-    input: persistentServeFields.superRefine(serveRefinement),
+    refine: serveRefinement,
     exclusive: serveExclusive,
     examples: [
       { cmd: "wallet-cli x402 serve --pay-to T... --amount 1 --token USDT --network tron" },
@@ -289,7 +288,7 @@ export function x402Commands(
       "Start a loopback x402 paywall, pay it, and exit, all within one command deadline.\n" +
       "Prerequisite approvals confirm before the payment.",
     fields: roundtripFields,
-    input: roundtripInput,
+    refine: serveRefinement,
     exclusive: [...serveExclusive, gasfreeFeeLimitGroup],
     examples: [{ cmd: "wallet-cli x402 roundtrip --pay-to T... --network tron --password-stdin" }],
     run: async (ctx, network, input) => {
@@ -311,7 +310,6 @@ export function x402Commands(
     rejectsGlobals: { options: ["account"], message: PROVIDER_GLOBALS },
     summary: "List x402 catalog providers",
     fields: listFields,
-    input: listFields,
     examples: [
       { cmd: "wallet-cli x402 provider-list" },
       { cmd: "wallet-cli x402 provider-list --network tron:728126428" },
@@ -347,7 +345,6 @@ export function x402Commands(
       positionals: [{ field: "provider" }],
       summary,
       fields,
-      input: fields,
       examples: [{ cmd: `wallet-cli x402 ${verb} defillama` }],
       run: async (ctx, _network, input) =>
         providerResult(ctx, run(serviceFor(ctx), ctx.deadline, input.provider)),
@@ -363,7 +360,6 @@ export function x402Commands(
     auth: "none",
     summary: "Refresh the local x402 provider catalog cache",
     fields: empty,
-    input: empty,
     examples: [{ cmd: "wallet-cli x402 update-catalog" }],
     run: async (ctx) => providerResult(ctx, serviceFor(ctx).providerUpdate(ctx.deadline)),
   } satisfies PluginCommand);

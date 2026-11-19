@@ -1,10 +1,10 @@
-import { z, type PluginChainSpec, type PluginFamilyBinding } from "@tron-walletcli/plugin-sdk/cli";
+import { z, type PluginCommand } from "@tron-walletcli/plugin-sdk/cli";
 import { isZeroAmount } from "@tron-walletcli/plugin-sdk/domain";
 import type { GasFreeService } from "../../application/use-cases/gasfree-service.js";
 import { GASFREE_DEFAULT_TOKEN } from "../../application/capabilities.js";
 import { GasFreeFormatters } from "./render.js";
 
-export const gasFreeInfoSpec: PluginChainSpec = {
+export const gasFreeInfoCommand = (service: GasFreeService): PluginCommand => ({
   path: ["gasfree", "info"],
   network: "optional",
   wallet: "optional",
@@ -14,13 +14,14 @@ export const gasFreeInfoSpec: PluginChainSpec = {
   summary: "Show GasFree address, activation status, nonce, balances, and fees",
   description:
     "Show this account's GasFree address, activation status, nonce, supported tokens, balances, and current token-denominated fees.",
-  baseFields: z.object({}),
+  fields: z.object({}),
   examples: [{ cmd: "wallet-cli gasfree info" }],
   formatText: GasFreeFormatters.gasFreeInfo,
-};
-
-export const gasFreeInfoTronBinding = (service: GasFreeService): PluginFamilyBinding => ({
-  run: async (context, network) => service.info(context, network),
+  families: {
+    tron: {
+      run: async (context, network) => service.info(context, network),
+    },
+  },
 });
 
 const transferFields = z.object({
@@ -45,7 +46,7 @@ const transferFields = z.object({
     ),
 });
 
-export const gasFreeTransferSpec: PluginChainSpec = {
+export const gasFreeTransferCommand = (service: GasFreeService): PluginCommand => ({
   path: ["gasfree", "transfer"],
   network: "optional",
   wallet: "optional",
@@ -56,7 +57,7 @@ export const gasFreeTransferSpec: PluginChainSpec = {
   summary: "Sign and submit a TIP-712 GasFree token transfer",
   description:
     "Sign a GasFree PermitTransfer and submit it to the provider. No TRX is needed; --dry-run checks the token balance and fee breakdown without unlocking or signing.",
-  baseFields: transferFields,
+  fields: transferFields,
   examples: [
     {
       cmd: "wallet-cli gasfree transfer --to T... --amount 25 --password-stdin",
@@ -66,10 +67,11 @@ export const gasFreeTransferSpec: PluginChainSpec = {
     },
   ],
   formatText: GasFreeFormatters.gasFreeTransfer,
-};
-
-export const gasFreeTransferTronBinding = (service: GasFreeService): PluginFamilyBinding => ({
-  run: async (context, network, input) => service.transfer(context, network, input),
+  families: {
+    tron: {
+      run: async (context, network, input) => service.transfer(context, network, input),
+    },
+  },
 });
 
 const traceFields = z.object({
@@ -82,7 +84,7 @@ const traceFields = z.object({
     .describe("trace id returned by `gasfree transfer`"),
 });
 
-export const gasFreeTraceSpec: PluginChainSpec = {
+export const gasFreeTraceCommand = (service: GasFreeService): PluginCommand => ({
   path: ["gasfree", "trace"],
   network: "optional",
   wallet: "none",
@@ -93,15 +95,17 @@ export const gasFreeTraceSpec: PluginChainSpec = {
   summary: "Track a GasFree transfer by provider trace id",
   description:
     "Track a submitted GasFree transfer through WAITING, INPROGRESS, CONFIRMING, and the SUCCEED or FAILED terminal state.",
-  baseFields: traceFields,
+  fields: traceFields,
   examples: [
     {
       cmd: "wallet-cli gasfree trace 7f3e9a02-58c1-4d2e-b6a4-91d0c3f8e527",
     },
   ],
   formatText: GasFreeFormatters.gasFreeTrace,
-};
-
-export const gasFreeTraceTronBinding = (service: GasFreeService): PluginFamilyBinding => ({
-  run: async (context, network, input) => service.trace(context.deadline, network, input.traceId),
+  families: {
+    tron: {
+      run: async (context, network, input) =>
+        service.trace(context.deadline, network, input.traceId),
+    },
+  },
 });

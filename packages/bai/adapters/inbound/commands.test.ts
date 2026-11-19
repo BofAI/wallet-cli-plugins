@@ -1,16 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
-import { baiCommands, baiRechargeBinding, baiRechargeSpec } from "./commands.js";
+import { addPluginCommand, CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
+import { baiCommands, baiRechargeCommand } from "./commands.js";
 import type { BaiService } from "../../application/use-cases/bai-service.js";
 
 function registerBaiCommands(registry: CommandRegistry, service: BaiService): void {
-  for (const family of ["tron", "evm"] as const)
-    registry.addChain(
-      baiRechargeSpec as never,
-      family,
-      baiRechargeBinding(() => service, "k") as never,
-    );
-  for (const command of baiCommands(() => service)) registry.add(command as never);
+  addPluginCommand(
+    registry,
+    baiRechargeCommand(() => service, "k"),
+  );
+  for (const command of baiCommands(() => service)) addPluginCommand(registry, command);
 }
 
 function service(): BaiService {
@@ -128,7 +126,7 @@ it("shares recharge schema across families and selects the Base token in its bin
 it.each(["0", "0.000", "-1", "1e3", "9007199254740992", "1." + "0".repeat(100)])(
   "rejects invalid recharge amount %s at the command boundary",
   (amount) => {
-    const result = baiRechargeSpec.baseFields.safeParse({ amount });
+    const result = baiRechargeCommand(() => service(), "k").fields.safeParse({ amount });
     expect(result.success).toBe(false);
     if (!result.success)
       expect(result.error.issues[0]).toMatchObject({

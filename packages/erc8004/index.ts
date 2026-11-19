@@ -5,7 +5,7 @@ import { ERC8004_ERROR_CODES } from "./domain/errors.js";
 import { registryContracts } from "./adapters/outbound/erc8004/registry-contracts.js";
 import { SdkAgentRegistry } from "./adapters/outbound/erc8004/sdk-registry.js";
 import { RegistrationLoader } from "./adapters/outbound/erc8004/registration-loader.js";
-import { ERC8004_COMMANDS } from "./adapters/inbound/commands.js";
+import { erc8004Commands } from "./adapters/inbound/commands.js";
 
 export function register(host: PluginHost): void {
   const { contracts, gateways } = host.services;
@@ -16,8 +16,5 @@ export function register(host: PluginHost): void {
   );
   host.errorCodes(ERC8004_ERROR_CODES);
   host.capabilities(ERC8004_CAPABILITIES);
-  for (const { spec, tron, evm } of ERC8004_COMMANDS) {
-    host.chainCommand(spec, "tron", tron(service));
-    host.chainCommand(spec, "evm", evm(service));
-  }
+  for (const command of erc8004Commands(service)) host.command(command);
 }

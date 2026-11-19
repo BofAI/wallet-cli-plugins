@@ -4,12 +4,9 @@ import { GasFreeService } from "./application/use-cases/gasfree-service.js";
 import { GASFREE_CAPABILITIES } from "./application/capabilities.js";
 import { GASFREE_ERROR_CODES } from "./domain/errors.js";
 import {
-  gasFreeInfoSpec,
-  gasFreeInfoTronBinding,
-  gasFreeTraceSpec,
-  gasFreeTraceTronBinding,
-  gasFreeTransferSpec,
-  gasFreeTransferTronBinding,
+  gasFreeInfoCommand,
+  gasFreeTraceCommand,
+  gasFreeTransferCommand,
 } from "./adapters/inbound/commands.js";
 
 export function register(host: PluginHost): void {
@@ -23,7 +20,7 @@ export function register(host: PluginHost): void {
   );
   host.errorCodes(GASFREE_ERROR_CODES);
   host.capabilities(GASFREE_CAPABILITIES);
-  host.chainCommand(gasFreeInfoSpec, "tron", gasFreeInfoTronBinding(service));
-  host.chainCommand(gasFreeTransferSpec, "tron", gasFreeTransferTronBinding(service));
-  host.chainCommand(gasFreeTraceSpec, "tron", gasFreeTraceTronBinding(service));
+  host.command(gasFreeInfoCommand(service));
+  host.command(gasFreeTransferCommand(service));
+  host.command(gasFreeTraceCommand(service));
 }

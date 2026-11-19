@@ -1,18 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
 import { x402Commands } from "./commands.js";
-import { pluginCommandContext } from "@tron-walletcli/plugin-sdk/testing";
+import { addPluginCommand } from "@tron-walletcli/plugin-sdk/testing";
 import { neutralInputSchema } from "@tron-walletcli/plugin-sdk/testing";
 import type { X402Service } from "../../application/use-cases/x402-service.js";
 
-// Registers the plugin's commands as the host does: each run gets the plugin context.
+// Registers the plugin's commands as the host does.
 function registerX402Commands(registry: CommandRegistry, service: X402Service): void {
-  for (const command of x402Commands(() => service))
-    registry.add({
-      ...command,
-      run: (ctx: never, net: never, input: never) =>
-        command.run(pluginCommandContext(ctx), net, input),
-    } as never);
+  for (const command of x402Commands(() => service)) addPluginCommand(registry, command);
 }
 
 function service(): X402Service {

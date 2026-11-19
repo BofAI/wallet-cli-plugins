@@ -2,16 +2,12 @@ import { errorEnvelope } from "@tron-walletcli/plugin-sdk/testing";
 import type { UsageError } from "@tron-walletcli/plugin-sdk/domain";
 import { resolveAgentId } from "../../domain/agent.js";
 import { describe, expect, it } from "vitest";
-import { CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
-import type { FamilyBinding } from "@tron-walletcli/plugin-sdk/testing";
+import { addPluginCommand, CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
 import type { AgentService } from "../../application/use-cases/agent-service.js";
-import { ERC8004_COMMANDS } from "./commands.js";
+import { erc8004Commands } from "./commands.js";
 
 function registerAgentCommands(registry: CommandRegistry, agents: AgentService) {
-  for (const { spec, tron, evm } of ERC8004_COMMANDS) {
-    registry.addChain(spec, "tron", tron(agents) as unknown as FamilyBinding);
-    registry.addChain(spec, "evm", evm(agents) as unknown as FamilyBinding);
-  }
+  for (const command of erc8004Commands(agents)) addPluginCommand(registry, command);
 }
 
 describe("ERC-8004 command surface", () => {
