@@ -1,13 +1,8 @@
 import { setTimeout as delay } from "node:timers/promises";
-import {
-  PLUGIN_API_REVISION,
-  PLUGIN_API_VERSION,
-  type PluginDefinition,
-} from "@tron-walletcli/plugin-sdk";
+import type { PluginHost } from "@tron-walletcli/plugin-sdk";
 import type { PluginCommandContext } from "@tron-walletcli/plugin-sdk/cli";
 import type { HostServices } from "@tron-walletcli/plugin-sdk/application";
 import { networkBlock, type NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
-import { GASFREE_CREDENTIALS } from "./domain/credentials.js";
 import { gasfreeNetworkConfig, type GasFreeNetworkConfig } from "./domain/network.js";
 import { X402_ERROR_CODES, X402_GASFREE_ERROR_CODES } from "./domain/x402-errors.js";
 import { DEFAULT_X402_FACILITATOR_URL } from "./application/services/facilitator.js";
@@ -72,62 +67,29 @@ function x402ServiceFactory(
     );
 }
 
-const bai: PluginDefinition = {
-  name: "bai",
-  version: "1.0.0",
-  apiVersion: PLUGIN_API_VERSION,
-  apiRevision: PLUGIN_API_REVISION,
-  groups: [
-    {
-      name: "bai",
-      summary: "Query and recharge a B.AI account",
-      description: "Query B.AI account credits, usage records, and recharge orders.",
-      families: [],
-    },
-  ],
-  // The GasFree keys are read for the GasFree relay of the x402 payment.
-  credentials: [
-    ...GASFREE_CREDENTIALS,
-    {
-      key: "baiApiKey",
-      summary:
-        "B.AI API key, saved locally with no network or wallet binding, which recharge checks when used",
-    },
-  ],
-  register(host) {
-    const { services } = host;
-    const credentials = { baiApiKey: services.config.credential("baiApiKey") };
-    const x402For = x402ServiceFactory(services);
-    // B.AI pays through x402; both are built for the command run.
-    const serviceFor = (ctx: PluginCommandContext) =>
-      new BaiService(
-        new BaiClient(credentials),
-        () => new Date(),
-        x402For(ctx),
-        new BaiWalletBinding(services.signing),
-        new BaiRechargeClient(credentials),
-        { facilitatorUrl: DEFAULT_X402_FACILITATOR_URL, payTo: BAI_RECHARGE_ADDRESSES },
-        {
-          initialDelayMs: baiReportDelayMs(process.env.WALLET_CLI_BAI_REPORT_DELAY_MS),
-          wait: (ms, signal) => delay(ms, undefined, { signal }),
-        },
-        services.gateways,
-        services.accounts,
-      );
-    host.errorCodes({ ...BAI_ERROR_CODES, ...X402_ERROR_CODES, ...X402_GASFREE_ERROR_CODES });
-    host.capabilities(BAI_CAPABILITIES);
-    host.chainCommand(
-      baiRechargeSpec,
-      "tron",
-      baiRechargeBinding(serviceFor, credentials.baiApiKey),
+export function register(host: PluginHost): void {
+  const { services } = host;
+  const credentials = { baiApiKey: services.config.credential("baiApiKey") };
+  const x402For = x402ServiceFactory(services);
+  // B.AI pays through x402; both are built for the command run.
+  const serviceFor = (ctx: PluginCommandContext) =>
+    new BaiService(
+      new BaiClient(credentials),
+      () => new Date(),
+      x402For(ctx),
+      new BaiWalletBinding(services.signing),
+      new BaiRechargeClient(credentials),
+      { facilitatorUrl: DEFAULT_X402_FACILITATOR_URL, payTo: BAI_RECHARGE_ADDRESSES },
+      {
+        initialDelayMs: baiReportDelayMs(process.env.WALLET_CLI_BAI_REPORT_DELAY_MS),
+        wait: (ms, signal) => delay(ms, undefined, { signal }),
+      },
+      services.gateways,
+      services.accounts,
     );
-    host.chainCommand(
-      baiRechargeSpec,
-      "evm",
-      baiRechargeBinding(serviceFor, credentials.baiApiKey),
-    );
-    for (const command of baiCommands(serviceFor)) host.command(command);
-  },
-};
-
-export default bai;
+  host.errorCodes({ ...BAI_ERROR_CODES, ...X402_ERROR_CODES, ...X402_GASFREE_ERROR_CODES });
+  host.capabilities(BAI_CAPABILITIES);
+  host.chainCommand(baiRechargeSpec, "tron", baiRechargeBinding(serviceFor, credentials.baiApiKey));
+  host.chainCommand(baiRechargeSpec, "evm", baiRechargeBinding(serviceFor, credentials.baiApiKey));
+  for (const command of baiCommands(serviceFor)) host.command(command);
+}

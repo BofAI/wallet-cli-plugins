@@ -10,7 +10,8 @@ Four [wallet-cli](../wallet-cli) plugins:
 | `packages/bai` (`@tron-walletcli/plugin-bai`)         | `bai`     | `wallet-cli bai ...`: B.AI credits, usage and recharge    |
 
 Each package bundles to one `dist/index.mjs` that inlines its dependencies (the x402 and ERC-8004 SDKs,
-tronweb, ethers and the others it imports) and the plugin SDK root. It imports the four SDK runtime entries
+tronweb, ethers and the others it imports), and nothing from the SDK root, which holds types only. It
+imports the four SDK runtime entries
 (`@tron-walletcli/plugin-sdk/domain`, `/application`, `/cli`, `/http`) by name, and wallet-cli answers
 those imports. A package imports only the plugin SDK, its npm dependencies and its own directory, so each
 plugin works with none of the others installed:
@@ -28,7 +29,7 @@ hand, and a fix in GasFree's network lookup to x402's copy.
 
 ```
 packages/<name>/
-  index.ts              plugin definition: builds the services and registers commands, codes
+  index.ts              exports register(host): builds the services and registers commands, codes
                         and capabilities
   domain/               values and rules, including the plugin's error codes
   application/          use cases, ports and capability predicates
@@ -53,9 +54,9 @@ test/e2e/               end-to-end suite against a wallet-cli build
 
 ```bash
 npm ci
-npm run build        # packages/<name>/dist/index.mjs, and stamps the plugin API numbers into package.json
+npm run build        # packages/<name>/dist/index.mjs, then stamps the SDK version into package.json
 npm run typecheck
-npm test             # unit tests, run against the real plugin API from the SDK's testing entry
+npm test             # unit tests, run against the real plugin SDK from its testing entry
 npm run depcruise    # import rules (below)
 npm run test:e2e     # builds, installs the plugins into a temporary home and runs the CLI
 ```
@@ -107,7 +108,8 @@ wallet-cli plugin install ./packages/bai
 wallet-cli plugin list
 ```
 
-Install only the plugins you use; none needs another.
+Install only the plugins you use; none needs another. A published plugin is installed by its npm package
+name, for example `wallet-cli plugin install @tron-walletcli/plugin-gasfree`.
 
 ## Credentials
 

@@ -13,6 +13,7 @@ import type {
 import {
   ChainError,
   CliError,
+  networkBlock,
   normalizeTxHash,
   TransportError,
   TronAddress,
@@ -174,7 +175,7 @@ export class GasFreeClient implements GasFreeProvider {
   ): Promise<unknown> {
     const metadata = endpoint(
       network,
-      gasfreeNetworkConfig(network, this.config.networkBlock(network, "gasfree")),
+      gasfreeNetworkConfig(network, networkBlock(network, "gasfree")),
     );
     const credentials = this.#credentials();
     const path = `${metadata.apiPrefix}${suffix}`;

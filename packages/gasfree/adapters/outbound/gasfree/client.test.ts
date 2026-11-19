@@ -2,7 +2,7 @@ import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { barBroadcasts, processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
 import { describe, expect, it, vi } from "vitest";
-import { networkBlock, type NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
+import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { PluginConfig } from "@tron-walletcli/plugin-sdk/application";
 import { GasFreeClient } from "./client.js";
 import { expiredCheck } from "@tron-walletcli/plugin-sdk/testing";
@@ -29,7 +29,7 @@ const CREDENTIALS: Record<string, string> = {
   gasfreeApiKey: "test-key",
   gasfreeApiSecret: "test-secret",
 };
-const CONFIG: PluginConfig = { networkBlock, credential: (key) => CREDENTIALS[key] };
+const CONFIG: PluginConfig = { credential: (key) => CREDENTIALS[key] };
 
 function response(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {

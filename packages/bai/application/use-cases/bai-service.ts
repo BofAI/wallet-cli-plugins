@@ -161,9 +161,11 @@ export class BaiService {
           );
           balance = {
             tokenRaw,
-            nativeRaw: await this.gateways
-              .client(network, requestDispatchCheck(scope.deadline))
-              .getNativeBalance(payer),
+            nativeRaw: await this.gateways.getNativeBalance(
+              network,
+              payer,
+              requestDispatchCheck(scope.deadline),
+            ),
           };
         } catch (error) {
           if (endedByDeadline(error, scope.deadline)) throw error;

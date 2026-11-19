@@ -7,7 +7,6 @@ import {
   submitDispatchCheck,
   waitsForConfirmation,
   type ExecutionDeadline,
-  type PluginConfig,
   type PluginGateways,
   type PluginRecipients,
   type PluginSigningService,
@@ -19,6 +18,7 @@ import {
   CliError,
   errorMessage,
   matchTokenSymbol,
+  networkBlock,
   toBaseUnits,
   TransportError,
   UsageError,
@@ -67,7 +67,6 @@ export class GasFreeService {
     private readonly gateways: PluginGateways,
     private readonly signing: PluginSigningService,
     private readonly recipients: PluginRecipients,
-    private readonly config: Pick<PluginConfig, "networkBlock">,
     private readonly clock: Clock,
     private readonly sleep: (
       milliseconds: number,
@@ -130,7 +129,7 @@ export class GasFreeService {
     if (!input.dryRun) {
       this.signing.assertCanSign(scope.activeAccount, "tron");
     }
-    const metadata = gasfreeNetworkConfig(network, this.config.networkBlock(network, "gasfree"));
+    const metadata = gasfreeNetworkConfig(network, networkBlock(network, "gasfree"));
     if (!metadata) {
       throw new UsageError("unsupported_network", `network ${network.id} does not support GasFree`);
     }

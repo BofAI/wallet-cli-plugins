@@ -105,9 +105,10 @@ module.exports = {
       to: { path: SDK_ANY, pathNot: sdkEntry(entries) },
     })),
     {
-      name: "roots-import-only-api-entries",
+      name: "roots-import-only-sdk-entries",
       severity: "error",
-      comment: "a package's index.ts imports the plugin SDK only through its five API entries",
+      comment:
+        "a package's index.ts imports the plugin SDK only through its root and four runtime entries",
       from: { path: `${UNIT}index\\.ts$` },
       to: { path: SDK_ANY, pathNot: sdkEntry(["index", "domain", "application", "cli", "http"]) },
     },

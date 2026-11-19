@@ -5,7 +5,7 @@ import type { GasFreeProvider } from "../ports/gasfree-provider.js";
 import type { PluginGateways } from "@tron-walletcli/plugin-sdk/application";
 import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
 import type { TransactionScope } from "@tron-walletcli/plugin-sdk/application";
-import { networkBlock, type NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
+import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { SignedGasFreeAuthorization } from "../../domain/types.js";
 import { GasFreeService } from "./gasfree-service.js";
 import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
@@ -178,7 +178,6 @@ function fixture(
     gateways,
     new PluginSigning(signers, new SigningService(gateways as never)),
     recipients as never,
-    { networkBlock },
     () => now,
     async (milliseconds: number) => {
       now += milliseconds;
@@ -642,7 +641,6 @@ describe("GasFree submit under the command deadline", () => {
       } as unknown as PluginGateways,
       new PluginSigning(fixtureValue.signers, new SigningService({} as never)),
       fixtureValue.recipients as never,
-      { networkBlock },
       () => 1_700_000_000_000,
     );
     vi.mocked(fixtureValue.provider.trace).mockImplementation(

@@ -150,7 +150,7 @@ it.each([
     };
     const gateways = {
       get: vi.fn((_network: unknown, f: "evm" | "tron") => readers[f]),
-      client: () => ({ getNativeBalance: async () => "5" }),
+      getNativeBalance: async () => "5",
     };
     const payments = {
       validate: vi.fn(),
