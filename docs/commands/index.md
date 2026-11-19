@@ -5,10 +5,10 @@ Installed with the `gasfree`, `erc8004`, `x402` and `bai` plugins. Global option
 ## Availability
 
 - **TRON only** — every command in the `gasfree` group. Run against an EVM network it fails with **`family_mismatch`** before any node call.
-- **Service commands** — `x402` and `bai` talk to HTTP services rather than to a chain node. The ones that pay (`x402 pay` / `roundtrip`, `bai recharge`) use the selected network's family; the catalog, usage, and report commands take no network. `8004` runs on both families, but only on networks with an ERC-8004 registry — not `ethereum` or `sepolia`.
+- **Service commands** — `x402` and `bai` talk to HTTP services rather than to a chain node. The ones that pay (`x402 pay` / `roundtrip`, `bai recharge`) use the selected network's family; the catalog, usage, and report commands take no network. `erc8004` runs on both families, but only on networks with an ERC-8004 registry — not `ethereum` or `sepolia`.
 - **Not GasFree** — the permission group and expiry flags apply to TRON transaction-building commands, not to GasFree transfers.
-- **`--fee-limit <sun>`** — the `8004` writes spend energy and take it on TRON.
-- **`--expiration`** — on the `8004` writes, `--expiration` without `--sign-only` or `--build-only` is `invalid_value` (`invalid --expiration: only valid with --sign-only or --build-only`).
+- **`--fee-limit <sun>`** — the `erc8004` writes spend energy and take it on TRON.
+- **`--expiration`** — on the `erc8004` writes, `--expiration` without `--sign-only` or `--build-only` is `invalid_value` (`invalid --expiration: only valid with --sign-only or --build-only`).
 
 ## Commands
 
@@ -32,12 +32,12 @@ Installed with the `gasfree`, `erc8004`, `x402` and `bai` plugins. Global option
 | `bai recharge-orders` | [bai/recharge-orders.md](bai/recharge-orders.md) |
 | `bai recharge` | [bai/recharge.md](bai/recharge.md) |
 | `bai report-recharge` | [bai/report-recharge.md](bai/report-recharge.md) |
-| `8004` (group) | [8004/index.md](8004/index.md) |
-| `8004 show` | [8004/show.md](8004/show.md) |
-| `8004 operator-check` | [8004/operator-check.md](8004/operator-check.md) |
-| `8004 register` | [8004/register.md](8004/register.md) |
-| `8004 update` | [8004/update.md](8004/update.md) |
-| `8004 transfer` | [8004/transfer.md](8004/transfer.md) |
-| `8004 approve` | [8004/approve.md](8004/approve.md) |
-| `8004 add-operator` | [8004/add-operator.md](8004/add-operator.md) |
-| `8004 remove-operator` | [8004/remove-operator.md](8004/remove-operator.md) |
+| `erc8004` (group) | [erc8004/index.md](erc8004/index.md) |
+| `erc8004 show` | [erc8004/show.md](erc8004/show.md) |
+| `erc8004 operator-check` | [erc8004/operator-check.md](erc8004/operator-check.md) |
+| `erc8004 register` | [erc8004/register.md](erc8004/register.md) |
+| `erc8004 update` | [erc8004/update.md](erc8004/update.md) |
+| `erc8004 transfer` | [erc8004/transfer.md](erc8004/transfer.md) |
+| `erc8004 approve` | [erc8004/approve.md](erc8004/approve.md) |
+| `erc8004 add-operator` | [erc8004/add-operator.md](erc8004/add-operator.md) |
+| `erc8004 remove-operator` | [erc8004/remove-operator.md](erc8004/remove-operator.md) |

@@ -1,12 +1,12 @@
-# wallet-cli 8004 approve
+# wallet-cli erc8004 approve
 
 Approve an operator for one Agent, or clear the approval.
 
 ## Synopsis
 
 ```
-wallet-cli 8004 approve <id> <operator>
-wallet-cli 8004 approve <id> --revoke
+wallet-cli erc8004 approve <id> <operator>
+wallet-cli erc8004 approve <id> --revoke
                   [--wait | --no-wait | --sign-only | --build-only | --dry-run]
                   [--fee-limit <sun>] [--permission-id <n>] [--expiration <ms>] [options]
 ```
@@ -15,13 +15,13 @@ wallet-cli 8004 approve <id> --revoke
 
 Calls the registry's `approve(address,uint256)`. An approved operator can manage that one Agent — update its URI or transfer it. An Agent has at most one approved operator, so approving a new one replaces the old. The approval is cleared when the Agent is transferred.
 
-`--revoke` clears the approval by approving the zero address; it takes no operator. To let an operator manage **all** of your Agents, use [`8004 add-operator`](add-operator.md) instead.
+`--revoke` clears the approval by approving the zero address; it takes no operator. To let an operator manage **all** of your Agents, use [`erc8004 add-operator`](add-operator.md) instead.
 
-Only the owner, or an operator the owner added with [`8004 add-operator`](add-operator.md), can approve. The Agent's own approved operator cannot, and like anyone else is refused during fee estimation with `not_authorized`, before anything is signed. An Agent ID that does not exist fails with `agent_not_found`.
+Only the owner, or an operator the owner added with [`erc8004 add-operator`](add-operator.md), can approve. The Agent's own approved operator cannot, and like anyone else is refused during fee estimation with `not_authorized`, before anything is signed. An Agent ID that does not exist fails with `agent_not_found`.
 
 Requires an account. The master password (via `--password-stdin`) is needed only by the modes that sign.
 
-Runs on networks with an ERC-8004 Identity Registry: `tron`, `nile`, `shasta`, `bsc`, `bsc-testnet`, `base`, `base-sepolia`. See [`8004`](index.md).
+Runs on networks with an ERC-8004 Identity Registry: `tron`, `nile`, `shasta`, `bsc`, `bsc-testnet`, `base`, `base-sepolia`. See [`erc8004`](index.md).
 
 ## Arguments
 
@@ -57,7 +57,7 @@ Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#globa
 Let `TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH` manage Agent 173. `$PW` is your master password (from an environment variable, password manager, etc.), fed on stdin via `--password-stdin`.
 
 ```bash
-printf '%s' "$PW" | wallet-cli 8004 approve 173 TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin
+printf '%s' "$PW" | wallet-cli erc8004 approve 173 TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin
 ```
 
 ```console
@@ -73,14 +73,14 @@ printf '%s' "$PW" | wallet-cli 8004 approve 173 TGkbaCYB4kRBc3Q6wjqkACefUvRwf2Kz
 ```
 
 ```bash
-printf '%s' "$PW" | wallet-cli 8004 approve 173 TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin -o json
+printf '%s' "$PW" | wallet-cli erc8004 approve 173 TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin -o json
 ```
 
 ```json
-{"schema":"wallet-cli.result.v1","success":true,"command":"8004.approve","data":{"kind":"contract-send","stage":"confirmed","txId":"50ac14a81ef8959d3c7bb1eb8ce20d528ceaf8e289e577738725d58e80eef164","confirmed":true,"blockNumber":71015914,"feeSun":2622700,"energyUsed":22778,"energyFeeSun":2277700,"netFeeSun":345000,"result":"SUCCESS","failed":false,"identity":{"operator":"TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH","agentId":"173"},"method":"approve(address,uint256)","contract":"TDDk4vc69nzBCbsY4kfu7gw2jmvbinirj5"},"meta":{"durationMs":6841,"warnings":[]},"chain":{"family":"tron","network":"tron:3448148188","chainId":"3448148188"}}
+{"schema":"wallet-cli.result.v1","success":true,"command":"erc8004.approve","data":{"kind":"contract-send","stage":"confirmed","txId":"50ac14a81ef8959d3c7bb1eb8ce20d528ceaf8e289e577738725d58e80eef164","confirmed":true,"blockNumber":71015914,"feeSun":2622700,"energyUsed":22778,"energyFeeSun":2277700,"netFeeSun":345000,"result":"SUCCESS","failed":false,"identity":{"operator":"TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH","agentId":"173"},"method":"approve(address,uint256)","contract":"TDDk4vc69nzBCbsY4kfu7gw2jmvbinirj5"},"meta":{"durationMs":6841,"warnings":[]},"chain":{"family":"tron","network":"tron:3448148188","chainId":"3448148188"}}
 ```
 
-To clear the approval later, run `8004 approve 173 --revoke`; its receipt shows the zero address as the operator.
+To clear the approval later, run `erc8004 approve 173 --revoke`; its receipt shows the zero address as the operator.
 
 ## Output
 
@@ -102,4 +102,4 @@ To clear the approval later, run `8004 approve 173 --revoke`; its receipt shows 
 
 ## See also
 
-[`8004 show`](show.md) · [`8004 add-operator`](add-operator.md)
+[`erc8004 show`](show.md) · [`erc8004 add-operator`](add-operator.md)

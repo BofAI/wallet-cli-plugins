@@ -15,7 +15,7 @@
       "entry": "dist/index.mjs",
       "groups": [
         {
-          "name": "8004",
+          "name": "erc8004",
           "summary": "Read and manage ERC-8004 Agent identities",
           "description": "Read and manage ERC-8004 Agent identities on supported networks.",
           "families": [

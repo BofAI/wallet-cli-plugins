@@ -1,18 +1,18 @@
-# wallet-cli 8004 transfer
+# wallet-cli erc8004 transfer
 
 Transfer an Agent to a new owner.
 
 ## Synopsis
 
 ```
-wallet-cli 8004 transfer <id> <newOwner>
+wallet-cli erc8004 transfer <id> <newOwner>
                   [--wait | --no-wait | --sign-only | --build-only | --dry-run]
                   [--fee-limit <sun>] [--permission-id <n>] [--expiration <ms>] [options]
 ```
 
 ## Description
 
-Calls the registry's `transferFrom(address,address,uint256)`, moving the Agent from its current owner to `newOwner`. The signing account must be the owner, the Agent's approved operator, or an operator the owner added with [`8004 add-operator`](add-operator.md); otherwise the call is refused during fee estimation with `not_authorized`, before anything is signed. An Agent ID that does not exist fails with `agent_not_found`, and `newOwner` may not be the zero address (`invalid_address`).
+Calls the registry's `transferFrom(address,address,uint256)`, moving the Agent from its current owner to `newOwner`. The signing account must be the owner, the Agent's approved operator, or an operator the owner added with [`erc8004 add-operator`](add-operator.md); otherwise the call is refused during fee estimation with `not_authorized`, before anything is signed. An Agent ID that does not exist fails with `agent_not_found`, and `newOwner` may not be the zero address (`invalid_address`).
 
 **The transfer is final** — after it, only the new owner can update, approve, or transfer the Agent. Check `newOwner` before sending.
 
@@ -20,7 +20,7 @@ The receipt names the owner read before the transfer (`oldOwner`) and the one re
 
 Requires an account. The master password (via `--password-stdin`) is needed only by the modes that sign.
 
-Runs on networks with an ERC-8004 Identity Registry: `tron`, `nile`, `shasta`, `bsc`, `bsc-testnet`, `base`, `base-sepolia`. See [`8004`](index.md).
+Runs on networks with an ERC-8004 Identity Registry: `tron`, `nile`, `shasta`, `bsc`, `bsc-testnet`, `base`, `base-sepolia`. See [`erc8004`](index.md).
 
 ## Arguments
 
@@ -55,7 +55,7 @@ Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#globa
 Transfer Agent 173 to `TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH`. `$PW` is your master password (from an environment variable, password manager, etc.), fed on stdin via `--password-stdin`.
 
 ```bash
-printf '%s' "$PW" | wallet-cli 8004 transfer 173 TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin
+printf '%s' "$PW" | wallet-cli erc8004 transfer 173 TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin
 ```
 
 ```console
@@ -73,11 +73,11 @@ printf '%s' "$PW" | wallet-cli 8004 transfer 173 TGkbaCYB4kRBc3Q6wjqkACefUvRwf2K
 ```
 
 ```bash
-printf '%s' "$PW" | wallet-cli 8004 transfer 173 TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin -o json
+printf '%s' "$PW" | wallet-cli erc8004 transfer 173 TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin -o json
 ```
 
 ```json
-{"schema":"wallet-cli.result.v1","success":true,"command":"8004.transfer","data":{"kind":"contract-send","stage":"confirmed","txId":"ca42c4fe2d6246178042bbb205ff3359a821c6f260f776bb267aa7c73072ba44","confirmed":true,"blockNumber":71015936,"feeSun":3577700,"energyUsed":31998,"energyFeeSun":3199700,"netFeeSun":378000,"result":"SUCCESS","failed":false,"method":"transferFrom(address,address,uint256)","contract":"TDDk4vc69nzBCbsY4kfu7gw2jmvbinirj5","identity":{"agentId":"173","oldOwner":"TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ","requestedOwner":"TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH","newOwner":"TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH"}},"meta":{"durationMs":12076,"warnings":[]},"chain":{"family":"tron","network":"tron:3448148188","chainId":"3448148188"}}
+{"schema":"wallet-cli.result.v1","success":true,"command":"erc8004.transfer","data":{"kind":"contract-send","stage":"confirmed","txId":"ca42c4fe2d6246178042bbb205ff3359a821c6f260f776bb267aa7c73072ba44","confirmed":true,"blockNumber":71015936,"feeSun":3577700,"energyUsed":31998,"energyFeeSun":3199700,"netFeeSun":378000,"result":"SUCCESS","failed":false,"method":"transferFrom(address,address,uint256)","contract":"TDDk4vc69nzBCbsY4kfu7gw2jmvbinirj5","identity":{"agentId":"173","oldOwner":"TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ","requestedOwner":"TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH","newOwner":"TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH"}},"meta":{"durationMs":12076,"warnings":[]},"chain":{"family":"tron","network":"tron:3448148188","chainId":"3448148188"}}
 ```
 
 `Current owner` is read back after confirmation and matches the requested owner, so the transfer took effect.
@@ -102,4 +102,4 @@ printf '%s' "$PW" | wallet-cli 8004 transfer 173 TGkbaCYB4kRBc3Q6wjqkACefUvRwf2K
 
 ## See also
 
-[`8004 show`](show.md) · [`8004 approve`](approve.md)
+[`erc8004 show`](show.md) · [`erc8004 approve`](approve.md)

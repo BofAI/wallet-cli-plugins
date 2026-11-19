@@ -120,7 +120,7 @@ async function fixture(family: "evm" | "tron") {
     new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve, reject) => {
       const child = spawn(
         process.execPath,
-        [WALLET_CLI, "8004", ...args, "--network", network, "--output", "json"],
+        [WALLET_CLI, "erc8004", ...args, "--network", network, "--output", "json"],
         {
           ...DETACHED,
           env: { ...process.env, WALLET_CLI_HOME: home },
@@ -152,7 +152,7 @@ async function fixture(family: "evm" | "tron") {
   return { run, calls, network, watch };
 }
 
-describe("8004 CLI with published SDK and wallet RPC transport", () => {
+describe("erc8004 CLI with published SDK and wallet RPC transport", () => {
   for (const family of ["evm", "tron"] as const) {
     it(`${family} show preserves chain fields and RPC credentials while warning on data metadata`, async () => {
       const f = await fixture(family);
@@ -250,7 +250,7 @@ for (const family of ["evm", "tron"] as const) {
       f.watch();
       const r = await f.run([verb, ...args, "--account", "observer", "--build-only"]);
       expect(r.code, r.stderr || r.stdout).toBe(0);
-      expect(JSON.parse(r.stdout).command).toBe(`8004.${verb}`);
+      expect(JSON.parse(r.stdout).command).toBe(`erc8004.${verb}`);
       const data = JSON.parse(r.stdout).data;
       const calldata =
         family === "evm" ? data.tx.data : `0x${data.tx.raw_data.contract[0].parameter.value.data}`;

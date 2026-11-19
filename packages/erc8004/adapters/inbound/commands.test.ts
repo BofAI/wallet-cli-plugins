@@ -29,19 +29,19 @@ describe("ERC-8004 command surface", () => {
       "operator-check",
     ];
     for (const verb of verbs) {
-      const command = registry.resolveChain(["8004", verb]);
-      expect(command?.spec.path).toEqual(["8004", verb]);
+      const command = registry.resolveChain(["erc8004", verb]);
+      expect(command?.spec.path).toEqual(["erc8004", verb]);
       expect(Object.keys(command?.families ?? {}).sort()).toEqual(["evm", "tron"]);
     }
     expect(
-      registry.all().filter((command) => "spec" in command && command.spec.path[0] === "8004"),
+      registry.all().filter((command) => "spec" in command && command.spec.path[0] === "erc8004"),
     ).toHaveLength(8);
   });
 
   it("register takes only the externally-built URI plus transaction controls", () => {
     const registry = new CommandRegistry();
     registerAgentCommands(registry, {} as AgentService);
-    const spec = registry.resolveChain(["8004", "register"])!.spec;
+    const spec = registry.resolveChain(["erc8004", "register"])!.spec;
     expect(spec.positionals).toEqual([{ field: "uri" }]);
     expect(Object.keys(spec.baseFields.shape)).toEqual(["uri", "dryRun", "signOnly", "buildOnly"]);
   });
@@ -50,7 +50,7 @@ describe("ERC-8004 command surface", () => {
 it("accepts a data JSON registration URI and rejects local file schemes", () => {
   const registry = new CommandRegistry();
   registerAgentCommands(registry, {} as AgentService);
-  const schema = registry.resolveChain(["8004", "register"])!.spec.baseFields;
+  const schema = registry.resolveChain(["erc8004", "register"])!.spec.baseFields;
   expect(schema.safeParse({ uri: "data:application/json;base64,eyJuYW1lIjoiQSJ9" }).success).toBe(
     true,
   );

@@ -27,7 +27,7 @@ const commands = [
     "add-operator",
     "remove-operator",
     "operator-check",
-  ].map((v) => ["8004", v]),
+  ].map((v) => ["erc8004", v]),
 ];
 function run(args: string[], body = "globalThis.fetch=()=>{throw new Error('network forbidden')}") {
   const home = newHome("beta-surface-");
@@ -59,11 +59,11 @@ it.skipIf(!has("x402", "bai", "erc8004"))(
     expect(short.status, short.stderr).toBe(0);
     expect(short.stdout).toBe(root.stdout);
     const management = root.stdout.split("Management Commands:")[1]!.split("\nCommands:")[0]!;
-    for (const group of ["account", "tx", "contract", "x402", "bai", "8004"]) {
+    for (const group of ["account", "tx", "contract", "x402", "bai", "erc8004"]) {
       expect(management).toMatch(new RegExp(`^  ${group}\\s+\\S`, "m"));
     }
     expect(root.stdout).toMatch(/^  config\s+Show \/ get \/ set configuration values$/m);
-    for (const group of ["x402", "bai", "8004"]) {
+    for (const group of ["x402", "bai", "erc8004"]) {
       const help = run([group, "--help"]);
       expect(help.status, help.stderr).toBe(0);
       expect(help.stdout).toContain(`Usage:  wallet-cli ${group} COMMAND`);
@@ -195,9 +195,9 @@ it.each(
       [["x402", "provider-list", "--account", "ignored"], "invalid_option", 2],
       [["x402", "provider-show", "demo/provider", "--network", "nile"], "invalid_option", 2],
       [["bai", "usage-records", "--limit", "201"], "invalid_value", 2],
-      [["8004", "show", "eip155:97:123", "--network", "nile"], "chain_id_mismatch", 1],
+      [["erc8004", "show", "eip155:97:123", "--network", "nile"], "chain_id_mismatch", 1],
       [
-        ["8004", "register", "http://example.test/agent.json", "--network", "nile", "--dry-run"],
+        ["erc8004", "register", "http://example.test/agent.json", "--network", "nile", "--dry-run"],
         "invalid_value",
         2,
       ],

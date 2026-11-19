@@ -65,7 +65,7 @@ function writeSpec(
   summary: string,
 ): ChainSpec {
   return {
-    path: ["8004", verb],
+    path: ["erc8004", verb],
     network: "optional",
     wallet: "optional",
     auth: "conditional",
@@ -82,7 +82,7 @@ function writeSpec(
 }
 
 export const showSpec: ChainSpec = {
-  path: ["8004", "show"],
+  path: ["erc8004", "show"],
   network: "optional",
   wallet: "none",
   auth: "none",
@@ -92,8 +92,8 @@ export const showSpec: ChainSpec = {
   summary: "Load one ERC-8004 Agent directly from the Identity Registry",
   baseFields: z.object({ id: agentId }),
   examples: [
-    { cmd: "wallet-cli 8004 show 123 --network nile" },
-    { cmd: "wallet-cli 8004 show eip155:97:123 --network bsc-testnet" },
+    { cmd: "wallet-cli erc8004 show 123 --network nile" },
+    { cmd: "wallet-cli erc8004 show eip155:97:123 --network bsc-testnet" },
   ],
 };
 
@@ -104,7 +104,7 @@ export const registerSpec = writeSpec(
   "Register an externally hosted Agent URI",
 );
 registerSpec.examples = [
-  { cmd: "wallet-cli 8004 register ipfs://bafy... --network nile --password-stdin" },
+  { cmd: "wallet-cli erc8004 register ipfs://bafy... --network nile --password-stdin" },
 ];
 
 export const updateSpec = writeSpec(
@@ -165,7 +165,7 @@ export const operatorRemoveSpec = writeSpec(
 );
 
 export const operatorCheckSpec: ChainSpec = {
-  path: ["8004", "operator-check"],
+  path: ["erc8004", "operator-check"],
   network: "optional",
   wallet: "none",
   auth: "none",
@@ -178,8 +178,8 @@ export const operatorCheckSpec: ChainSpec = {
     operator: address.describe("operator address"),
   }),
   examples: [
-    { cmd: "wallet-cli 8004 operator-check T... T... --network nile" },
-    { cmd: "wallet-cli 8004 operator-check 0x... 0x... --network bsc-testnet" },
+    { cmd: "wallet-cli erc8004 operator-check T... T... --network nile" },
+    { cmd: "wallet-cli erc8004 operator-check 0x... 0x... --network bsc-testnet" },
   ],
 };
 

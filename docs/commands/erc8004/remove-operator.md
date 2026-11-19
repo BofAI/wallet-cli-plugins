@@ -1,30 +1,26 @@
-# wallet-cli 8004 register
+# wallet-cli erc8004 remove-operator
 
-Register a new Agent.
+Remove an operator's permission to manage all of this account's Agents.
 
 ## Synopsis
 
 ```
-wallet-cli 8004 register <uri>
+wallet-cli erc8004 remove-operator <operator>
                   [--wait | --no-wait | --sign-only | --build-only | --dry-run]
                   [--fee-limit <sun>] [--permission-id <n>] [--expiration <ms>] [options]
 ```
 
 ## Description
 
-Calls the registry's `register(string)` from the active account (or `--account`), which becomes the Agent's owner. The URI must point to a registration document you build and host yourself; wallet-cli does not create or check its content.
-
-The URI must be `https://`, `ipfs://`, or a base64 JSON `data:` URI, at most 2048 characters, with no credentials in it. [`8004 show`](show.md) loads only `https://` and `http://` documents, so an Agent registered with an `ipfs://` or `data:` URI shows no registration details there; prefer `https://` if you want them readable with wallet-cli.
-
-**The Agent ID is assigned by the chain.** A submitted receipt has only `identity.uri`. A confirmed receipt adds `identity.agentId` once the registration event can be read. Otherwise, for example with `--no-wait`, read it from the transaction afterwards: in [`tx info`](../../../../wallet-cli/ts/docs/commands/tx/info.md)` -o json`, the first entry of `data.info.log` is the registry's `Transfer` event, and its last topic is the Agent ID in hex (`…00aa` is Agent 170). Do not register again to get the id — that creates a second Agent.
+Calls the registry's `setApprovalForAll(operator, false)`, undoing [`erc8004 add-operator`](add-operator.md). Per-Agent approvals from [`erc8004 approve`](approve.md) are not affected — clear those with `erc8004 approve <id> --revoke`.
 
 Requires an account. The master password (via `--password-stdin`) is needed only by the modes that sign.
 
-Runs on networks with an ERC-8004 Identity Registry: `tron`, `nile`, `shasta`, `bsc`, `bsc-testnet`, `base`, `base-sepolia`. See [`8004`](index.md).
+Runs on networks with an ERC-8004 Identity Registry: `tron`, `nile`, `shasta`, `bsc`, `bsc-testnet`, `base`, `base-sepolia`. See [`erc8004`](index.md).
 
 ## Arguments
 
-- `uri` — URI of the registration document
+- `operator` — address to remove the permission from
 
 ## Options
 
@@ -51,33 +47,32 @@ Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#globa
 
 ## Examples
 
-Register an Agent on Nile and wait for its ID. The registration document here is a small `data:` URI. `$PW` is your master password (from an environment variable, password manager, etc.), fed on stdin via `--password-stdin`.
+Remove `TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH` as an operator for all Agents of the active account. `$PW` is your master password (from an environment variable, password manager, etc.), fed on stdin via `--password-stdin`.
 
 ```bash
-printf '%s' "$PW" | wallet-cli 8004 register "data:application/json;base64,eyJuYW1lIjoiV2VhdGhlciBBZ2VudCIsImRlc2NyaXB0aW9uIjoiUmV0dXJucyB3ZWF0aGVyIGZvcmVjYXN0cyBmb3IgYSBjaXR5In0=" --network nile --password-stdin
+printf '%s' "$PW" | wallet-cli erc8004 remove-operator TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin
 ```
 
 ```console
-✅ Called register
+✅ Called setApprovalForAll
   Contract  TDDk4vc69nzBCbsY4kfu7gw2jmvbinirj5
-  Agent ID  173
-  URI       data:application/json;base64,eyJuYW1lIjoiV2VhdGhlciBBZ2VudCIsImRlc2NyaXB0aW9uIjoiUmV0dXJucyB3ZWF0aGVyIGZvcmVjYXN0cyBmb3IgYSBjaXR5In0=
-  TxID      ee19cabbc6bfa4bc0201669c967c95f639a46128826f33b5fb27a9bb6de8a4c8
-  Block     #71,015,894
-  Energy    183,779
-  Fee       18.8561 TRX
+  Operator  TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH
+  TxID      5f62b3cfba3da2859104add9ef36eb4bae4bc96f1480c67fd9c1eaf440e12c59
+  Block     #71,039,810
+  Energy    7,934
+  Fee       1.1383 TRX
   Status    success
 ```
 
 ```bash
-printf '%s' "$PW" | wallet-cli 8004 register "data:application/json;base64,eyJuYW1lIjoiV2VhdGhlciBBZ2VudCIsImRlc2NyaXB0aW9uIjoiUmV0dXJucyB3ZWF0aGVyIGZvcmVjYXN0cyBmb3IgYSBjaXR5In0=" --network nile --password-stdin -o json
+printf '%s' "$PW" | wallet-cli erc8004 remove-operator TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin -o json
 ```
 
 ```json
-{"schema":"wallet-cli.result.v1","success":true,"command":"8004.register","data":{"kind":"contract-send","stage":"confirmed","txId":"6850f29e0eff687d0f0f41515a067fced277cd0fd0bbe2773371268cd14894ee","confirmed":true,"blockNumber":71015896,"feeSun":18884800,"energyUsed":183779,"energyFeeSun":18377800,"netFeeSun":507000,"result":"SUCCESS","failed":false,"method":"register(string)","contract":"TDDk4vc69nzBCbsY4kfu7gw2jmvbinirj5","identity":{"uri":"data:application/json;base64,eyJuYW1lIjoiV2VhdGhlciBBZ2VudCIsImRlc2NyaXB0aW9uIjoiUmV0dXJucyB3ZWF0aGVyIGZvcmVjYXN0cyBmb3IgYSBjaXR5In0=","agentId":"173"}},"meta":{"durationMs":6869,"warnings":[]},"chain":{"family":"tron","network":"tron:3448148188","chainId":"3448148188"}}
+{"schema":"wallet-cli.result.v1","success":true,"command":"erc8004.remove-operator","data":{"kind":"contract-send","stage":"confirmed","txId":"9311d9aeec938ba6c640f45ebb699421037d687580c017892e22e96cfff5db0c","confirmed":true,"blockNumber":71039812,"feeSun":1138300,"energyUsed":7934,"energyFeeSun":793300,"netFeeSun":345000,"result":"SUCCESS","failed":false,"method":"setApprovalForAll(address,bool)","contract":"TDDk4vc69nzBCbsY4kfu7gw2jmvbinirj5","identity":{"operator":"TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH","requestedApproval":false,"approved":false}},"meta":{"durationMs":5058,"warnings":[]},"chain":{"family":"tron","network":"tron:3448148188","chainId":"3448148188"}}
 ```
 
-The new Agent ID is `173` — in JSON, `data.identity.agentId`. `Fee` is the TRX burned for the energy the registration used.
+`Operator` (JSON `identity.operator`) is the address that lost the permission. `identity.approved: false` is the permission read back from the registry after confirmation; [`erc8004 operator-check`](operator-check.md) for this owner and operator returns the same.
 
 ## Output
 
@@ -91,7 +86,7 @@ The new Agent ID is `173` — in JSON, `data.identity.agentId`. `Fee` is the TRX
 | `--build-only` | `kind`, `mode: "build-only"`, `hex` (**unsigned**), `tx`, `fee`, `method`, `contract`, `identity` |
 | `--dry-run` | `kind`, `mode: "dry-run"`, `fee`, unsigned `tx`, `method`, `contract`, plus `nonce` on EVM, `identity` |
 
-`identity` holds `uri`, plus `agentId` (decimal string) after confirmation.
+`identity` holds `operator` and `requestedApproval` (`false` for this command). After confirmation, it adds `approved` — the permission read back from the registry, which should equal `requestedApproval`. If that read fails, you get a warning instead; do not send the transaction again.
 
 ## Exit status
 
@@ -99,4 +94,4 @@ The new Agent ID is `173` — in JSON, `data.identity.agentId`. `Fee` is the TRX
 
 ## See also
 
-[`8004 show`](show.md) · [`8004 update`](update.md) · [Script safety](../../../../wallet-cli/ts/docs/machine-interface.md#script-safety-never-mistake-submitted-for-confirmed)
+[`erc8004 add-operator`](add-operator.md) · [`erc8004 operator-check`](operator-check.md)

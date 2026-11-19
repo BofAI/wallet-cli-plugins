@@ -1,4 +1,4 @@
-# wallet-cli 8004
+# wallet-cli erc8004
 
 Read and manage ERC-8004 Agent identities.
 
@@ -7,21 +7,21 @@ An ERC-8004 Identity Registry is an NFT contract: each Agent is a token whose id
 ## Synopsis
 
 ```
-wallet-cli 8004 COMMAND
+wallet-cli erc8004 COMMAND
 ```
 
 ## Subcommands
 
 | Command | Page | Description |
 |---|---|---|
-| `8004 show` | [show.md](show.md) | Load one Agent: owner, URI, approved operator, and its registration document |
-| `8004 operator-check` | [operator-check.md](operator-check.md) | Whether an operator may manage all of an owner's Agents |
-| `8004 register` | [register.md](register.md) | Register a new Agent |
-| `8004 update` | [update.md](update.md) | Change an Agent's URI |
-| `8004 transfer` | [transfer.md](transfer.md) | Transfer an Agent to a new owner |
-| `8004 approve` | [approve.md](approve.md) | Approve an operator for one Agent, or clear the approval |
-| `8004 add-operator` | [add-operator.md](add-operator.md) | Let an operator manage every Agent this account owns |
-| `8004 remove-operator` | [remove-operator.md](remove-operator.md) | Remove that permission |
+| `erc8004 show` | [show.md](show.md) | Load one Agent: owner, URI, approved operator, and its registration document |
+| `erc8004 operator-check` | [operator-check.md](operator-check.md) | Whether an operator may manage all of an owner's Agents |
+| `erc8004 register` | [register.md](register.md) | Register a new Agent |
+| `erc8004 update` | [update.md](update.md) | Change an Agent's URI |
+| `erc8004 transfer` | [transfer.md](transfer.md) | Transfer an Agent to a new owner |
+| `erc8004 approve` | [approve.md](approve.md) | Approve an operator for one Agent, or clear the approval |
+| `erc8004 add-operator` | [add-operator.md](add-operator.md) | Let an operator manage every Agent this account owns |
+| `erc8004 remove-operator` | [remove-operator.md](remove-operator.md) | Remove that permission |
 
 ## How it works
 

@@ -14,7 +14,7 @@ export const has = (...plugins: string[]): boolean =>
 
 export const PLUGIN_OF_GROUP: Readonly<Record<string, string>> = {
   gasfree: "gasfree",
-  "8004": "erc8004",
+  erc8004: "erc8004",
   x402: "x402",
   bai: "bai",
 };

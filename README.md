@@ -5,7 +5,7 @@ Four [wallet-cli](../wallet-cli) plugins:
 | Package                                               | Plugin    | Commands                                                  |
 | ----------------------------------------------------- | --------- | --------------------------------------------------------- |
 | `packages/gasfree` (`@tron-walletcli/plugin-gasfree`) | `gasfree` | `wallet-cli gasfree ...`: gas-free TRC-20 transfers       |
-| `packages/erc8004` (`@tron-walletcli/plugin-erc8004`) | `erc8004` | `wallet-cli 8004 ...`: ERC-8004 Agent identities          |
+| `packages/erc8004` (`@tron-walletcli/plugin-erc8004`) | `erc8004` | `wallet-cli erc8004 ...`: ERC-8004 Agent identities          |
 | `packages/x402` (`@tron-walletcli/plugin-x402`)       | `x402`    | `wallet-cli x402 ...`: x402 payments and the provider list |
 | `packages/bai` (`@tron-walletcli/plugin-bai`)         | `bai`     | `wallet-cli bai ...`: B.AI credits, usage and recharge    |
 

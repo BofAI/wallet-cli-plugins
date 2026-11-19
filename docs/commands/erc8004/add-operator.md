@@ -1,26 +1,28 @@
-# wallet-cli 8004 remove-operator
+# wallet-cli erc8004 add-operator
 
-Remove an operator's permission to manage all of this account's Agents.
+Let an operator manage every Agent this account owns.
 
 ## Synopsis
 
 ```
-wallet-cli 8004 remove-operator <operator>
+wallet-cli erc8004 add-operator <operator>
                   [--wait | --no-wait | --sign-only | --build-only | --dry-run]
                   [--fee-limit <sun>] [--permission-id <n>] [--expiration <ms>] [options]
 ```
 
 ## Description
 
-Calls the registry's `setApprovalForAll(operator, false)`, undoing [`8004 add-operator`](add-operator.md). Per-Agent approvals from [`8004 approve`](approve.md) are not affected — clear those with `8004 approve <id> --revoke`.
+Calls the registry's `setApprovalForAll(operator, true)` from the active account (or `--account`). The operator can then update, transfer, or approve an operator for any Agent the account owns, including Agents it receives later, until [`erc8004 remove-operator`](remove-operator.md) takes the permission away.
+
+To approve an operator for a single Agent, use [`erc8004 approve`](approve.md). Check the result with [`erc8004 operator-check`](operator-check.md).
 
 Requires an account. The master password (via `--password-stdin`) is needed only by the modes that sign.
 
-Runs on networks with an ERC-8004 Identity Registry: `tron`, `nile`, `shasta`, `bsc`, `bsc-testnet`, `base`, `base-sepolia`. See [`8004`](index.md).
+Runs on networks with an ERC-8004 Identity Registry: `tron`, `nile`, `shasta`, `bsc`, `bsc-testnet`, `base`, `base-sepolia`. See [`erc8004`](index.md).
 
 ## Arguments
 
-- `operator` — address to remove the permission from
+- `operator` — address to give the permission to
 
 ## Options
 
@@ -47,32 +49,32 @@ Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#globa
 
 ## Examples
 
-Remove `TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH` as an operator for all Agents of the active account. `$PW` is your master password (from an environment variable, password manager, etc.), fed on stdin via `--password-stdin`.
+Let `TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH` manage every Agent of the active account. `$PW` is your master password (from an environment variable, password manager, etc.), fed on stdin via `--password-stdin`.
 
 ```bash
-printf '%s' "$PW" | wallet-cli 8004 remove-operator TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin
+printf '%s' "$PW" | wallet-cli erc8004 add-operator TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin
 ```
 
 ```console
 ✅ Called setApprovalForAll
   Contract  TDDk4vc69nzBCbsY4kfu7gw2jmvbinirj5
   Operator  TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH
-  TxID      5f62b3cfba3da2859104add9ef36eb4bae4bc96f1480c67fd9c1eaf440e12c59
-  Block     #71,039,810
-  Energy    7,934
-  Fee       1.1383 TRX
+  TxID      1275606774d2f7d51d9e534f919a16fa99d452d1545a43ac4a18792696cd8531
+  Block     #71,039,806
+  Energy    22,934
+  Fee       2.1681 TRX
   Status    success
 ```
 
 ```bash
-printf '%s' "$PW" | wallet-cli 8004 remove-operator TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin -o json
+printf '%s' "$PW" | wallet-cli erc8004 add-operator TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH --network nile --password-stdin -o json
 ```
 
 ```json
-{"schema":"wallet-cli.result.v1","success":true,"command":"8004.remove-operator","data":{"kind":"contract-send","stage":"confirmed","txId":"9311d9aeec938ba6c640f45ebb699421037d687580c017892e22e96cfff5db0c","confirmed":true,"blockNumber":71039812,"feeSun":1138300,"energyUsed":7934,"energyFeeSun":793300,"netFeeSun":345000,"result":"SUCCESS","failed":false,"method":"setApprovalForAll(address,bool)","contract":"TDDk4vc69nzBCbsY4kfu7gw2jmvbinirj5","identity":{"operator":"TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH","requestedApproval":false,"approved":false}},"meta":{"durationMs":5058,"warnings":[]},"chain":{"family":"tron","network":"tron:3448148188","chainId":"3448148188"}}
+{"schema":"wallet-cli.result.v1","success":true,"command":"erc8004.add-operator","data":{"kind":"contract-send","stage":"confirmed","txId":"0320dea652e7e0899d7b64fc2d1f02e642c902d37f5de1321f07edbf853deaea","confirmed":true,"blockNumber":71039808,"feeSun":1138300,"energyUsed":7934,"energyFeeSun":793300,"netFeeSun":345000,"result":"SUCCESS","failed":false,"method":"setApprovalForAll(address,bool)","contract":"TDDk4vc69nzBCbsY4kfu7gw2jmvbinirj5","identity":{"operator":"TGkbaCYB4kRBc3Q6wjqkACefUvRwf2KzkH","requestedApproval":true,"approved":true}},"meta":{"durationMs":6158,"warnings":[]},"chain":{"family":"tron","network":"tron:3448148188","chainId":"3448148188"}}
 ```
 
-`Operator` (JSON `identity.operator`) is the address that lost the permission. `identity.approved: false` is the permission read back from the registry after confirmation; [`8004 operator-check`](operator-check.md) for this owner and operator returns the same.
+`Operator` (JSON `identity.operator`) is the address that received the permission. `identity.approved: true` is the permission read back from the registry after confirmation, so a separate [`erc8004 operator-check`](operator-check.md) is not needed.
 
 ## Output
 
@@ -86,7 +88,7 @@ printf '%s' "$PW" | wallet-cli 8004 remove-operator TGkbaCYB4kRBc3Q6wjqkACefUvRw
 | `--build-only` | `kind`, `mode: "build-only"`, `hex` (**unsigned**), `tx`, `fee`, `method`, `contract`, `identity` |
 | `--dry-run` | `kind`, `mode: "dry-run"`, `fee`, unsigned `tx`, `method`, `contract`, plus `nonce` on EVM, `identity` |
 
-`identity` holds `operator` and `requestedApproval` (`false` for this command). After confirmation, it adds `approved` — the permission read back from the registry, which should equal `requestedApproval`. If that read fails, you get a warning instead; do not send the transaction again.
+`identity` holds `operator` and `requestedApproval` (`true` for this command). After confirmation, it adds `approved` — the permission read back from the registry, which should equal `requestedApproval`. If that read fails, you get a warning instead; do not send the transaction again.
 
 ## Exit status
 
@@ -94,4 +96,4 @@ printf '%s' "$PW" | wallet-cli 8004 remove-operator TGkbaCYB4kRBc3Q6wjqkACefUvRw
 
 ## See also
 
-[`8004 add-operator`](add-operator.md) · [`8004 operator-check`](operator-check.md)
+[`erc8004 remove-operator`](remove-operator.md) · [`erc8004 operator-check`](operator-check.md) · [`erc8004 approve`](approve.md)
