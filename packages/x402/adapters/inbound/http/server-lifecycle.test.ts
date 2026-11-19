@@ -50,7 +50,12 @@ it("keeps a foreground server answering paid requests after its start-up deadlin
     async () => {
       throw new Error("no daemon here");
     },
-    lifetime,
+    {
+      keepAlive: () => lifetime.keepAlive(),
+      startDetached: () => {
+        throw new Error("no daemon here");
+      },
+    },
     { child: false, childEnv: () => ({}) },
   );
   const handle = await host.start(

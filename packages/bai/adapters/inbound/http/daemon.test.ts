@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
-import { startX402Daemon } from "./daemon.js";
+import { startX402Daemon, type DaemonLauncher } from "./daemon.js";
 
 const directory = mkdtempSync(join(tmpdir(), "x402-daemon-test-"));
 // Child modes: "ready" reports at once with its extra arguments and environment, "exit" dies, "silent" never
@@ -28,9 +28,14 @@ afterEach(() => {
 });
 afterAll(() => rmSync(directory, { recursive: true, force: true }));
 
-function launcher(mode: string) {
-  return (args: readonly string[], options: object) => {
-    const child = fork(script, [mode, ...args], options);
+// Starts the test child as the core's lifetime service starts a copy of the CLI.
+function launcher(mode: string): DaemonLauncher {
+  return (start) => {
+    const child = fork(script, [mode, ...start.argv], {
+      detached: true,
+      stdio: ["ignore", "ignore", start.stderr, "ipc"],
+      env: { ...start.env },
+    });
     children.push(child);
     return child;
   };

@@ -12,7 +12,7 @@ export class ManagedX402Server implements X402PaywallHost {
   constructor(
     private readonly server: X402PaywallHost,
     private readonly createDaemonLog: () => Promise<X402DaemonLog>,
-    private readonly lifetime: Pick<PluginLifetime, "keepAlive">,
+    private readonly lifetime: Pick<PluginLifetime, "keepAlive" | "startDetached">,
     private readonly role: DaemonRole,
   ) {}
   async start(
@@ -21,7 +21,9 @@ export class ManagedX402Server implements X402PaywallHost {
     startup: ExecutionDeadline,
   ): Promise<X402ServerHandle> {
     if (options.daemon && !this.role.child)
-      return startX402Daemon(this.createDaemonLog, startup, this.role.childEnv());
+      return startX402Daemon(this.createDaemonLog, startup, this.role.childEnv(), (start) =>
+        this.lifetime.startDetached(start),
+      );
     const handle = await this.server.start(paywall, options, startup);
     if (options.persistent) this.lifetime.keepAlive();
     let closing: Promise<void> | undefined;

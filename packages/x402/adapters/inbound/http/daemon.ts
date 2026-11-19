@@ -1,14 +1,13 @@
-import { fork, spawn, type ChildProcess, type ForkOptions } from "node:child_process";
 import { ExecutionError } from "@tron-walletcli/plugin-sdk/domain";
-import type { ExecutionDeadline } from "@tron-walletcli/plugin-sdk/application";
+import type { ExecutionDeadline, PluginLifetime } from "@tron-walletcli/plugin-sdk/application";
 import type {
   X402DaemonLog,
   X402ServeDetails,
   X402ServerHandle,
 } from "../../../application/ports/x402-server.js";
 
-// Starts the child with `argv` as its arguments.
-export type DaemonLauncher = (argv: readonly string[], options: ForkOptions) => ChildProcess;
+// Starts a detached copy of this CLI as the child.
+export type DaemonLauncher = PluginLifetime["startDetached"];
 
 // How this process takes part in a detached server.
 export interface DaemonRole {
@@ -18,34 +17,19 @@ export interface DaemonRole {
   childEnv(): NodeJS.ProcessEnv;
 }
 
-// Runs this CLI again with the same arguments as the detached child.
-function launchSelf(argv: readonly string[], options: ForkOptions): ChildProcess {
-  // Bun executables have a virtual entrypoint that cannot be forked as a script.
-  const standalone =
-    Boolean(process.versions.bun) &&
-    /^(?:\/\$bunfs\/|[A-Za-z]:[\\/]~BUN[\\/])/.test(process.argv[1] ?? "");
-  return standalone
-    ? spawn(process.execPath, argv, options)
-    : fork(process.argv[1]!, argv, options);
-}
-
 // Announce the detached daemon only after its listener is ready within the start-up deadline;
 // a child that fails or is late is stopped.
 export async function startX402Daemon(
   createLog: () => Promise<X402DaemonLog>,
   startup: ExecutionDeadline,
   env: NodeJS.ProcessEnv,
-  launch: DaemonLauncher = launchSelf,
+  launch: DaemonLauncher,
 ): Promise<X402ServerHandle> {
   startup.assertActive();
   const log = await createLog();
   const logFile = log.path;
   // The child resolves every global and command option from this run's arguments.
-  const child = launch(process.argv.slice(2), {
-    detached: true,
-    stdio: ["ignore", "ignore", log.fd, "ipc"],
-    env,
-  });
+  const child = launch({ argv: process.argv.slice(2), env, stderr: log.fd });
   await log.close();
   try {
     const details = await new Promise<X402ServeDetails>((resolve, reject) => {
