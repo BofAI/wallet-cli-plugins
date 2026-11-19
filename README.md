@@ -77,7 +77,7 @@ any violation fails.
 | `erc8004-sdk-only-in-registry-wrapper` | a runtime import of `@bankofai/8004-sdk` outside `packages/erc8004/adapters/outbound/erc8004/sdk-registry.ts` |
 | `x402-payment-modules-only-in-payment-client` | an x402 module that signs, sends or settles, outside the payment client of x402 or of B.AI (`adapters/outbound/x402/payment-client.ts`) |
 | `layers-import-only-their-sdk-entries` | a layer importing a plugin SDK entry other than its own: `domain` → `domain`; `application` → `domain`, `application`; `adapters/inbound` → those and `cli`; `adapters/outbound` → those and `http` |
-| `roots-import-only-api-entries` | a package's `index.ts` importing the SDK `testing` entry |
+| `roots-import-only-sdk-entries` | a package's `index.ts` importing the SDK `testing` entry |
 | `domain-imports-nothing-outward` | `domain/` importing `application/`, `adapters/` or a package's `index.ts` |
 | `application-imports-domain-only` | `application/` importing `adapters/` or a package's `index.ts` |
 | `inbound-not-outbound`, `outbound-not-inbound` | inbound and outbound adapters importing each other |
