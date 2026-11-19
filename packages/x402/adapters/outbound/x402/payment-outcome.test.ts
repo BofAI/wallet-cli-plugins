@@ -6,7 +6,7 @@ import { Wallet } from "ethers";
 import { X402PaymentClient } from "./payment-client.js";
 import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
 import type { NetworkDescriptor, TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
-import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
+import { CoreSigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
 
@@ -27,7 +27,7 @@ const challenge = {
     },
   ],
 };
-const signing = new SigningService({
+const signing = new CoreSigningService({
   get: () => ({ referenceBlockStatus: async () => "held" }),
 } as never);
 

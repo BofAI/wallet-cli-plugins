@@ -10,12 +10,12 @@ import type { PaymentPayload, PaymentRequirements } from "@bankofai/x402-core/ty
 import { X402PaymentClient } from "./payment-client.js";
 import { tronSignStrategy } from "@tron-walletcli/plugin-sdk/testing";
 import type { TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
-import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
+import { CoreSigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { evmTransactionChainId } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 // Node answers the signing entry checks chain identity against.
-const signing = new SigningService({
+const signing = new CoreSigningService({
   get: () => ({
     referenceBlockStatus: async () => "held",
     transactionChainId: evmTransactionChainId,

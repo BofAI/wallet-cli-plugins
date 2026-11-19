@@ -8,12 +8,12 @@ import type { ProviderCatalogPort } from "../../../application/ports/provider-ca
 import { X402PaymentClient } from "./payment-client.js";
 import { X402FacilitatorClient } from "./facilitator-client.js";
 import { X402PaywallHttpServer } from "../../inbound/http/paywall-server.js";
-import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
+import { CoreSigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { evmTransactionChainId } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 // Node answers the signing entry checks chain identity against.
-const signing = new SigningService({
+const signing = new CoreSigningService({
   get: () => ({
     referenceBlockStatus: async () => "held",
     transactionChainId: evmTransactionChainId,

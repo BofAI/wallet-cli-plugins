@@ -7,12 +7,12 @@ import { X402PaymentClient } from "./payment-client.js";
 import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
 import type { TransactionScope } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor, TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
-import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
+import { CoreSigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { evmTransactionChainId } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 
 // Node answers the signing entry checks chain identity against.
-const signing = new SigningService({
+const signing = new CoreSigningService({
   get: () => ({
     referenceBlockStatus: async () => "held",
     transactionChainId: evmTransactionChainId,

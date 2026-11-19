@@ -4,8 +4,8 @@ import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { AbiCoder, Interface, id, toBeHex, zeroPadValue } from "ethers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentContractPorts } from "../../../application/ports/agent-registry.js";
-import type { EvmGateway } from "@tron-walletcli/plugin-sdk/testing";
-import type { TronGateway } from "@tron-walletcli/plugin-sdk/testing";
+import type { EvmGatewayPort } from "@tron-walletcli/plugin-sdk/testing";
+import type { TronGatewayPort } from "@tron-walletcli/plugin-sdk/testing";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { SdkAgentRegistry } from "./sdk-registry.js";
 
@@ -82,10 +82,10 @@ function harness(
   } as unknown as AgentContractPorts;
   const evmGateway = {
     getTransactionReceipt: async () => options.evmReceipt ?? null,
-  } as unknown as EvmGateway;
+  } as unknown as EvmGatewayPort;
   const tronGateway = {
     getTransactionInfoById: async () => options.tronReceipt ?? {},
-  } as unknown as TronGateway;
+  } as unknown as TronGatewayPort;
   const gateways = {
     get: (_network: NetworkDescriptor, family: "evm" | "tron") =>
       family === "evm" ? evmGateway : tronGateway,

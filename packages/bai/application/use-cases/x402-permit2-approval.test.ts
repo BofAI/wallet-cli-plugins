@@ -8,9 +8,9 @@ import { ChainError, ExecutionError, TransportError } from "@tron-walletcli/plug
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
 import { TxPipeline as RealTxPipeline } from "@tron-walletcli/plugin-sdk/testing";
-import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
+import { CoreSigningService } from "@tron-walletcli/plugin-sdk/testing";
 import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
-import type { TronGateway } from "@tron-walletcli/plugin-sdk/testing";
+import type { TronGatewayPort } from "@tron-walletcli/plugin-sdk/testing";
 
 const PAYER = "TCLBgkbfVkJroVBJVqBEsxtPNQEQMTQCLQ";
 const PERMIT2 = "TYQuuhGbEMxF7nZxUHV3uHJxAVVAegNU9h";
@@ -196,8 +196,8 @@ describe("X402Permit2Approvals", () => {
 describe("X402Permit2Approvals through the TRON pipeline", () => {
   const SIGNED_ID = "cd".repeat(32);
   function realPipeline(
-    broadcast: TronGateway["broadcast"],
-    over: Partial<TronGateway> = {},
+    broadcast: TronGatewayPort["broadcast"],
+    over: Partial<TronGatewayPort> = {},
     deadline = new CommandDeadline(0),
   ) {
     const built = {
@@ -219,14 +219,14 @@ describe("X402Permit2Approvals through the TRON pipeline", () => {
       getApprovedList: vi.fn(async () => []),
       broadcast: vi.fn(broadcast),
       ...over,
-    } as unknown as TronGateway;
+    } as unknown as TronGatewayPort;
     const signer = {
       kind: "software",
       address: PAYER,
       sign: async (tx: object) => ({ ...tx, signature: ["00"] }),
     };
     const signers = { assertCanSign: () => {}, resolve: () => signer } as unknown as SignerResolver;
-    const pipeline = new RealTxPipeline(signers, new SigningService({} as never));
+    const pipeline = new RealTxPipeline(signers, new CoreSigningService({} as never));
     const scope = {
       activeAccount: "payer",
       deadline,

@@ -7,7 +7,7 @@ import type { TransactionScope } from "@tron-walletcli/plugin-sdk/application";
 import type { Signer } from "@tron-walletcli/plugin-sdk/testing";
 import type { TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
 import { WalletError } from "@tron-walletcli/plugin-sdk/domain";
-import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
+import { CoreSigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import type { PayerPolicy } from "./payer-policy.js";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
@@ -41,7 +41,7 @@ const deviceTypedData = async () => ({
 
 // The EVM gateway reads the chain id a transaction names, and the digests of a device reply.
 const signingOn = (chainId: string | undefined) =>
-  new SigningService({
+  new CoreSigningService({
     get: () => ({
       transactionChainId: () => chainId,
       typedDataDigest: () => DIGEST,

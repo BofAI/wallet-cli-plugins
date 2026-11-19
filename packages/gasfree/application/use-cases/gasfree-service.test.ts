@@ -8,7 +8,7 @@ import type { TransactionScope } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { SignedGasFreeAuthorization } from "../../domain/types.js";
 import { GasFreeService } from "./gasfree-service.js";
-import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
+import { CoreSigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { type MonotonicClock } from "@tron-walletcli/plugin-sdk/testing";
@@ -176,7 +176,7 @@ function fixture(
   const service = new GasFreeService(
     provider,
     gateways,
-    new HostSigning(signers, new SigningService(gateways as never)),
+    new HostSigning(signers, new CoreSigningService(gateways as never)),
     recipients as never,
     () => now,
     async (milliseconds: number) => {
@@ -639,7 +639,7 @@ describe("GasFree submit under the command deadline", () => {
           getTrc20Balance: async () => "100000000",
         }),
       } as unknown as Gateways,
-      new HostSigning(fixtureValue.signers, new SigningService({} as never)),
+      new HostSigning(fixtureValue.signers, new CoreSigningService({} as never)),
       fixtureValue.recipients as never,
       () => 1_700_000_000_000,
     );

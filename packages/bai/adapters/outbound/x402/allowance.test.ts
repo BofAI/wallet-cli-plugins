@@ -12,7 +12,7 @@ import { tronSignStrategy } from "@tron-walletcli/plugin-sdk/testing";
 import type { TypedDataPayload, UnsignedTx } from "@tron-walletcli/plugin-sdk/domain";
 import { ChainError, TransportError } from "@tron-walletcli/plugin-sdk/domain";
 import type { Permit2ApproveRequest } from "../../../application/contracts/x402-payer.js";
-import { SigningService } from "@tron-walletcli/plugin-sdk/testing";
+import { CoreSigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { evmTransactionChainId } from "@tron-walletcli/plugin-sdk/testing";
 import { exitCodeOf } from "@tron-walletcli/plugin-sdk/cli";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
@@ -21,7 +21,7 @@ import { X402Permit2Approvals } from "../../../application/use-cases/x402-permit
 import { TxPipeline } from "@tron-walletcli/plugin-sdk/testing";
 
 // Node answers the signing entry checks chain identity against.
-const signing = new SigningService({
+const signing = new CoreSigningService({
   get: () => ({
     referenceBlockStatus: async () => "held",
     transactionChainId: evmTransactionChainId,
@@ -1021,7 +1021,7 @@ describe("x402 TRON approval through the real approval pipeline", () => {
     const approvals = new X402Permit2Approvals(
       new TronContractCalls(
         { get: () => gateway } as never,
-        new TxPipeline(signers, new SigningService({} as never)),
+        new TxPipeline(signers, new CoreSigningService({} as never)),
         () => Date.now(),
       ),
     );
