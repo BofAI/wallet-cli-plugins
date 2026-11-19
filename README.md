@@ -10,8 +10,10 @@ Four [wallet-cli](../wallet-cli) plugins:
 | `packages/bai` (`@tron-walletcli/plugin-bai`)         | `bai`     | `wallet-cli bai ...`: B.AI credits, usage and recharge    |
 
 Each package bundles to one `dist/index.mjs` that inlines its dependencies (the x402 and ERC-8004 SDKs,
-tronweb, ethers and the others it imports). A package imports only the plugin SDK, its npm dependencies and
-its own directory, so each plugin works with none of the others installed:
+tronweb, ethers and the others it imports) and the plugin SDK root. It imports the four SDK runtime entries
+(`@tron-walletcli/plugin-sdk/domain`, `/application`, `/cli`, `/http`) by name, and wallet-cli answers
+those imports. A package imports only the plugin SDK, its npm dependencies and its own directory, so each
+plugin works with none of the others installed:
 
 - x402 holds its own copy of the GasFree network lookup and declares the GasFree credential keys it reads
   for an `exact_gasfree` payment.

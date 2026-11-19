@@ -1,11 +1,15 @@
 // Bundles each plugin into packages/<name>/dist/index.mjs with its dependencies inlined, and stamps
-// the plugin API numbers of the installed SDK into its package.json.
+// the plugin API numbers of the installed SDK into its package.json. wallet-cli answers the import of the
+// four SDK runtime entries, so they stay external; the SDK root holds the numbers and is bundled.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, rmSync } from "node:fs";
 import { build } from "esbuild";
 import { noTestingEntry } from "./no-testing-entry.mjs";
 
 const STAMP = "node_modules/@tron-walletcli/plugin-sdk/bin/stamp.mjs";
+const SDK_RUNTIME = ["domain", "application", "cli", "http"].map(
+  (e) => `@tron-walletcli/plugin-sdk/${e}`,
+);
 const PLUGINS =
   process.argv.length > 2 ? process.argv.slice(2) : ["gasfree", "erc8004", "x402", "bai"];
 
@@ -21,6 +25,7 @@ for (const name of PLUGINS) {
     target: "node22",
     logLevel: "warning",
     legalComments: "none",
+    external: SDK_RUNTIME,
     plugins: [noTestingEntry],
     // CommonJS dependencies call require() for Node built-ins.
     banner: {
