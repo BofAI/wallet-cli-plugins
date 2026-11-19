@@ -170,6 +170,26 @@ describe("AgentService beta integration", () => {
       expect.objectContaining({ approvalKind: "erc721", signOnly: true }),
     );
   });
+  it("reports the operator and Agent ID of an approve before the called contract and method", async () => {
+    const f = fixture();
+    f.send.mockResolvedValueOnce({
+      kind: "contract-send",
+      stage: "submitted",
+      txId: "0xabc",
+      contract: registryAddress,
+      method: "approve(address,uint256)",
+    } as never);
+    const result = await f.service.approve(f.scope, evmNet, { id: "eip155:56:42", operator });
+    expect(result.identity).toEqual({ operator, agentId: "42" });
+    expect(Object.keys(result)).toEqual([
+      "kind",
+      "stage",
+      "txId",
+      "identity",
+      "contract",
+      "method",
+    ]);
+  });
   it("revokes a TRON agent with the TRON zero address", async () => {
     const f = fixture();
     const net = {

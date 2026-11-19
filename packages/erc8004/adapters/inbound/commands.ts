@@ -1,4 +1,4 @@
-import { agentShowText, operatorCheckText } from "./render.js";
+import { agentReceiptText, agentShowText, operatorCheckText } from "./render.js";
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import type {
   PluginChainSpec as ChainSpec,
@@ -13,7 +13,6 @@ import {
   txModeExclusive,
   txModeFields,
 } from "@tron-walletcli/plugin-sdk/cli";
-import { TxFormatters as TextFormatters } from "@tron-walletcli/plugin-sdk/cli";
 import type { ChainFamily } from "@tron-walletcli/plugin-sdk/domain";
 import { DEFAULT_FEE_LIMIT_SUN } from "@tron-walletcli/plugin-sdk/domain";
 
@@ -77,7 +76,7 @@ function writeSpec(
     exclusive: [txModeExclusive],
     baseRefine: tronExpirationRefine,
     examples: [],
-    formatText: TextFormatters.txReceipt,
+    formatText: agentReceiptText,
   };
 }
 

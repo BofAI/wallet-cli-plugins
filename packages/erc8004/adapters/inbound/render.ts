@@ -1,4 +1,6 @@
-import { asObj, query, sanitizeText } from "@tron-walletcli/plugin-sdk/cli";
+import { asObj, query, sanitizeText, TxFormatters } from "@tron-walletcli/plugin-sdk/cli";
+import type { Pair, TextRenderContext } from "@tron-walletcli/plugin-sdk/cli";
+import type { AgentIdentity, AgentReceipt } from "../../application/use-cases/agent-service.js";
 import { CHAIN_FAMILIES, FAMILIES } from "@tron-walletcli/plugin-sdk/domain";
 
 // Sanitize untrusted text and flatten it to prevent forged terminal rows or cells.
@@ -62,4 +64,25 @@ export function operatorCheckText(value: unknown): string {
     ["Approved for all Agents", data.approved === true ? "Yes" : "No"],
     ["Registry", text(data.registry)],
   ]);
+}
+
+const IDENTITY_ROWS: ReadonlyArray<readonly [keyof AgentIdentity, string]> = [
+  ["agentId", "Agent ID"],
+  ["operator", "Operator"],
+  ["uri", "URI"],
+  ["oldURI", "Previous URI"],
+  ["requestedURI", "Requested URI"],
+  ["newURI", "Current URI"],
+  ["oldOwner", "Previous owner"],
+  ["requestedOwner", "Requested owner"],
+  ["newOwner", "Current owner"],
+];
+
+// The core's transaction receipt, with the Agent identity rows after its detail rows.
+export function agentReceiptText(value: AgentReceipt, ctx: TextRenderContext): string {
+  const identity = value.identity ?? {};
+  const rows: Pair[] = IDENTITY_ROWS.filter(([key]) => identity[key] !== undefined).map(
+    ([key, label]) => [label, String(identity[key])],
+  );
+  return TxFormatters.txReceipt(value, ctx, rows);
 }

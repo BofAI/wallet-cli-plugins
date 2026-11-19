@@ -19,6 +19,31 @@ import {
 import { type Sun, sunAmount } from "@tron-walletcli/plugin-sdk/domain";
 import { DEFAULT_FEE_LIMIT_SUN } from "@tron-walletcli/plugin-sdk/domain";
 
+// Agent identity fields that an ERC-8004 write reports beside its transaction receipt.
+export interface AgentIdentity {
+  agentId?: string;
+  operator?: string;
+  uri?: string;
+  oldURI?: string;
+  requestedURI?: string;
+  newURI?: string;
+  oldOwner?: string;
+  requestedOwner?: string;
+  newOwner?: string;
+  requestedApproval?: boolean;
+  approved?: boolean;
+}
+
+export type AgentReceipt = TxReceiptView & { identity?: AgentIdentity };
+
+// A contract receipt ends with the called contract and method; the identity goes before them.
+function withIdentity(receipt: TxReceiptView, identity: AgentIdentity): AgentReceipt {
+  const entries = Object.entries(receipt);
+  const call = entries.findIndex(([key]) => key === "contract" || key === "method");
+  entries.splice(call < 0 ? entries.length : call, 0, ["identity", identity]);
+  return Object.fromEntries(entries) as AgentReceipt;
+}
+
 interface TransactionOptions {
   dryRun?: boolean;
   signOnly?: boolean;
@@ -198,16 +223,18 @@ export class AgentService {
     }
   }
 
-  approve(
+  async approve(
     scope: TransactionScope,
     network: NetworkDescriptor,
     input: TransactionOptions & { id: string; operator?: string; revoke?: boolean },
-  ) {
+  ): Promise<AgentReceipt> {
     const operator = input.revoke ? FAMILIES[network.family].zeroAddress : input.operator!;
-    return this.write(scope, network, input, "approve(address,uint256)", [
+    const agentId = resolveAgentId(input.id, network).toString();
+    const result = await this.write(scope, network, input, "approve(address,uint256)", [
       { type: "address", value: operator },
-      { type: "uint256", value: resolveAgentId(input.id, network).toString() },
+      { type: "uint256", value: agentId },
     ]);
+    return withIdentity(result, { operator, agentId });
   }
 
   operatorAdd(
