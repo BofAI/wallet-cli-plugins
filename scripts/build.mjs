@@ -1,6 +1,6 @@
 // Bundles each plugin into packages/<name>/dist/index.mjs with its dependencies inlined, then stamps
-// the version of the installed SDK into its package.json as sdkVersion, in the same run, so the entry
-// and the stamp come from one SDK. wallet-cli answers the import of the four SDK runtime entries, so
+// the range of the installed SDK (^<major>.<minor>.0) into its package.json as sdkVersion, in the same
+// run, so the entry and the stamp come from one SDK. wallet-cli answers the import of the four SDK runtime entries, so
 // they stay external; the SDK root holds types only.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, rmSync } from "node:fs";
