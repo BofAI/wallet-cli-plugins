@@ -7,9 +7,9 @@ import {
 import { integerLiteral, rawPaymentAmount, paymentAmount } from "./payment-values.js";
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import {
+  type ChainCommand,
   type Command,
   type CommandContext,
-  type FamilyHandler,
 } from "@tron-walletcli/plugin-sdk/cli";
 import type { BaiService } from "../../application/use-cases/bai-service.js";
 import { isBaiTxHash } from "../../domain/chains.js";
@@ -62,58 +62,38 @@ const rechargeFields = z.object({
     .describe("B.AI recipient email or EVM, TRON, or Solana address; omit to recharge yourself"),
 });
 
-// `apiKey` is the configured B.AI credential.
-function baiRechargeHandler(
-  serviceFor: (ctx: CommandContext) => BaiService,
-  apiKey: string | undefined,
-): FamilyHandler {
-  return {
-    refine: (input, ctx) => {
-      let amount: ReturnType<typeof baiRechargeAmount>;
-      try {
-        amount = baiRechargeAmount(input.amount);
-      } catch {
-        // The amount schema reports it.
-        return;
-      }
-      try {
-        // Without a token the network decides the default, so the recharge itself checks the minimum.
-        if (input.token !== undefined) assertBaiRechargeMinimum(input.token, amount);
-        assertBaiRechargePrecision(amount);
-      } catch (error) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["amount"],
-          message: error instanceof Error ? error.message : "Invalid recharge amount",
-          params: { errorCode: "invalid_amount" },
-        });
-      }
-    },
-    run: async (ctx, network, input) => {
-      if (!network) throw new Error("B.AI recharge requires a resolved network");
-      return serviceFor(ctx).recharge(ctx, network, {
-        amount: input.amount,
-        token: input.token ?? baiDefaultToken(network.id),
-        to: input.to,
-        apiKey,
-        dryRun: input.dryRun,
-        scheme: input.scheme,
-        gasfreeRelay: input.gasfreeRelay,
-        maxGasfreeFee: input.maxGasfreeFee,
-        maxGasfreeFeeRaw: input.maxGasfreeFeeRaw,
-      });
-    },
-  };
-}
+// The recharge minimum and precision, checked on each family after the command's checks.
+const rechargeAmountRefine: NonNullable<ChainCommand["refine"]> = (input, ctx) => {
+  let amount: ReturnType<typeof baiRechargeAmount>;
+  try {
+    amount = baiRechargeAmount(input.amount);
+  } catch {
+    // The amount schema reports it.
+    return;
+  }
+  try {
+    // Without a token the network decides the default, so the recharge itself checks the minimum.
+    if (input.token !== undefined) assertBaiRechargeMinimum(input.token, amount);
+    assertBaiRechargePrecision(amount);
+  } catch (error) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["amount"],
+      message: error instanceof Error ? error.message : "Invalid recharge amount",
+      params: { errorCode: "invalid_amount" },
+    });
+  }
+};
 
-// One recharge command for TRON and EVM networks.
+// One recharge command for TRON and EVM networks. `apiKey` is the configured B.AI credential.
 export function baiRechargeCommand(
   serviceFor: (ctx: CommandContext) => BaiService,
   apiKey: string | undefined,
 ): Command {
-  const handler = baiRechargeHandler(serviceFor, apiKey);
   return {
     path: ["bai", "recharge"],
+    families: ["tron", "evm"],
+    familyFields: { tron: { refine: rechargeAmountRefine }, evm: { refine: rechargeAmountRefine } },
     formatText: baiRechargeText,
     wallet: "optional",
     auth: "conditional",
@@ -142,7 +122,18 @@ export function baiRechargeCommand(
       { cmd: "wallet-cli bai recharge 10 --token USDT --network bsc --password-stdin" },
       { cmd: "wallet-cli bai recharge 1 --token USDC --network base --password-stdin" },
     ],
-    families: { tron: handler, evm: handler },
+    run: async (ctx, network, input) =>
+      serviceFor(ctx).recharge(ctx, network, {
+        amount: input.amount,
+        token: input.token ?? baiDefaultToken(network.id),
+        to: input.to,
+        apiKey,
+        dryRun: input.dryRun,
+        scheme: input.scheme,
+        gasfreeRelay: input.gasfreeRelay,
+        maxGasfreeFee: input.maxGasfreeFee,
+        maxGasfreeFeeRaw: input.maxGasfreeFeeRaw,
+      }),
   };
 }
 

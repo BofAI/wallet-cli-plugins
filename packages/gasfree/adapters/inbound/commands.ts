@@ -6,6 +6,7 @@ import { GasFreeFormatters } from "./render.js";
 
 export const gasFreeInfoCommand = (service: GasFreeService): Command => ({
   path: ["gasfree", "info"],
+  families: ["tron"],
   wallet: "optional",
   auth: "none",
   capability: "gasfree.info",
@@ -16,11 +17,7 @@ export const gasFreeInfoCommand = (service: GasFreeService): Command => ({
   fields: z.object({}),
   examples: [{ cmd: "wallet-cli gasfree info" }],
   formatText: GasFreeFormatters.gasFreeInfo,
-  families: {
-    tron: {
-      run: async (context, network) => service.info(context, network),
-    },
-  },
+  run: async (context, network) => service.info(context, network),
 });
 
 const transferFields = z.object({
@@ -47,6 +44,7 @@ const transferFields = z.object({
 
 export const gasFreeTransferCommand = (service: GasFreeService): Command => ({
   path: ["gasfree", "transfer"],
+  families: ["tron"],
   wallet: "optional",
   auth: "conditional",
   broadcasts: true,
@@ -65,11 +63,7 @@ export const gasFreeTransferCommand = (service: GasFreeService): Command => ({
     },
   ],
   formatText: GasFreeFormatters.gasFreeTransfer,
-  families: {
-    tron: {
-      run: async (context, network, input) => service.transfer(context, network, input),
-    },
-  },
+  run: async (context, network, input) => service.transfer(context, network, input),
 });
 
 const traceFields = z.object({
@@ -84,6 +78,7 @@ const traceFields = z.object({
 
 export const gasFreeTraceCommand = (service: GasFreeService): Command => ({
   path: ["gasfree", "trace"],
+  families: ["tron"],
   wallet: "none",
   auth: "none",
   capability: "gasfree.trace",
@@ -99,10 +94,5 @@ export const gasFreeTraceCommand = (service: GasFreeService): Command => ({
     },
   ],
   formatText: GasFreeFormatters.gasFreeTrace,
-  families: {
-    tron: {
-      run: async (context, network, input) =>
-        service.trace(context.deadline, network, input.traceId),
-    },
-  },
+  run: async (context, network, input) => service.trace(context.deadline, network, input.traceId),
 });

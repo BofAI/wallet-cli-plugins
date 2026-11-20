@@ -15,7 +15,7 @@ import {
   type ExclusiveGroup,
   type Command,
   type CommandContext,
-  type RunCommand,
+  type NeutralCommand,
 } from "@tron-walletcli/plugin-sdk/cli";
 import type { X402Service } from "../../application/use-cases/x402-service.js";
 import type { HttpHeader } from "../../application/ports/x402-payment.js";
@@ -130,7 +130,7 @@ const payCommand = {
       cmd: "wallet-cli x402 pay https://service.example/task --method POST --body '{}' --network tron",
     },
   ],
-} satisfies Omit<RunCommand, "run">;
+} satisfies Omit<NeutralCommand, "run">;
 
 const listFields = z.object({
   limit: integerLiteral(1, 200).default(20).describe("maximum providers to return"),
