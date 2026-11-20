@@ -58,9 +58,16 @@ it.skipIf(!has("x402", "bai", "erc8004"))(
     const short = run(["-h"]);
     expect(short.status, short.stderr).toBe(0);
     expect(short.stdout).toBe(root.stdout);
-    const management = root.stdout.split("Management Commands:")[1]!.split("\nCommands:")[0]!;
-    for (const group of ["account", "tx", "contract", "x402", "bai", "erc8004"]) {
+    const management = root.stdout
+      .split("Management Commands:")[1]!
+      .split("\nPlugin Commands:")[0]!;
+    const plugins = root.stdout.split("Plugin Commands:")[1]!.split("\nCommands:")[0]!;
+    for (const group of ["account", "tx", "contract"]) {
       expect(management).toMatch(new RegExp(`^  ${group}\\s+\\S`, "m"));
+    }
+    for (const group of ["x402", "bai", "erc8004"]) {
+      expect(plugins).toMatch(new RegExp(`^  ${group}\\s+\\S`, "m"));
+      expect(management).not.toMatch(new RegExp(`^  ${group}\\s`, "m"));
     }
     expect(root.stdout).toMatch(/^  config\s+Show \/ get \/ set configuration values$/m);
     for (const group of ["x402", "bai", "erc8004"]) {
