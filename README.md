@@ -2,12 +2,12 @@
 
 Four [wallet-cli](../../wallet-cli) plugins:
 
-| Package                                               | Plugin    | Commands                                                  |
-| ----------------------------------------------------- | --------- | --------------------------------------------------------- |
-| `packages/gasfree` (`@tron-walletcli/plugin-gasfree`) | `gasfree` | `wallet-cli gasfree ...`: gas-free TRC-20 transfers       |
-| `packages/erc8004` (`@tron-walletcli/plugin-erc8004`) | `erc8004` | `wallet-cli erc8004 ...`: ERC-8004 Agent identities          |
-| `packages/x402` (`@tron-walletcli/plugin-x402`)       | `x402`    | `wallet-cli x402 ...`: x402 payments and the provider list |
-| `packages/bai` (`@tron-walletcli/plugin-bai`)         | `bai`     | `wallet-cli bai ...`: B.AI credits, usage and recharge    |
+| Package                                                    | Plugin    | Commands                                                   |
+| ---------------------------------------------------------- | --------- | ---------------------------------------------------------- |
+| `packages/gasfree` (`@bankofai/wallet-cli-gasfree-plugin`) | `gasfree` | `wallet-cli gasfree ...`: gas-free TRC-20 transfers        |
+| `packages/erc8004` (`@bankofai/wallet-cli-erc8004-plugin`) | `erc8004` | `wallet-cli erc8004 ...`: ERC-8004 Agent identities        |
+| `packages/x402` (`@bankofai/wallet-cli-x402-plugin`)       | `x402`    | `wallet-cli x402 ...`: x402 payments and the provider list |
+| `packages/bai` (`@bankofai/wallet-cli-bai-plugin`)         | `bai`     | `wallet-cli bai ...`: B.AI credits, usage and recharge     |
 
 Each package bundles to one `dist/index.mjs` that inlines its dependencies (the x402 and ERC-8004 SDKs,
 tronweb, ethers and the others it imports), and nothing from the SDK root, which holds types only. It
@@ -110,7 +110,7 @@ wallet-cli plugin list
 ```
 
 Install only the plugins you use; none needs another. A published plugin is installed by its npm package
-name, for example `wallet-cli plugin install @tron-walletcli/plugin-gasfree`.
+name, for example `wallet-cli plugin install @bankofai/wallet-cli-gasfree-plugin`.
 
 ## Credentials
 

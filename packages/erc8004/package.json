@@ -1,5 +1,5 @@
 {
-  "name": "@tron-walletcli/plugin-erc8004",
+  "name": "@bankofai/wallet-cli-erc8004-plugin",
   "version": "1.0.0",
   "description": "ERC-8004 Agent identity commands for wallet-cli",
   "type": "module",

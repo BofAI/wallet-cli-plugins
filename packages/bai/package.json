@@ -1,5 +1,5 @@
 {
-  "name": "@tron-walletcli/plugin-bai",
+  "name": "@bankofai/wallet-cli-bai-plugin",
   "version": "1.0.0",
   "description": "B.AI account commands for wallet-cli",
   "type": "module",

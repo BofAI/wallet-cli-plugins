@@ -1,5 +1,5 @@
 {
-  "name": "@tron-walletcli/plugin-x402",
+  "name": "@bankofai/wallet-cli-x402-plugin",
   "version": "1.0.0",
   "description": "x402 payment commands for wallet-cli",
   "type": "module",

@@ -1,5 +1,5 @@
 {
-  "name": "@tron-walletcli/plugin-gasfree",
+  "name": "@bankofai/wallet-cli-gasfree-plugin",
   "version": "1.0.0",
   "description": "GasFree commands for wallet-cli",
   "type": "module",
