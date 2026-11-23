@@ -39,7 +39,7 @@
         {
           "name": "gasfree",
           "summary": "Gas-free token transfers via the GasFree service",
-          "description": "Gas-free token transfers via the GasFree service (open.gasfree.io).\nFees are charged in the transferred token \u2014 a per-transfer service fee, plus a one-time\nactivation fee on the first transfer from an inactive GasFree address \u2014 so no TRX is needed.\nRequires API credentials (config gasfreeApiKey / gasfreeApiSecret).",
+          "description": "Gas-free token transfers via the GasFree service (open.gasfree.io).\nFees are charged in the transferred token — a per-transfer service fee, plus a one-time\nactivation fee on the first transfer from an inactive GasFree address — so no TRX is needed.\nRequires API credentials (config gasfreeApiKey / gasfreeApiSecret).",
           "families": [
             "tron"
           ]
