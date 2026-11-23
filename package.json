@@ -1,0 +1,48 @@
+{
+  "name": "wallet-cli-protocol-plugins",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "LGPL-3.0-or-later",
+  "description": "GasFree, ERC-8004, x402 and B.AI plugins for wallet-cli",
+  "engines": {
+    "node": ">=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "depcruise": "depcruise packages",
+    "test": "vitest run --project unit",
+    "test:e2e": "npm run build && vitest run --project 'e2e*'",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@bankofai/8004-sdk": "1.2.0",
+    "@bankofai/x402-core": "1.1.1",
+    "@bankofai/x402-evm": "1.1.1",
+    "@bankofai/x402-fetch": "1.1.0",
+    "@bankofai/x402-tron": "2.0.0",
+    "@noble/curves": "^2.2.0",
+    "@noble/hashes": "^2.2.0",
+    "ethers": "6.13.5",
+    "lossless-json": "^4.3.0",
+    "tronweb": "6.5.1",
+    "wrap-ansi": "9.0.2"
+  },
+  "overrides": {
+    "axios": "^1.18.1",
+    "ws": "8.21.1",
+    "@bankofai/x402-core": "$@bankofai/x402-core"
+  },
+  "devDependencies": {
+    "@tron-walletcli/plugin-sdk": "file:../wallet-cli/ts/plugin-sdk",
+    "@types/node": "^25.9.3",
+    "dependency-cruiser": "^17.4.3",
+    "esbuild": "^0.28.1",
+    "prettier": "^3.9.6",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9",
+    "zod": "^4.6.6"
+  }
+}

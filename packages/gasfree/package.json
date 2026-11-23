@@ -1,0 +1,38 @@
+{
+  "name": "@tron-walletcli/plugin-gasfree",
+  "version": "1.0.0",
+  "description": "GasFree commands for wallet-cli",
+  "type": "module",
+  "license": "LGPL-3.0-or-later",
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "walletCli": {
+    "plugin": {
+      "name": "gasfree",
+      "sdkVersion": "^1.1.0",
+      "entry": "dist/index.mjs",
+      "groups": [
+        {
+          "name": "gasfree",
+          "summary": "Gas-free token transfers via the GasFree service",
+          "description": "Gas-free token transfers via the GasFree service (open.gasfree.io).\nFees are charged in the transferred token — a per-transfer service fee, plus a one-time\nactivation fee on the first transfer from an inactive GasFree address — so no TRX is needed.\nRequires API credentials (config gasfreeApiKey / gasfreeApiSecret).",
+          "families": [
+            "tron"
+          ]
+        }
+      ],
+      "credentials": [
+        {
+          "key": "gasfreeApiKey",
+          "summary": "API key of the GasFree service (open.gasfree.io)"
+        },
+        {
+          "key": "gasfreeApiSecret",
+          "summary": "API secret of the GasFree service (open.gasfree.io)"
+        }
+      ]
+    }
+  }
+}

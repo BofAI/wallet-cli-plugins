@@ -1,0 +1,29 @@
+{
+  "name": "@tron-walletcli/plugin-erc8004",
+  "version": "1.0.0",
+  "description": "ERC-8004 Agent identity commands for wallet-cli",
+  "type": "module",
+  "license": "LGPL-3.0-or-later",
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "walletCli": {
+    "plugin": {
+      "name": "erc8004",
+      "sdkVersion": "^1.1.0",
+      "entry": "dist/index.mjs",
+      "groups": [
+        {
+          "name": "erc8004",
+          "summary": "Read and manage ERC-8004 Agent identities",
+          "description": "Read and manage ERC-8004 Agent identities on supported networks.",
+          "families": [
+            "tron",
+            "evm"
+          ]
+        }
+      ]
+    }
+  }
+}

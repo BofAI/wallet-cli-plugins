@@ -1,0 +1,40 @@
+{
+  "name": "@tron-walletcli/plugin-bai",
+  "version": "1.0.0",
+  "description": "B.AI account commands for wallet-cli",
+  "type": "module",
+  "license": "LGPL-3.0-or-later",
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "walletCli": {
+    "plugin": {
+      "name": "bai",
+      "sdkVersion": "^1.1.0",
+      "entry": "dist/index.mjs",
+      "groups": [
+        {
+          "name": "bai",
+          "summary": "Query and recharge a B.AI account",
+          "description": "Query B.AI account credits, usage records, and recharge orders.",
+          "families": []
+        }
+      ],
+      "credentials": [
+        {
+          "key": "gasfreeApiKey",
+          "summary": "API key of the GasFree service (open.gasfree.io)"
+        },
+        {
+          "key": "gasfreeApiSecret",
+          "summary": "API secret of the GasFree service (open.gasfree.io)"
+        },
+        {
+          "key": "baiApiKey",
+          "summary": "B.AI API key, saved locally with no network or wallet binding, which recharge checks when used"
+        }
+      ]
+    }
+  }
+}
