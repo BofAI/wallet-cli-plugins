@@ -14,11 +14,11 @@ Looks up a GasFree transfer by the `traceId` returned from [`gasfree transfer`](
 
 The provider's states are: `WAITING` (accepted, queued) → `INPROGRESS` (submitted on-chain) → `CONFIRMING` (awaiting solidification) → `SUCCEED` / `FAILED`. The text `Status` line shows the state in lowercase (consistent with the other commands); the raw uppercase enum is kept in the JSON `state`. On `FAILED`, the provider's failure reason is included as returned by the API.
 
-Requires the provider API credentials (`gasfreeApiKey` / `gasfreeApiSecret`, set with [`config`](../../../../wallet-cli/ts/docs/commands/config.md)).
+Requires the provider API credentials (`gasfreeApiKey` / `gasfreeApiSecret`, set with [`config`](../../../../../wallet-cli/ts/docs/commands/config.md)).
 
 ## Options
 
-No command-specific options; `traceId` is a positional argument, plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command) (`--network`).
+No command-specific options; `traceId` is a positional argument, plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command) (`--network`).
 
 ## Examples
 
@@ -72,4 +72,4 @@ A `FAILED` transfer is a successful query: the envelope stays `success: true` at
 
 ## See also
 
-[`gasfree transfer`](transfer.md) · [`gasfree info`](info.md) · [`config`](../../../../wallet-cli/ts/docs/commands/config.md)
+[`gasfree transfer`](transfer.md) · [`gasfree info`](info.md) · [`config`](../../../../../wallet-cli/ts/docs/commands/config.md)

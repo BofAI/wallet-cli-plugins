@@ -22,7 +22,7 @@ Like [`x402 provider-list`](provider-list.md), it reads the local cache first an
 
 ## Options
 
-No command-specific options; the [global options](../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command) only.
+No command-specific options; the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command) only.
 
 ## Examples
 

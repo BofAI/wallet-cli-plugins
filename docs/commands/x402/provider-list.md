@@ -36,7 +36,7 @@ No wallet or password is needed.
 | `--limit <n>` | Maximum rows, 1–200 (default `20`) |
 | `--offset <n>` | Rows to skip (default `0`) |
 
-Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
+Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
 
 ## Examples
 

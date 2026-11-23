@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { inject } from "vitest";
 
-export const WALLET_CLI = resolve(process.env.WALLET_CLI ?? "../wallet-cli/ts/dist/index.js");
+export const WALLET_CLI = resolve(process.env.WALLET_CLI ?? "../../wallet-cli/ts/dist/index.js");
 
 export const ENTRY_ARGS = [WALLET_CLI];
 

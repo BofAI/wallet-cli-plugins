@@ -20,7 +20,7 @@ wallet-cli bai COMMAND
 
 ## The API key
 
-Every command needs your personal B.AI API key. Store it once with [`config`](../../../../wallet-cli/ts/docs/commands/config.md), which reads the key from stdin — here from the `$BAI_KEY` environment variable:
+Every command needs your personal B.AI API key. Store it once with [`config`](../../../../../wallet-cli/ts/docs/commands/config.md), which reads the key from stdin — here from the `$BAI_KEY` environment variable:
 
 ```bash
 printf '%s\n' "$BAI_KEY" | wallet-cli config baiApiKey --api-key-stdin
@@ -39,4 +39,4 @@ Without a stored key every `bai` command stops with `bai_credentials_missing` (e
 
 ## See also
 
-[`x402`](../x402/index.md) · [`config`](../../../../wallet-cli/ts/docs/commands/config.md) · [x402 and B.AI payment details](../../machine-interface.md#x402-and-bai-payment-details)
+[`x402`](../x402/index.md) · [`config`](../../../../../wallet-cli/ts/docs/commands/config.md) · [x402 and B.AI payment details](../../machine-interface.md#x402-and-bai-payment-details)

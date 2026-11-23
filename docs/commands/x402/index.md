@@ -33,4 +33,4 @@ wallet-cli x402 COMMAND
 
 ## See also
 
-[`bai`](../bai/index.md) · [`gasfree`](../gasfree/index.md) · [`config`](../../../../wallet-cli/ts/docs/commands/config.md)
+[`bai`](../bai/index.md) · [`gasfree`](../gasfree/index.md) · [`config`](../../../../../wallet-cli/ts/docs/commands/config.md)

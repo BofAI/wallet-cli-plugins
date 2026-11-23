@@ -50,7 +50,7 @@ TRON only:
 
 There are no EVM fee flags: on EVM the gas limit and fees come from the node's estimate, and `--gas-limit` and the like are refused as unknown options.
 
-Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
+Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
 
 ## Examples
 
@@ -98,7 +98,7 @@ To clear the approval later, run `erc8004 approve 173 --revoke`; its receipt sho
 
 ## Exit status
 
-`0` submitted, with `stage` `confirmed`, `failed`, or `submitted` (or built/signed in early-exit modes) · `1` execution failure (`not_authorized` — the account may not do this for this Agent; `agent_not_found` — no Agent with that id; `execution_reverted` — the registry refused the call for another reason, with the raw revert data in `error.details.revertData`; `auth_required` — a signing mode without `--password-stdin`; `watch_only_no_signer`, `auth_failed`, `rpc_error`, `timeout` — on timeout the tx may still be in flight; check [`tx status`](../../../../wallet-cli/ts/docs/commands/tx/status.md)) · `2` usage error (`invalid_value` — a malformed id or URI, or a bad option combination such as `--expiration` without `--sign-only` / `--build-only`; `family_mismatch` — an address of the other chain family; `invalid_option` — `--wait` or `--no-wait` with an early-exit mode; `unsupported_network_capability` — no registry on the selected network)
+`0` submitted, with `stage` `confirmed`, `failed`, or `submitted` (or built/signed in early-exit modes) · `1` execution failure (`not_authorized` — the account may not do this for this Agent; `agent_not_found` — no Agent with that id; `execution_reverted` — the registry refused the call for another reason, with the raw revert data in `error.details.revertData`; `auth_required` — a signing mode without `--password-stdin`; `watch_only_no_signer`, `auth_failed`, `rpc_error`, `timeout` — on timeout the tx may still be in flight; check [`tx status`](../../../../../wallet-cli/ts/docs/commands/tx/status.md)) · `2` usage error (`invalid_value` — a malformed id or URI, or a bad option combination such as `--expiration` without `--sign-only` / `--build-only`; `family_mismatch` — an address of the other chain family; `invalid_option` — `--wait` or `--no-wait` with an early-exit mode; `unsupported_network_capability` — no registry on the selected network)
 
 ## See also
 

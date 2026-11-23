@@ -1,5 +1,5 @@
 {
-  "name": "wallet-cli-protocol-plugins",
+  "name": "wallet-cli-plugins",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -36,7 +36,7 @@
     "@bankofai/x402-core": "$@bankofai/x402-core"
   },
   "devDependencies": {
-    "@tron-walletcli/plugin-sdk": "file:../wallet-cli/ts/plugin-sdk",
+    "@tron-walletcli/plugin-sdk": "file:../../wallet-cli/ts/plugin-sdk",
     "@types/node": "^25.9.3",
     "dependency-cruiser": "^17.4.3",
     "esbuild": "^0.28.1",

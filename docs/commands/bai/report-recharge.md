@@ -23,7 +23,7 @@ The hash must be 64 hex characters on TRON and `0x` plus 64 hex characters on BS
 
 The transaction is reported once; the CLI does not retry. When B.AI cannot find the transaction yet, or is rate-limiting the client, the command still succeeds with `creditStatus: "unconfirmed"` and a `code` / `warning` (a rate limit also carries `error.details.retryAfterSeconds` when B.AI sends a usable `Retry-After`); run it again later. Do not recharge again. Reporting a transaction that is already credited is safe: it returns `credited` again and adds nothing.
 
-Requires a B.AI API key stored with [`config baiApiKey`](../../../../wallet-cli/ts/docs/commands/config.md); see [`bai`](index.md#the-api-key).
+Requires a B.AI API key stored with [`config baiApiKey`](../../../../../wallet-cli/ts/docs/commands/config.md); see [`bai`](index.md#the-api-key).
 
 ## Arguments
 
@@ -38,7 +38,7 @@ Requires a B.AI API key stored with [`config baiApiKey`](../../../../wallet-cli/
 | `--to <identifier>` | Original recipient email or address; requires `--target-id` |
 | `--target-id <id>` | Original `rechargeTarget.confirmedTarget.targetId`; requires `--to` |
 
-Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
+Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
 
 ## Examples
 

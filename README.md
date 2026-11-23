@@ -1,6 +1,6 @@
 # wallet-cli protocol plugins
 
-Four [wallet-cli](../wallet-cli) plugins:
+Four [wallet-cli](../../wallet-cli) plugins:
 
 | Package                                               | Plugin    | Commands                                                  |
 | ----------------------------------------------------- | --------- | --------------------------------------------------------- |
@@ -43,11 +43,12 @@ test/e2e/               end-to-end suite against a wallet-cli build
 ## Requirements
 
 - Node.js 22.23.4+, 24.22.1+ or 26.12.1+.
-- A wallet-cli checkout next to this one (`../wallet-cli`) with the plugin SDK built. The SDK is a
-  `file:` dependency on `../wallet-cli/ts/plugin-sdk`:
+- A wallet-cli checkout two directories up (`../../wallet-cli`, beside the directory that holds this
+  repository) with the plugin SDK built. The SDK is a `file:` dependency on
+  `../../wallet-cli/ts/plugin-sdk`:
 
   ```bash
-  cd ../wallet-cli/ts && npm ci && npm run build:plugin-sdk
+  cd ../../wallet-cli/ts && npm ci && npm run build:plugin-sdk
   ```
 
 ## Build and test
@@ -89,7 +90,7 @@ test files too. Outbound adapters importing `application/` beyond ports and cont
 staying innermost, and integrations of one package importing each other are checked in review.
 
 `npm run test:e2e` runs the wallet-cli build named by `WALLET_CLI` (default
-`../wallet-cli/ts/dist/index.js`; build it with `npm run build` in `../wallet-cli/ts`). Each test gets
+`../../wallet-cli/ts/dist/index.js`; build it with `npm run build` in `../../wallet-cli/ts`). Each test gets
 its own home, copied from a template home the plugins were installed into once:
 
 - project `e2e` installs all four and runs every file in `test/e2e/`;

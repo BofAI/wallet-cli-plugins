@@ -15,13 +15,13 @@ Signs a transfer with TIP-712 structured-data signing (TRON's EIP-712 analogue) 
 
 Submission returns a **`traceId`** (the provider's acceptance id); at that point the transfer is accepted but **not yet on-chain**. By default the command polls the provider to a terminal state (`SUCCEED` / `FAILED`), or follow it later with [`gasfree trace`](trace.md). On the first transfer, when the GasFree address isn't activated yet, this transfer carries the activation automatically and the total deducted is amount + service fee + activation fee (itemised in the receipt and in `--dry-run`).
 
-There is no `--sign-only` / `--build-only`: the signed payload is bound to the provider's submission protocol, so offline distribution has no meaning. Requires an account and the provider credentials (`gasfreeApiKey` / `gasfreeApiSecret`, set with [`config`](../../../../wallet-cli/ts/docs/commands/config.md)). The master password via `--password-stdin` is needed only when submitting — `--dry-run` neither unlocks nor signs. Watch-only accounts fail with `watch_only_no_signer` when submitting.
+There is no `--sign-only` / `--build-only`: the signed payload is bound to the provider's submission protocol, so offline distribution has no meaning. Requires an account and the provider credentials (`gasfreeApiKey` / `gasfreeApiSecret`, set with [`config`](../../../../../wallet-cli/ts/docs/commands/config.md)). The master password via `--password-stdin` is needed only when submitting — `--dry-run` neither unlocks nor signs. Watch-only accounts fail with `watch_only_no_signer` when submitting.
 
 ## Options
 
 | Option | Description |
 |---|---|
-| `--to <address\|contact>` | **Required.** Recipient address, or a name from the [contact book](../../../../wallet-cli/ts/docs/commands/contact/index.md) |
+| `--to <address\|contact>` | **Required.** Recipient address, or a name from the [contact book](../../../../../wallet-cli/ts/docs/commands/contact/index.md) |
 | `--amount <n>` | **Required.** Amount in token units (e.g. `25` = 25 USDT); fees are charged on top |
 | `--token <symbol>` | Token to transfer; must be supported by the provider (see `gasfree info`) — default `USDT` |
 | `--dry-run` | Fee breakdown and balance check only; no signature, no submission, no password |
@@ -29,7 +29,7 @@ There is no `--sign-only` / `--build-only`: the signed payload is bound to the p
 | `--no-wait` | Return the acceptance receipt without polling the provider |
 | `--password-stdin` | Master password from stdin |
 
-Plus the [global options](../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
+Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
 
 ## Examples
 
@@ -109,14 +109,14 @@ wallet-cli gasfree transfer --to TF9yB7bAL2oBbonYaMvGTqoXxExS14x73c --amount 25 
 | default or `--wait` (failed) | the same fields, but `stage: "failed"`, `state: "FAILED"`, and `failureReason` carrying the provider's explanation |
 | `--dry-run` | the default fields except `traceId` **and** `state` — both come from the provider, which is never called — with `stage: "dry-run"`; no signature, no submission. Text renders `Status  not submitted` in place of the missing `state` |
 
-A provider-side failure still leaves the envelope at `success: true` and exit `0` — the command completed; the transfer did not. This view carries no `confirmed` or `failed` booleans; branch on `data.stage` / `data.state`, not on the exit code. See [script safety](../../../../wallet-cli/ts/docs/machine-interface.md#script-safety-never-mistake-submitted-for-confirmed).
+A provider-side failure still leaves the envelope at `success: true` and exit `0` — the command completed; the transfer did not. This view carries no `confirmed` or `failed` booleans; branch on `data.stage` / `data.state`, not on the exit code. See [script safety](../../../../../wallet-cli/ts/docs/machine-interface.md#script-safety-never-mistake-submitted-for-confirmed).
 
 ## Exit status
 
 `0` submitted, with `stage` `confirmed`, `failed`, or `submitted` (or dry-run) · `1` execution failure (`insufficient_token_balance` — token balance < amount + service fee [+ activation fee], `gasfree_rejected` — the provider declined the authorization, the GasFree address may not submit transfers, or the service returned a 4xx status other than 401, 403, 404 and 429, `gasfree_integrity` — the provider's fee metadata disagreed with itself, or its submit receipt or a polled record did not match the signed authorization; after submission `details.traceId` carries the id to follow with [`gasfree trace`](trace.md) and `details.outcome` is `"unknown"`, `not_found` — the service returned 404 or no data, `watch_only_no_signer`, `auth_failed`, `signing_rejected`, `timeout` — the service did not answer within `--timeout`, `gasfree_auth_failed` — the service rejected the API credentials (HTTP 401 or 403), `provider_error` — the service could not be reached, returned a 5xx status, answered with malformed or oversized JSON, or returned a field this CLI will not act on; `provider_rate_limited` — the service returned 429, with `details.httpStatus: 429` and `details.retryAfterSeconds` when it sent a usable `Retry-After`) · `2` usage error (`gasfree_credentials_missing`, `unsupported_token`, `unsupported_network`, `unsupported_network_capability` — Shasta, `invalid_value`, `invalid_amount`, `invalid_config` — the network's GasFree `baseUrl` or `apiPrefix` is invalid).
 
-A `timeout` or `provider_error` after the transfer was submitted carries `paymentStatus: "unknown"` and [`outcome: "unknown"`](../../../../wallet-cli/ts/docs/machine-interface.md#unknown-outcome-errordetailsoutcome): the transfer may have been accepted. Compare the GasFree nonce with `details.nonce` before you transfer again; see [Out of time after a submission](../../machine-interface.md#out-of-time-after-a-submission).
+A `timeout` or `provider_error` after the transfer was submitted carries `paymentStatus: "unknown"` and [`outcome: "unknown"`](../../../../../wallet-cli/ts/docs/machine-interface.md#unknown-outcome-errordetailsoutcome): the transfer may have been accepted. Compare the GasFree nonce with `details.nonce` before you transfer again; see [Out of time after a submission](../../machine-interface.md#out-of-time-after-a-submission).
 
 ## See also
 
-[`gasfree info`](info.md) · [`gasfree trace`](trace.md) · [`tx send`](../../../../wallet-cli/ts/docs/commands/tx/send.md) · [`config`](../../../../wallet-cli/ts/docs/commands/config.md)
+[`gasfree info`](info.md) · [`gasfree trace`](trace.md) · [`tx send`](../../../../../wallet-cli/ts/docs/commands/tx/send.md) · [`config`](../../../../../wallet-cli/ts/docs/commands/config.md)
