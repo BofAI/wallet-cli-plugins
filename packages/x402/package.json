@@ -2,12 +2,35 @@
   "name": "@bankofai/wallet-cli-x402-plugin",
   "version": "1.0.0",
   "description": "x402 payment commands for wallet-cli",
-  "type": "module",
+  "keywords": [
+    "wallet-cli",
+    "wallet-cli-plugin",
+    "x402",
+    "payments",
+    "ai-agent",
+    "tron",
+    "evm"
+  ],
+  "homepage": "https://github.com/BofAI/wallet-cli-plugins/tree/main/packages/x402",
+  "bugs": "https://github.com/BofAI/wallet-cli-plugins/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BofAI/wallet-cli-plugins.git",
+    "directory": "packages/x402"
+  },
   "license": "MIT",
+  "type": "module",
   "files": [
     "dist",
+    "README.md",
     "LICENSE"
   ],
+  "engines": {
+    "node": ">=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "walletCli": {
     "plugin": {
       "name": "x402",
