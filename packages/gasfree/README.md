@@ -53,4 +53,5 @@ The GasFree service of a network comes from the `gasfree` block of that network 
 
 ## License
 
-[MIT](https://github.com/BofAI/wallet-cli-plugins/blob/main/LICENSE)
+[MIT](https://github.com/BofAI/wallet-cli-plugins/blob/main/LICENSE). The licences of the third-party packages bundled into `dist/index.mjs` are in
+`dist/THIRD_PARTY_LICENSES.txt`.
