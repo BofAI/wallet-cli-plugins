@@ -56,16 +56,30 @@ const text = (path) => readFileSync(path, "utf8").replace(/\r\n?/g, "\n").trimEn
 function readmeLicence(readme) {
   const lines = readme.split("\n");
   const headings = [];
-  let fenced = false;
+  let fence;
   for (let i = 0; i < lines.length; i++) {
-    if (/^\s*(```|~~~)/.test(lines[i])) fenced = !fenced;
-    if (fenced) continue;
-    const atx = lines[i].match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
+    const marker = lines[i].match(/^\s*(`{3,}|~{3,})(.*)$/);
+    // Only a fence of the opener's character, at least as long, with nothing after it, closes the block.
+    if (fence !== undefined) {
+      const closes =
+        marker &&
+        marker[1][0] === fence[0] &&
+        marker[1].length >= fence.length &&
+        /^ *$/.test(marker[2]);
+      if (closes) fence = undefined;
+      continue;
+    }
+    if (marker) {
+      fence = marker[1];
+      continue;
+    }
+    // Four or more leading spaces make a code block, not a heading.
+    const atx = lines[i].match(/^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
     if (atx) headings.push({ line: i, level: atx[1].length, title: atx[2] });
-    else if (lines[i].trim() !== "" && /^(=+|-+)\s*$/.test(lines[i + 1] ?? ""))
+    else if (lines[i].trim() !== "" && /^ {0,3}(=+|-+)\s*$/.test(lines[i + 1] ?? ""))
       headings.push({
         line: i,
-        level: lines[i + 1].startsWith("=") ? 1 : 2,
+        level: lines[i + 1].trimStart().startsWith("=") ? 1 : 2,
         title: lines[i].trim(),
       });
   }

@@ -66,6 +66,22 @@ pkg(
   },
 );
 pkg(
+  join(modules, "fenced"),
+  { name: "fenced", version: "1.0.0", license: "MIT" },
+  {
+    "README.md":
+      "# Dependency\n## Usage\n````markdown\n```text\n## License\nEXAMPLE ONLY\n```\n````\n## License\nCopyright REAL HOLDER\nPermission REAL TERMS\n## Other\nUNRELATED\n",
+  },
+);
+pkg(
+  join(modules, "indented"),
+  { name: "indented", version: "1.0.0", license: "MIT" },
+  {
+    "README.md":
+      "# indented\n\n   ## License\n\nCopyright INDENTED HOLDER\n\nPermission INDENTED TERMS\n\n   ## Other\n\nUNRELATED\n",
+  },
+);
+pkg(
   join(modules, "plain"),
   { name: "plain", version: "1.0.0", license: "MIT" },
   { "README.md": "# plain\n\nNo terms here.\n" },
@@ -99,6 +115,8 @@ const IMPORTS: Record<string, string> = {
   beta: "./node_modules/zeta/node_modules/beta/index.js",
   setext: "setext",
   atx: "atx",
+  fenced: "fenced",
+  indented: "indented",
   plain: "plain",
   licdir: "licdir",
   "@scope/external": "@scope/external",
@@ -145,7 +163,9 @@ describe("thirdPartyLicenses", () => {
       "@scope/external@4.0.0 MIT",
       "atx@1.0.0 MIT",
       "beta@0.1.0 ISC",
+      "fenced@1.0.0 MIT",
       "gamma@3.0.0 none declared",
+      "indented@1.0.0 MIT",
       "licdir@1.0.0 MIT",
       "linked@5.0.0 MIT",
       "plain@1.0.0 MIT",
@@ -154,7 +174,7 @@ describe("thirdPartyLicenses", () => {
     ]);
     expect(out).not.toContain("@org/demo-plugin");
     expect(out).not.toContain("plugins-root");
-    expect(out.startsWith("Third-party packages bundled into index.mjs (10)")).toBe(true);
+    expect(out.startsWith("Third-party packages bundled into index.mjs (12)")).toBe(true);
     expect(entry(out, "@scope/alpha@2.0.0")).toContain(
       "--- LICENSE.txt\n\nApache alpha\n\n--- NOTICE\n\nNotice alpha",
     );
@@ -185,6 +205,21 @@ describe("thirdPartyLicenses", () => {
       "#### LICENSE\n\nCopyright Fedor Indutny, 2014.\n\n##### Terms\n\nPermission is hereby granted.",
     );
     expect(atx).not.toContain("Not licence text");
+  });
+
+  it("takes the real licence section after a longer fence that holds a shorter one", async () => {
+    const fenced = entry((await generate()).out, "fenced@1.0.0");
+    expect(fenced).toContain("## License\nCopyright REAL HOLDER\nPermission REAL TERMS");
+    expect(fenced).not.toContain("EXAMPLE ONLY");
+    expect(fenced).not.toContain("UNRELATED");
+  });
+
+  it("takes a licence section whose heading is indented by three spaces", async () => {
+    const indented = entry((await generate()).out, "indented@1.0.0");
+    expect(indented).toContain(
+      "   ## License\n\nCopyright INDENTED HOLDER\n\nPermission INDENTED TERMS",
+    );
+    expect(indented).not.toContain("UNRELATED");
   });
 
   it("reads a licence file beside a licence directory and skips the directory", async () => {
