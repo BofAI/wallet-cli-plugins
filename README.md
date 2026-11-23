@@ -147,4 +147,4 @@ networks:
 
 ## License
 
-LGPL-3.0-or-later, as wallet-cli. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
