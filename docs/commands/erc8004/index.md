@@ -34,4 +34,4 @@ wallet-cli erc8004 COMMAND
 
 ## See also
 
-[`contract send`](../../../../../wallet-cli/ts/docs/commands/contract/send.md) · [Script safety](../../../../../wallet-cli/ts/docs/machine-interface.md#script-safety-never-mistake-submitted-for-confirmed)
+[`contract send`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/contract/send.md) · [Script safety](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md#script-safety-never-mistake-submitted-for-confirmed)

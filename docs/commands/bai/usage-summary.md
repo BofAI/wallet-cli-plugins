@@ -12,11 +12,11 @@ wallet-cli bai usage-summary [options]
 
 Reads the account summary of the API key's B.AI account: the current credit balance, credits spent this month, and credits spent per month. Figures are whatever B.AI reports. No wallet or password is needed.
 
-Requires a B.AI API key stored with [`config baiApiKey`](../../../../../wallet-cli/ts/docs/commands/config.md); see [`bai`](index.md#the-api-key).
+Requires a B.AI API key stored with [`config baiApiKey`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md); see [`bai`](index.md#the-api-key).
 
 ## Options
 
-No command-specific options; the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command) only.
+No command-specific options; the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command) only.
 
 ## Examples
 

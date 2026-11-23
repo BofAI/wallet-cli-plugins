@@ -20,7 +20,7 @@ No wallet or password is needed.
 
 ## Options
 
-No command-specific options; the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command) only.
+No command-specific options; the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command) only.
 
 ## Examples
 

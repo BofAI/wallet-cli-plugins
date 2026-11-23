@@ -53,7 +53,7 @@ What the server answers:
 | `--request-timeout <ms>` | Time limit of each `/pay` request, 0–2147483647 ms; `0` means no limit (default `90000`) |
 | `--daemon` | Run in the background and return its PID and log file |
 
-Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
+Plus the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command).
 
 ## Examples
 

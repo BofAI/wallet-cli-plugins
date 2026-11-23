@@ -1,6 +1,6 @@
 # GasFree, ERC-8004, x402 and B.AI commands
 
-Installed with the `gasfree`, `erc8004`, `x402` and `bai` plugins. Global options and the machine interface are described in the wallet-cli documentation: [command index](../../../../wallet-cli/ts/docs/commands/index.md) and [machine interface](../../../../wallet-cli/ts/docs/machine-interface.md). What these plugins add to that contract (their error codes, payment details, pagination and time-limit rules) is in [machine-interface.md](../machine-interface.md).
+Installed with the `gasfree`, `erc8004`, `x402` and `bai` plugins. Global options and the machine interface are described in the wallet-cli documentation: [command index](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md) and [machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md). What these plugins add to that contract (their error codes, payment details, pagination and time-limit rules) is in [machine-interface.md](../machine-interface.md).
 
 ## Availability
 

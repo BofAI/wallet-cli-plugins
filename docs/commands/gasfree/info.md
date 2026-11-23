@@ -14,11 +14,11 @@ A read-only view, from the provider's API, of the account's GasFree address (det
 
 The **GasFree address** is where assets are received and paid — to receive USDT gas-free, give this address to the sender. On the first outgoing transfer the provider activates it on-chain and charges the activation fee. The fee schedule and supported tokens are the provider's live configuration, so the output is whatever the API returns.
 
-Requires the provider API credentials (`gasfreeApiKey` / `gasfreeApiSecret`, set with [`config`](../../../../../wallet-cli/ts/docs/commands/config.md)).
+Requires the provider API credentials (`gasfreeApiKey` / `gasfreeApiSecret`, set with [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md)).
 
 ## Options
 
-No command-specific options; the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command) only (`--network`, which selects the service environment, and `--account`).
+No command-specific options; the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command) only (`--network`, which selects the service environment, and `--account`).
 
 ## Examples
 
@@ -61,4 +61,4 @@ wallet-cli gasfree info --account main --network nile -o json
 
 ## See also
 
-[`gasfree transfer`](transfer.md) · [`gasfree trace`](trace.md) · [`config`](../../../../../wallet-cli/ts/docs/commands/config.md)
+[`gasfree transfer`](transfer.md) · [`gasfree trace`](trace.md) · [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md)

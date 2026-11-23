@@ -66,7 +66,7 @@ Requires an account, the master password (via `--password-stdin`), and a stored 
 | `--dry-run` | Run the checks and preview the payment, without creating an order or paying |
 | `--password-stdin` | Master password from stdin |
 
-Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
+Plus the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command).
 
 ## Examples
 
@@ -211,4 +211,4 @@ With `--dry-run`:
 
 ## See also
 
-[`bai report-recharge`](report-recharge.md) · [`bai recharge-orders`](recharge-orders.md) · [`config`](../../../../../wallet-cli/ts/docs/commands/config.md)
+[`bai report-recharge`](report-recharge.md) · [`bai recharge-orders`](recharge-orders.md) · [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md)

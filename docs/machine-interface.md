@@ -1,6 +1,6 @@
 # Machine interface of the protocol plugins
 
-What the `gasfree`, `erc8004`, `x402` and `bai` plugins add to the wallet-cli machine contract. The envelope, exit codes, global options, time limit, `--wait` / `--no-wait`, dry run and unknown-outcome rules are those of [wallet-cli's machine interface](../../../wallet-cli/ts/docs/machine-interface.md); this page covers only what is specific to these plugins. Each command's fields are on its [reference page](commands/index.md).
+What the `gasfree`, `erc8004`, `x402` and `bai` plugins add to the wallet-cli machine contract. The envelope, exit codes, global options, time limit, `--wait` / `--no-wait`, dry run and unknown-outcome rules are those of [wallet-cli's machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md); this page covers only what is specific to these plugins. Each command's fields are on its [reference page](commands/index.md).
 
 While a plugin is installed, `wallet-cli --json-schema` lists its commands under `commands[]` and its error codes under `errorCodes`, and the envelope of each of its commands carries `meta.plugin: {"name", "version"}`.
 
@@ -10,7 +10,7 @@ Long-running `x402` and `bai` commands report progress on stderr: `⏳ …` line
 
 ## Time limit
 
-The [time limit](../../../wallet-cli/ts/docs/machine-interface.md#time-limit---timeout) (`--timeout`) covers these plugins as written there, with these additions:
+The [time limit](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md#time-limit---timeout) (`--timeout`) covers these plugins as written there, with these additions:
 
 - ERC-8004 metadata fetching keeps a 10 s safety cap of its own. ERC-8004 metadata is optional data: when the time limit ends while it is read, the command fails with `timeout` and returns no partial result.
 - GasFree, x402 and B.AI report an interrupted submission as described in [Out of time after a submission](#out-of-time-after-a-submission).
@@ -22,7 +22,7 @@ The [time limit](../../../wallet-cli/ts/docs/machine-interface.md#time-limit---t
 
 ## Pagination
 
-`x402 provider-list`, `bai recharge-orders` and `bai usage-records` report their window in [`meta.pagination`](../../../wallet-cli/ts/docs/machine-interface.md#pagination). [`bai usage-records`](commands/bai/usage-records.md) is cursor-paged: it adds `hasMore` (boolean) and `nextCursor` (string, pass back with `--cursor`), and its `total` is always `null`.
+`x402 provider-list`, `bai recharge-orders` and `bai usage-records` report their window in [`meta.pagination`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md#pagination). [`bai usage-records`](commands/bai/usage-records.md) is cursor-paged: it adds `hasMore` (boolean) and `nextCursor` (string, pass back with `--cursor`), and its `total` is always `null`.
 
 ## Error codes
 
@@ -64,7 +64,7 @@ wallet-cli codes these plugins raise with a meaning of their own:
 
 ## Unknown outcome
 
-[`error.details.outcome: "unknown"`](../../../wallet-cli/ts/docs/machine-interface.md#unknown-outcome-errordetailsoutcome) also appears on `gasfree transfer` (including a `gasfree_integrity` failure after the submission), on an x402 or B.AI payment whose `paymentStatus` is `unknown`, and on the order B.AI creates before a `bai recharge` payment. When there is no `txId`, reconcile with the command's own evidence: the GasFree `nonce` or `traceId`, `candidateTxHash`, the B.AI order.
+[`error.details.outcome: "unknown"`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md#unknown-outcome-errordetailsoutcome) also appears on `gasfree transfer` (including a `gasfree_integrity` failure after the submission), on an x402 or B.AI payment whose `paymentStatus` is `unknown`, and on the order B.AI creates before a `bai recharge` payment. When there is no `txId`, reconcile with the command's own evidence: the GasFree `nonce` or `traceId`, `candidateTxHash`, the B.AI order.
 
 ## x402 and B.AI payment details
 
@@ -74,7 +74,7 @@ A failed payment carries extra fields in `error.details` so a script can tell wh
 |---|---|
 | `phase` | Where it failed: `request`, `challenge`, `create_payment`, `sign`, `payment_request`, `verify`, or `settle` |
 | `httpStatus` | HTTP status of the failed request, when there was one |
-| `paymentStatus` | `not_sent` — nothing was sent; `unknown` — the outcome cannot be established, so reconcile before paying again (the error also carries [`outcome: "unknown"`](../../../wallet-cli/ts/docs/machine-interface.md#unknown-outcome-errordetailsoutcome)); `settled` — a settlement receipt arrived but the paid resource could not be delivered |
+| `paymentStatus` | `not_sent` — nothing was sent; `unknown` — the outcome cannot be established, so reconcile before paying again (the error also carries [`outcome: "unknown"`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md#unknown-outcome-errordetailsoutcome)); `settled` — a settlement receipt arrived but the paid resource could not be delivered |
 | `settled` / `delivered` | Whether the payment settled and the resource arrived |
 | `retryPayment` | `false` means do **not** pay again to recover. It overrides the code's generic `retry` value |
 | `candidateTxHash` / `candidateNetwork` | A transaction that may be the payment. Evidence for reconciliation, not proof of payment |
@@ -95,7 +95,7 @@ These commands do not submit a chain transaction of their own, so a deadline tha
 
 ## Script safety
 
-The rules of [Script safety](../../../wallet-cli/ts/docs/machine-interface.md#script-safety-never-mistake-submitted-for-confirmed) hold, with these additions:
+The rules of [Script safety](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md#script-safety-never-mistake-submitted-for-confirmed) hold, with these additions:
 
 - **`gasfree transfer`** waits for its outcome by default, like a broadcast command, but polls the GasFree trace instead of the chain, with its own rules: it retries a poll that could not reach the service, got a 5xx status, or timed out; any other failed poll ends the wait, and the command returns the submitted receipt with a plain-text warning that names the error code and the `gasfree trace` command to follow it with. A trace that does not match the signed authorization, changes its id, or moves back to an earlier state fails with `gasfree_integrity`, `traceId`, and `outcome: "unknown"`.
 - **GasFree transfers are the exception to `tx status`.** `gasfree transfer` submits to a provider, not directly to a node: the submitted receipt carries a `traceId` (not a `txId`), and progress follows the provider's states — `WAITING` → `INPROGRESS` → `CONFIRMING` → `SUCCEED` / `FAILED`. The command follows these states by default; after `--no-wait`, follow them with [`gasfree trace <traceId>`](commands/gasfree/trace.md) rather than `tx status`; a `txId` appears only once the provider puts it on-chain.

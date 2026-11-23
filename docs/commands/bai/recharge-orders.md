@@ -12,7 +12,7 @@ wallet-cli bai recharge-orders [--limit <n>] [--offset <n>] [--sort <asc|desc>] 
 
 Lists the recharge orders of the API key's B.AI account, including ones created by [`bai recharge`](recharge.md). No wallet or password is needed.
 
-Requires a B.AI API key stored with [`config baiApiKey`](../../../../../wallet-cli/ts/docs/commands/config.md); see [`bai`](index.md#the-api-key).
+Requires a B.AI API key stored with [`config baiApiKey`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md); see [`bai`](index.md#the-api-key).
 
 ## Options
 
@@ -22,7 +22,7 @@ Requires a B.AI API key stored with [`config baiApiKey`](../../../../../wallet-c
 | `--offset <n>` | Rows to skip (default `0`) |
 | `--sort <asc\|desc>` | Order by creation time (default `desc`) |
 
-Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
+Plus the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command).
 
 ## Examples
 

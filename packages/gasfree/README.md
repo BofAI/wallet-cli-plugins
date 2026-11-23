@@ -1,0 +1,56 @@
+# @bankofai/wallet-cli-gasfree-plugin
+
+The `gasfree` command group for [wallet-cli](https://github.com/tronprotocol/wallet-cli), the agent-first command-line wallet for TRON and EVM chains.
+Gas-free TRC-20 transfers on TRON through the GasFree service (open.gasfree.io): the fee is paid in the transferred token, so no TRX is needed.
+
+## Requirements
+
+- wallet-cli with plugin support and a plugin SDK of version 1.1 or a later 1.x (this package declares
+  `sdkVersion` `^1.1.0`). Plugin support is on wallet-cli's `feat/plugin-architecture` branch and not
+  yet in a release.
+- Node.js 22.23.4+, 24.22.1+ or 26.12.1+.
+
+## Install
+
+From a checkout of [this repository](https://github.com/BofAI/wallet-cli-plugins), which builds against a wallet-cli
+checkout as its [README](https://github.com/BofAI/wallet-cli-plugins#requirements) describes:
+
+```bash
+npm ci
+npm run build
+wallet-cli plugin install ./packages/gasfree
+wallet-cli plugin list
+```
+
+This package is not on npm yet. Once it is published, it installs by name:
+
+```bash
+wallet-cli plugin install @bankofai/wallet-cli-gasfree-plugin
+```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| [`gasfree info`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/gasfree/info.md) | Show GasFree address, activation status, nonce, balances, and fees |
+| [`gasfree transfer`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/gasfree/transfer.md) | Sign and submit a TIP-712 GasFree token transfer |
+| [`gasfree trace`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/gasfree/trace.md) | Track a GasFree transfer by provider trace id |
+
+`wallet-cli gasfree <command> --help` shows the options of each command. What the plugin adds to wallet-cli's
+JSON output and error codes is in [machine-interface.md](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/machine-interface.md).
+
+## Credentials and settings
+
+The GasFree API key and secret, set with wallet-cli's [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md) from stdin:
+
+```bash
+printf '%s\n' "$KEY" | wallet-cli config gasfreeApiKey --api-key-stdin
+printf '%s\n' "$SECRET" | wallet-cli config gasfreeApiSecret --api-key-stdin
+```
+
+The GasFree service of a network comes from the `gasfree` block of that network in wallet-cli's
+`config.yaml`; mainnet and Nile have builtin defaults, which a written block replaces whole.
+
+## License
+
+[MIT](https://github.com/BofAI/wallet-cli-plugins/blob/main/LICENSE)

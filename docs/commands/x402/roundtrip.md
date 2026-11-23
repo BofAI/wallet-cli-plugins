@@ -39,7 +39,7 @@ The server always binds to `127.0.0.1`. The same validation as `x402 serve` appl
 | `--max-gasfree-fee <n>` / `--max-gasfree-fee-raw <n>` | Cap on the GasFree fee; mutually exclusive |
 | `--password-stdin` | Master password from stdin |
 
-Plus the [global options](../../../../../wallet-cli/ts/docs/commands/index.md#global-options-every-command).
+Plus the [global options](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md#global-options-every-command).
 
 ## Examples
 
