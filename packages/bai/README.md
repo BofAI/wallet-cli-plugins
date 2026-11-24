@@ -1,7 +1,8 @@
 # @bankofai/wallet-cli-bai-plugin
 
-`bai` is a plugin for [wallet-cli](https://github.com/tronprotocol/wallet-cli). B.AI is a service whose account holds credits
-that its usage spends. The plugin shows a B.AI account's credits, usage records and recharge orders, and
+`bai` is a plugin for [wallet-cli](https://github.com/tronprotocol/wallet-cli). B.AI ([b.ai](https://b.ai/)) is an AI
+model service: one account reaches language, image and video models through chat and an API, and usage
+is paid from credits that the account tops up. The plugin shows a B.AI account's credits, usage records and recharge orders, and
 recharges the account with stablecoins through an x402 payment, which it makes itself: the separate `x402`
 plugin need not be installed.
 
