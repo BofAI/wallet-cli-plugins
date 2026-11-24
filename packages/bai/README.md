@@ -54,10 +54,11 @@ Your B.AI API key, set with wallet-cli's [`config`](https://github.com/tronproto
 printf '%s\n' "$BAI_KEY" | wallet-cli config baiApiKey --api-key-stdin
 ```
 
-A recharge paid with `exact_gasfree` that reads its GasFree account data from the GasFree Open API
-(`--gasfree-relay gasfree`) also needs the API key and secret of the GasFree service (`gasfreeApiKey`,
-`gasfreeApiSecret`, set the same way), which this plugin declares itself; the separate `gasfree` plugin
-need not be installed. The GasFree service of a network then comes from the `gasfree` block of that
+When `--gasfree-relay gasfree` (the GasFree Open API) is selected, a recharge also needs the API key and
+secret of the GasFree service (`gasfreeApiKey`, `gasfreeApiSecret`, set the same way), whatever the scheme,
+also to validate its options and for a dry run. The default `official` relay and an HTTPS relay URL of your
+own need none. This plugin declares the keys itself; the separate `gasfree` plugin need not be
+installed. The GasFree service of a network then comes from the `gasfree` block of that
 network in wallet-cli's `config.yaml`; mainnet and Nile have builtin defaults, which a written block
 replaces whole.
 
