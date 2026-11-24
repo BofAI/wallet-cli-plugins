@@ -28,7 +28,7 @@ wallet-cli x402 COMMAND
 - **Limits come before signing.** `--max-amount` refuses an over-priced route, and a route that matches none of your filters is refused, both before anything is signed — the error says `paymentStatus: "not_sent"`.
 - **The facilitator settles, so there is no `--wait`.** `pay` and `roundtrip` return once the facilitator has settled the payment; they refuse `--wait` and `--no-wait` with `invalid_option`.
 - **Two schemes.** `exact` pays from the account's token balance; `exact_gasfree` pays from its [GasFree](../../../gasfree/docs/commands/index.md) account, with no fallback between them.
-- **A failed payment may still have gone through.** Read `paymentStatus` and `retryPayment` in `error.details` before paying again — see [x402 and B.AI payment details](../../../../docs/machine-interface.md#x402-and-bai-payment-details).
+- **A failed payment may still have gone through.** Read `paymentStatus` and `retryPayment` in `error.details` before paying again — see [x402 and B.AI payment details](../machine-interface.md#payment-details).
 - **Catalog commands read the local cache first**, written by `update-catalog`, and download only what it lacks. They never refresh the cache themselves.
 
 ## See also
