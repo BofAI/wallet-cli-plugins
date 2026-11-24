@@ -31,6 +31,8 @@ wallet-cli erc8004 COMMAND
 - **Reads** (`show`, `operator-check`) need no wallet. **Writes** sign with the active account and take the usual transaction options: `--wait` / `--no-wait`, `--sign-only`, `--build-only`, and on TRON `--fee-limit`, `--permission-id`, `--expiration`.
 - **Who may write.** `update` and `transfer` need the Agent's owner, its approved operator (from `approve`), or an operator of the owner (from `add-operator`). `approve` needs the owner or an operator of the owner — an Agent's own approved operator cannot pass the approval on. Anyone else is refused during fee estimation, before signing, with `not_authorized`; an Agent ID that does not exist fails with `agent_not_found`.
 - **Receipts** group the Agent fields under `data.identity`. Values read from the chain after the change — a new Agent's `agentId`, `newURI`, `newOwner`, an operator's `approved` — appear only in a confirmed receipt.
+- **`--fee-limit <sun>`** — the `erc8004` writes spend energy and take it on TRON.
+- **`--expiration`** — on the `erc8004` writes, `--expiration` without `--sign-only` or `--build-only` is `invalid_value` (`invalid --expiration: only valid with --sign-only or --build-only`).
 
 ## See also
 

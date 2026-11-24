@@ -30,6 +30,7 @@ wallet-cli x402 COMMAND
 - **Two schemes.** `exact` pays from the account's token balance; `exact_gasfree` pays from its [GasFree](../../../gasfree/docs/commands/index.md) account, with no fallback between them.
 - **A failed payment may still have gone through.** Read `paymentStatus` and `retryPayment` in `error.details` before paying again — see [x402 and B.AI payment details](../machine-interface.md#payment-details).
 - **Catalog commands read the local cache first**, written by `update-catalog`, and download only what it lacks. They never refresh the cache themselves.
+- **Service commands** — `x402` talks to HTTP services rather than to a chain node. The ones that pay (`x402 pay` / `roundtrip`) use the selected network's family; the catalog commands take no network.
 
 ## See also
 

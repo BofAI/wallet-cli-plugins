@@ -2,12 +2,12 @@
 
 Four [wallet-cli](https://github.com/tronprotocol/wallet-cli) plugins:
 
-| Package                                                    | Plugin    | Commands                                                   |
-| ---------------------------------------------------------- | --------- | ---------------------------------------------------------- |
-| `packages/gasfree` (`@bankofai/wallet-cli-gasfree-plugin`) | `gasfree` | `wallet-cli gasfree ...`: gas-free TRC-20 transfers        |
-| `packages/erc8004` (`@bankofai/wallet-cli-erc8004-plugin`) | `erc8004` | `wallet-cli erc8004 ...`: ERC-8004 Agent identities        |
-| `packages/x402` (`@bankofai/wallet-cli-x402-plugin`)       | `x402`    | `wallet-cli x402 ...`: x402 payments and the provider list |
-| `packages/bai` (`@bankofai/wallet-cli-bai-plugin`)         | `bai`     | `wallet-cli bai ...`: B.AI credits, usage and recharge     |
+| Package                                                    | Plugin                                               | Commands                                                   |
+| ---------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
+| `packages/gasfree` (`@bankofai/wallet-cli-gasfree-plugin`) | [`gasfree`](packages/gasfree/docs/commands/index.md) | `wallet-cli gasfree ...`: gas-free TRC-20 transfers        |
+| `packages/erc8004` (`@bankofai/wallet-cli-erc8004-plugin`) | [`erc8004`](packages/erc8004/docs/commands/index.md) | `wallet-cli erc8004 ...`: ERC-8004 Agent identities        |
+| `packages/x402` (`@bankofai/wallet-cli-x402-plugin`)       | [`x402`](packages/x402/docs/commands/index.md)       | `wallet-cli x402 ...`: x402 payments and the provider list |
+| `packages/bai` (`@bankofai/wallet-cli-bai-plugin`)         | [`bai`](packages/bai/docs/commands/index.md)         | `wallet-cli bai ...`: B.AI credits, usage and recharge     |
 
 Each package bundles to one `dist/index.mjs` that inlines its dependencies (the x402 and ERC-8004 SDKs,
 tronweb, ethers and the others it imports), and nothing from the SDK root, which holds types only. It
@@ -35,8 +35,8 @@ packages/<name>/
   application/          use cases, ports and capability predicates
   adapters/inbound/     commands (one Zod schema each), text formatters, and for x402 its HTTP server
   adapters/outbound/    service clients and SDK wrappers
-docs/commands/          command reference
-docs/machine-interface.md  what the plugins add to the wallet-cli machine contract
+  docs/commands/        command reference
+  docs/machine-interface.md  what the plugin adds to the wallet-cli machine contract
 test/e2e/               end-to-end suite against a wallet-cli build
 ```
 

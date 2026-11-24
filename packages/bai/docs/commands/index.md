@@ -2,6 +2,8 @@
 
 Check B.AI credits and usage, and recharge a B.AI account with stablecoins.
 
+**Service commands** — `bai` talks to HTTP services rather than to a chain node. The one that pays (`bai recharge`) uses the selected network's family; the usage and report commands take no network.
+
 ## Synopsis
 
 ```

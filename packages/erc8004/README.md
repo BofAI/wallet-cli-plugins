@@ -32,17 +32,17 @@ wallet-cli plugin install @bankofai/wallet-cli-erc8004-plugin
 
 | Command | What it does |
 |---|---|
-| [`erc8004 show`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/erc8004/show.md) | Load one ERC-8004 Agent directly from the Identity Registry |
-| [`erc8004 register`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/erc8004/register.md) | Register an externally hosted Agent URI |
-| [`erc8004 update`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/erc8004/update.md) | Update an Agent registration URI |
-| [`erc8004 transfer`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/erc8004/transfer.md) | Transfer Agent ownership |
-| [`erc8004 approve`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/erc8004/approve.md) | Approve or revoke an operator for one Agent |
-| [`erc8004 add-operator`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/erc8004/add-operator.md) | Give an operator access to all Agents owned by this account |
-| [`erc8004 remove-operator`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/erc8004/remove-operator.md) | Remove an owner-wide Agent operator |
-| [`erc8004 operator-check`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/erc8004/operator-check.md) | Check an owner-wide Agent operator approval |
+| [`erc8004 show`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/erc8004/docs/commands/show.md) | Load one ERC-8004 Agent directly from the Identity Registry |
+| [`erc8004 register`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/erc8004/docs/commands/register.md) | Register an externally hosted Agent URI |
+| [`erc8004 update`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/erc8004/docs/commands/update.md) | Update an Agent registration URI |
+| [`erc8004 transfer`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/erc8004/docs/commands/transfer.md) | Transfer Agent ownership |
+| [`erc8004 approve`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/erc8004/docs/commands/approve.md) | Approve or revoke an operator for one Agent |
+| [`erc8004 add-operator`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/erc8004/docs/commands/add-operator.md) | Give an operator access to all Agents owned by this account |
+| [`erc8004 remove-operator`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/erc8004/docs/commands/remove-operator.md) | Remove an owner-wide Agent operator |
+| [`erc8004 operator-check`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/erc8004/docs/commands/operator-check.md) | Check an owner-wide Agent operator approval |
 
 `wallet-cli erc8004 <command> --help` shows the options of each command. What the plugin adds to wallet-cli's
-JSON output and error codes is in [machine-interface.md](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/machine-interface.md).
+JSON output and error codes is in [machine-interface.md](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/erc8004/docs/machine-interface.md).
 
 ## Credentials and settings
 

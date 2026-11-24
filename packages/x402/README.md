@@ -32,16 +32,16 @@ wallet-cli plugin install @bankofai/wallet-cli-x402-plugin
 
 | Command | What it does |
 |---|---|
-| [`x402 pay`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/x402/pay.md) | Request an endpoint and pay an x402 challenge |
-| [`x402 serve`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/x402/serve.md) | Run a local x402-protected endpoint |
-| [`x402 roundtrip`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/x402/roundtrip.md) | Start a local paywall, pay it, and exit |
-| [`x402 provider-list`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/x402/provider-list.md) | List x402 catalog providers |
-| [`x402 provider-show`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/x402/provider-show.md) | Show one x402 provider |
-| [`x402 endpoint-list`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/x402/endpoint-list.md) | List one x402 provider's endpoints |
-| [`x402 update-catalog`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/x402/update-catalog.md) | Refresh the local x402 provider catalog cache |
+| [`x402 pay`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/x402/docs/commands/pay.md) | Request an endpoint and pay an x402 challenge |
+| [`x402 serve`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/x402/docs/commands/serve.md) | Run a local x402-protected endpoint |
+| [`x402 roundtrip`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/x402/docs/commands/roundtrip.md) | Start a local paywall, pay it, and exit |
+| [`x402 provider-list`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/x402/docs/commands/provider-list.md) | List x402 catalog providers |
+| [`x402 provider-show`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/x402/docs/commands/provider-show.md) | Show one x402 provider |
+| [`x402 endpoint-list`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/x402/docs/commands/endpoint-list.md) | List one x402 provider's endpoints |
+| [`x402 update-catalog`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/x402/docs/commands/update-catalog.md) | Refresh the local x402 provider catalog cache |
 
 `wallet-cli x402 <command> --help` shows the options of each command. What the plugin adds to wallet-cli's
-JSON output and error codes is in [machine-interface.md](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/machine-interface.md).
+JSON output and error codes is in [machine-interface.md](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/x402/docs/machine-interface.md).
 
 ## Credentials and settings
 

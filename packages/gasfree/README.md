@@ -32,12 +32,12 @@ wallet-cli plugin install @bankofai/wallet-cli-gasfree-plugin
 
 | Command | What it does |
 |---|---|
-| [`gasfree info`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/gasfree/info.md) | Show GasFree address, activation status, nonce, balances, and fees |
-| [`gasfree transfer`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/gasfree/transfer.md) | Sign and submit a TIP-712 GasFree token transfer |
-| [`gasfree trace`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/gasfree/trace.md) | Track a GasFree transfer by provider trace id |
+| [`gasfree info`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/gasfree/docs/commands/info.md) | Show GasFree address, activation status, nonce, balances, and fees |
+| [`gasfree transfer`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/gasfree/docs/commands/transfer.md) | Sign and submit a TIP-712 GasFree token transfer |
+| [`gasfree trace`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/gasfree/docs/commands/trace.md) | Track a GasFree transfer by provider trace id |
 
 `wallet-cli gasfree <command> --help` shows the options of each command. What the plugin adds to wallet-cli's
-JSON output and error codes is in [machine-interface.md](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/machine-interface.md).
+JSON output and error codes is in [machine-interface.md](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/gasfree/docs/machine-interface.md).
 
 ## Credentials and settings
 

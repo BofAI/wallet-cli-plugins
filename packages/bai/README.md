@@ -32,14 +32,14 @@ wallet-cli plugin install @bankofai/wallet-cli-bai-plugin
 
 | Command | What it does |
 |---|---|
-| [`bai recharge`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/bai/recharge.md) | Recharge your own or another B.AI account |
-| [`bai report-recharge`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/bai/report-recharge.md) | Report an existing recharge transaction without paying again |
-| [`bai usage-summary`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/bai/usage-summary.md) | Show B.AI usage summary |
-| [`bai usage-records`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/bai/usage-records.md) | List individual B.AI usage records |
-| [`bai recharge-orders`](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/commands/bai/recharge-orders.md) | List B.AI recharge orders |
+| [`bai recharge`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/bai/docs/commands/recharge.md) | Recharge your own or another B.AI account |
+| [`bai report-recharge`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/bai/docs/commands/report-recharge.md) | Report an existing recharge transaction without paying again |
+| [`bai usage-summary`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/bai/docs/commands/usage-summary.md) | Show B.AI usage summary |
+| [`bai usage-records`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/bai/docs/commands/usage-records.md) | List individual B.AI usage records |
+| [`bai recharge-orders`](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/bai/docs/commands/recharge-orders.md) | List B.AI recharge orders |
 
 `wallet-cli bai <command> --help` shows the options of each command. What the plugin adds to wallet-cli's
-JSON output and error codes is in [machine-interface.md](https://github.com/BofAI/wallet-cli-plugins/blob/main/docs/machine-interface.md).
+JSON output and error codes is in [machine-interface.md](https://github.com/BofAI/wallet-cli-plugins/blob/main/packages/bai/docs/machine-interface.md).
 
 ## Credentials and settings
 

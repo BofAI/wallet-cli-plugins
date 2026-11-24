@@ -26,6 +26,7 @@ wallet-cli gasfree COMMAND
 - On your **first** transfer, the provider activates the GasFree address on-chain and charges a one-time activation fee, on top of the per-transfer service fee. Both are deducted in the token.
 - Signatures are ordered by a per-address **nonce** to prevent replay.
 - Requires provider **API credentials** — set `gasfreeApiKey` / `gasfreeApiSecret` with [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md). `--network` selects the service environment (mainnet / testnet).
+- **Not GasFree** — the permission group and expiry flags apply to TRON transaction-building commands, not to GasFree transfers.
 
 Compared with [`tx send`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/tx/send.md): `tx send` broadcasts on-chain, spending bandwidth/energy or burning TRX; `gasfree transfer` goes through the provider's API — zero TRX, but a token-denominated fee per transfer. When you have TRX or energy, `tx send` is usually cheaper; `gasfree` is for the "no TRX at all" case.
 
