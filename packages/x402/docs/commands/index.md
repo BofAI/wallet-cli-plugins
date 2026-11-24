@@ -2,7 +2,7 @@
 
 `x402` is a plugin for wallet-cli. x402 is a payment protocol over HTTP: an endpoint answers an unpaid request with HTTP `402 Payment Required` and the payment routes it accepts (network, token, amount, and recipient); [`x402 pay`](pay.md) picks a matching route, signs a payment authorization with your account, and repeats the request with it; a facilitator service settles the payment on chain. The plugin pays x402 endpoints, runs a local x402-protected endpoint, and browses the x402 provider catalog.
 
-It needs no credentials, except for one `exact_gasfree` option (see the [README](../../README.md#credentials-and-settings)). Global options, the JSON envelope, exit codes and the other host rules belong to wallet-cli: see its [command index](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md) and [machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md). What this plugin adds is in [machine-interface.md](../machine-interface.md).
+It needs no credentials, except with `--gasfree-relay gasfree` (see the [README](../../README.md#credentials-and-settings)). Global options, the JSON envelope, exit codes and the other host rules belong to wallet-cli: see its [command index](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md) and [machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md). What this plugin adds is in [machine-interface.md](../machine-interface.md).
 
 ## Synopsis
 

@@ -7,7 +7,7 @@ plugin pays x402 endpoints from a wallet-cli account, runs a local x402 paywall,
 provider catalog.
 
 It needs wallet-cli with plugin support ([Requirements](#requirements)). No credentials, except the GasFree
-service keys for one payment option ([Credentials and settings](#credentials-and-settings)).
+service keys with `--gasfree-relay gasfree` ([Credentials and settings](#credentials-and-settings)).
 
 ## Requirements
 
@@ -51,9 +51,10 @@ JSON output and error codes is in [machine-interface.md](https://github.com/BofA
 
 ## Credentials and settings
 
-None, except for an `exact_gasfree` payment that reads its GasFree account data from the GasFree Open API
-(`--gasfree-relay gasfree`). That needs the API key and secret of the GasFree service (open.gasfree.io),
-which this plugin declares itself, set with wallet-cli's [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md) from stdin; the
+None, except when `--gasfree-relay gasfree` (the GasFree Open API) is selected: whatever the scheme, the
+command then needs the API key and secret of the GasFree service (open.gasfree.io), also to validate its
+options and for a dry run. The default `official` relay and an HTTPS relay URL of your own need none. This
+plugin declares the keys itself; set them with wallet-cli's [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md) from stdin; the
 separate `gasfree` plugin need not be installed:
 
 ```bash
