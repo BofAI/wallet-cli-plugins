@@ -1,7 +1,11 @@
 # @bankofai/wallet-cli-gasfree-plugin
 
-The `gasfree` command group for [wallet-cli](https://github.com/tronprotocol/wallet-cli), the agent-first command-line wallet for TRON and EVM chains.
-Gas-free TRC-20 transfers on TRON through the GasFree service (open.gasfree.io): the fee is paid in the transferred token, so no TRX is needed.
+`gasfree` is a plugin for [wallet-cli](https://github.com/tronprotocol/wallet-cli). GasFree is a service (open.gasfree.io) that
+puts a signed TRC-20 transfer on chain for you and charges its fee in the transferred token, so no TRX is
+needed. The plugin shows an account's GasFree address and fees, submits gas-free transfers, and tracks them.
+
+It needs wallet-cli with plugin support ([Requirements](#requirements)), the `tron` or `nile` network, and
+a GasFree API key and secret ([Credentials and settings](#credentials-and-settings)).
 
 ## Requirements
 

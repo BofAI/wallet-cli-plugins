@@ -1,8 +1,10 @@
 # wallet-cli gasfree
 
-Gas-free token transfers via the GasFree service.
+`gasfree` is a plugin for wallet-cli that makes gas-free token transfers through the GasFree service.
 
 `gasfree` moves tokens without holding any TRX: you sign a transfer with TIP-712 structured-data signing (TRON's EIP-712 analogue) and the GasFree service ([open.gasfree.io](https://open.gasfree.io)) puts it on-chain for you. The fee is charged in the transferred token itself — a per-transfer service fee, plus a one-time activation fee on your first transfer — so **no TRX is needed**.
+
+It needs a GasFree API key and secret, set as the [README](../../README.md#credentials-and-settings) shows. Global options, the JSON envelope, exit codes and the other host rules belong to wallet-cli: see its [command index](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md) and [machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md). What this plugin adds is in [machine-interface.md](../machine-interface.md).
 
 > **TRON only.** Every command in this group implements a TRON protocol feature with no EVM counterpart; on an EVM network they fail with `family_mismatch` before any node call. They run on `tron` and `nile`; on Shasta they fail with `unsupported_network_capability`.
 
