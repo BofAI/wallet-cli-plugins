@@ -39,4 +39,4 @@ Without a stored key every `bai` command stops with `bai_credentials_missing` (e
 
 ## See also
 
-[`x402`](../x402/index.md) · [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md) · [x402 and B.AI payment details](../../machine-interface.md#x402-and-bai-payment-details)
+[`x402`](../../../x402/docs/commands/index.md) · [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md) · [x402 and B.AI payment details](../../../../docs/machine-interface.md#x402-and-bai-payment-details)

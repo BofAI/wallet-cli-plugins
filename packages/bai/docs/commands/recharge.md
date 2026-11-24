@@ -22,7 +22,7 @@ Creates a recharge order with B.AI, pays it from the active account (or `--accou
 
 The minimum is 1 for USDT and USDC; USDD has none.
 
-On TRON, a first `exact` recharge may also broadcast a one-time `approve(Permit2, MaxUint256)` from the account, which burns its Energy or TRX and grants an unlimited allowance — see [`x402 pay`](../x402/pay.md#description).
+On TRON, a first `exact` recharge may also broadcast a one-time `approve(Permit2, MaxUint256)` from the account, which burns its Energy or TRX and grants an unlimited allowance — see [`x402 pay`](../../../x402/docs/commands/pay.md#description).
 
 **Who gets the credits.** Without `--to`, the account that owns the API key. With `--to`, the B.AI account behind that email or wallet address (EVM, TRON, or Solana); B.AI resolves it before the order is created.
 
@@ -39,11 +39,11 @@ Each of these fails with no order and no payment. The order is created only afte
 
 **Preview with `--dry-run`.** It runs the same checks (except the password), then reads the payment requirements without binding, creating an order, unlocking the wallet or signing. `bindingRequired` says whether a real recharge would first bind the paying address (with a warning when it would). It reports who pays whom, the price in smallest units, the payment route, and the payer's current balances. The fee is not known until payment, so `estimatedFee` is `null`. No password is needed.
 
-**`exact_gasfree`** pays from the account's [GasFree](../gasfree/index.md) account instead of its own token balance, as with [`x402 pay`](../x402/pay.md): `--gasfree-relay` chooses where the GasFree account data comes from, and `--max-gasfree-fee` caps the fee you authorize. The balances in a `--dry-run` preview are those of the paying wallet, not its GasFree account.
+**`exact_gasfree`** pays from the account's [GasFree](../../../gasfree/docs/commands/index.md) account instead of its own token balance, as with [`x402 pay`](../../../x402/docs/commands/pay.md): `--gasfree-relay` chooses where the GasFree account data comes from, and `--max-gasfree-fee` caps the fee you authorize. The balances in a `--dry-run` preview are those of the paying wallet, not its GasFree account.
 
 **If reporting fails after payment**, the command does not fail. It returns `creditStatus: "unconfirmed"` with the transaction hash and `retryPayment: false` — the payment went through, so **do not recharge again**. Report the same transaction with [`bai report-recharge`](report-recharge.md). The CLI waits about 15 seconds for the transaction to be indexed, then reports it once; it does not retry. An `unconfirmed` result with `code: "TX_NOT_FOUND_OR_INVALID"` (warning `B.AI has not indexed the transaction yet; report it again in a minute with \`bai report-recharge\``) or `provider_rate_limited` usually just means B.AI needs more time.
 
-If the payment itself fails, the error carries the payment details (`paymentStatus`, `outcome: "unknown"` when the payment may have gone through, `retryPayment: false`, the transaction hash when one is known) plus `chain`, `amount`, for `--to` the resolved `rechargeTarget`, and `orderId`, B.AI's id of the order created before the payment, when B.AI returned one. A failure before the payment request starts — the local payment server cannot start, a payment limit check fails, or the time limit refuses the request — reports `paymentStatus: "not_sent"` without `outcome`. See [x402 and B.AI payment details](../../machine-interface.md#x402-and-bai-payment-details).
+If the payment itself fails, the error carries the payment details (`paymentStatus`, `outcome: "unknown"` when the payment may have gone through, `retryPayment: false`, the transaction hash when one is known) plus `chain`, `amount`, for `--to` the resolved `rechargeTarget`, and `orderId`, B.AI's id of the order created before the payment, when B.AI returned one. A failure before the payment request starts — the local payment server cannot start, a payment limit check fails, or the time limit refuses the request — reports `paymentStatus: "not_sent"` without `outcome`. See [x402 and B.AI payment details](../../../../docs/machine-interface.md#x402-and-bai-payment-details).
 
 If the reply to the order creation is lost (a `timeout`, a 5xx, a dropped connection, or a reply that does not parse), the error carries `outcome: "unknown"` and no payment details: nothing was paid, but B.AI may hold an unpaid order. Definite refusals (a business rejection, a 4xx, an authentication failure, a rate limit) do not carry it.
 
@@ -60,7 +60,7 @@ Requires an account, the master password (via `--password-stdin`), and a stored 
 | `--token <symbol>` | Token to pay with (default: `USDC` on Base, `USDT` elsewhere) |
 | `--to <email\|address>` | Recharge another B.AI account; omit to recharge your own |
 | `--scheme <exact\|exact_gasfree>` | Payment scheme (default `exact`); `exact_gasfree` on TRON only |
-| `--gasfree-relay <official\|gasfree\|url>` | GasFree account data source for `exact_gasfree` (default `official`); see [`x402 pay`](../x402/pay.md) |
+| `--gasfree-relay <official\|gasfree\|url>` | GasFree account data source for `exact_gasfree` (default `official`); see [`x402 pay`](../../../x402/docs/commands/pay.md) |
 | `--max-gasfree-fee <n>` | Highest GasFree fee to authorize, in whole tokens; excludes `--max-gasfree-fee-raw` |
 | `--max-gasfree-fee-raw <n>` | The same cap in smallest units |
 | `--dry-run` | Run the checks and preview the payment, without creating an order or paying |
@@ -199,7 +199,7 @@ With `--dry-run`:
 | `scheme` | string | `exact` or `exact_gasfree` |
 | `rawAmount` | string | Amount in the token's smallest unit |
 | `rechargeTarget` | object | Who gets the credits: `{type: "self", walletAddress}`, or the resolved `--to` recipient |
-| `payment` | object | The payment route that would be used — the same fields as an [`x402 pay --dry-run`](../x402/pay.md#output) result |
+| `payment` | object | The payment route that would be used — the same fields as an [`x402 pay --dry-run`](../../../x402/docs/commands/pay.md#output) result |
 | `balance` | object \| null | The payer's `tokenRaw` and `nativeRaw` balances in smallest units; `null` when they could not be read (with a warning) |
 | `estimatedFee` | null | The fee is not known before payment |
 | `feeLimit` | object | The `--max-gasfree-fee` / `--max-gasfree-fee-raw` given, if any |
@@ -207,7 +207,7 @@ With `--dry-run`:
 
 ## Exit status
 
-`0` paid (check `creditStatus`), or previewed with `--dry-run` · `1` execution failure (the payment errors of [`x402 pay`](../x402/pay.md#exit-status); `auth_required` — no `--password-stdin`, before any order is created; `provider_error` — including a `--to` recipient B.AI does not recognize, or a binding B.AI returns for a different address or chain; `bai_auth_failed` — B.AI rejected the stored key; `bai_rejected` — with `error.details.reason`) · `2` usage error (`bai_credentials_missing`; `unsupported_network_capability`; `invalid_value` — a token the network does not accept, or `exact_gasfree` outside TRON; `invalid_amount` — not a positive amount, below the minimum, or more than 6 decimal places; `invalid_option` — both GasFree fee caps, or `--wait` / `--no-wait`, which this command does not take).
+`0` paid (check `creditStatus`), or previewed with `--dry-run` · `1` execution failure (the payment errors of [`x402 pay`](../../../x402/docs/commands/pay.md#exit-status); `auth_required` — no `--password-stdin`, before any order is created; `provider_error` — including a `--to` recipient B.AI does not recognize, or a binding B.AI returns for a different address or chain; `bai_auth_failed` — B.AI rejected the stored key; `bai_rejected` — with `error.details.reason`) · `2` usage error (`bai_credentials_missing`; `unsupported_network_capability`; `invalid_value` — a token the network does not accept, or `exact_gasfree` outside TRON; `invalid_amount` — not a positive amount, below the minimum, or more than 6 decimal places; `invalid_option` — both GasFree fee caps, or `--wait` / `--no-wait`, which this command does not take).
 
 ## See also
 
