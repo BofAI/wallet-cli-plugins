@@ -1,6 +1,6 @@
 # wallet-cli bai
 
-`bai` is a plugin for wallet-cli. B.AI ([b.ai](https://b.ai/)) is an AI model service: one account reaches language, image and video models through chat and an API, and usage is paid from credits that the account tops up. The plugin checks a B.AI account's credits and usage, and recharges it with stablecoins.
+`bai` is a plugin for wallet-cli. B.AI ([b.ai](https://b.ai/)) provides language, image and video model services, chat access and an AI API, with usage paid from credits that can be topped up. The plugin checks a B.AI account's credits and usage, and recharges it with stablecoins.
 
 It needs a B.AI API key ([The API key](#the-api-key)); a recharge runs on mainnet only. Global options, the JSON envelope, exit codes and the other host rules belong to wallet-cli: see its [command index](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md) and [machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md). What this plugin adds is in [machine-interface.md](../machine-interface.md).
 
