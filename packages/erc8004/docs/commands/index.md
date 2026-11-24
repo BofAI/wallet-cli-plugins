@@ -1,8 +1,10 @@
 # wallet-cli erc8004
 
-Read and manage ERC-8004 Agent identities.
+`erc8004` is a plugin for wallet-cli that reads and manages ERC-8004 Agent identities.
 
 An ERC-8004 Identity Registry is an NFT contract: each Agent is a token whose id is its Agent ID and whose URI points to a registration document you host yourself. wallet-cli reads the registry and signs registry transactions; it does not build or host the document.
+
+It needs a network where the registry is deployed ([Networks](#how-it-works)) and no credentials. Global options, the JSON envelope, exit codes and the other host rules belong to wallet-cli: see its [command index](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md) and [machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md). What this plugin adds is in [machine-interface.md](../machine-interface.md).
 
 ## Synopsis
 

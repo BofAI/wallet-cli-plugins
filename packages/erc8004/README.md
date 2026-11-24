@@ -1,7 +1,12 @@
 # @bankofai/wallet-cli-erc8004-plugin
 
-The `erc8004` command group for [wallet-cli](https://github.com/tronprotocol/wallet-cli), the agent-first command-line wallet for TRON and EVM chains.
-ERC-8004 Agent identities: show, register, update and transfer an Agent, and manage its operators, on TRON and EVM networks where the Identity Registry is deployed.
+`erc8004` is a plugin for [wallet-cli](https://github.com/tronprotocol/wallet-cli). An ERC-8004 Identity Registry is an NFT
+contract: each Agent is a token whose id is its Agent ID and whose URI points to a registration document
+you host yourself. The plugin shows, registers, updates and transfers Agents, and manages their operators.
+
+It needs wallet-cli with plugin support ([Requirements](#requirements)) and a network where the registry is
+deployed: `tron`, `nile`, `shasta`, `bsc`, `bsc-testnet`, `base` or `base-sepolia`. No credentials and no
+settings.
 
 ## Requirements
 
