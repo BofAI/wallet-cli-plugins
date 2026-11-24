@@ -47,23 +47,7 @@ export const X402_ERROR_CODES = {
     retry: "never",
     meaning: "the paid response carried an invalid settlement receipt",
   },
-  no_matching_requirement: {
-    exit: 1,
-    retry: "never",
-    meaning: "no offered x402 payment route matched the requested filters",
-  },
-  amount_exceeds_limit: {
-    exit: 1,
-    retry: "never",
-    meaning: "the requested x402 payment exceeds its configured limit",
-  },
   port_in_use: { exit: 1, retry: "never", meaning: "the requested server port is already in use" },
-  provider_not_found: { exit: 1, retry: "never", meaning: "the requested provider does not exist" },
-  catalog_schema_unsupported: {
-    exit: 1,
-    retry: "never",
-    meaning: "the provider catalog schema version is unsupported",
-  },
 } as const satisfies Readonly<Record<string, ErrorCodeEntry>>;
 
 // Raised by the GasFree relay; the same entry as the GasFree plugin's.
