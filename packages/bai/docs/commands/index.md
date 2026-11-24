@@ -1,6 +1,8 @@
 # wallet-cli bai
 
-Check B.AI credits and usage, and recharge a B.AI account with stablecoins.
+`bai` is a plugin for wallet-cli. B.AI is a service whose account holds credits that its usage spends. The plugin checks a B.AI account's credits and usage, and recharges it with stablecoins.
+
+It needs a B.AI API key ([The API key](#the-api-key)); a recharge runs on mainnet only. Global options, the JSON envelope, exit codes and the other host rules belong to wallet-cli: see its [command index](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/index.md) and [machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md). What this plugin adds is in [machine-interface.md](../machine-interface.md).
 
 **Service commands** — `bai` talks to HTTP services rather than to a chain node. The one that pays (`bai recharge`) uses the selected network's family; the usage and report commands take no network.
 
@@ -39,6 +41,10 @@ Without a stored key every `bai` command stops with `bai_credentials_missing` (e
 3. B.AI confirms and adds the credits: `creditStatus: "credited"`.
 4. If B.AI cannot confirm in time, the command still succeeds with `creditStatus: "unconfirmed"` and the transaction hash. **The payment went through — do not recharge again.** Run [`bai report-recharge`](report-recharge.md) with that hash instead.
 
+An **x402 payment** pays over HTTP with the x402 protocol: the client signs a payment authorization and a facilitator service settles it on chain. This plugin makes the payment itself; the separate `x402` plugin need not be installed.
+
+**`exact_gasfree`** (TRON) pays from the account's **GasFree account** instead of its token balance. A GasFree account is the address the GasFree service (open.gasfree.io) derives for each account; its balance pays the price plus a GasFree service fee. This plugin reads that account itself; the separate `gasfree` plugin need not be installed.
+
 ## See also
 
-[`x402`](../../../x402/docs/commands/index.md) · [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md) · [x402 and B.AI payment details](../machine-interface.md#payment-details)
+[`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md) · [payment details](../machine-interface.md#payment-details)
