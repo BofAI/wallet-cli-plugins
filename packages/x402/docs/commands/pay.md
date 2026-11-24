@@ -21,7 +21,7 @@ Sends the request. If the endpoint answers with a successful status (2xx), that 
 **Two payment schemes:**
 
 - `exact` — pays from the account's own token balance.
-- `exact_gasfree` — pays from the account's GasFree account (TRON). The GasFree balance must cover the price **plus** the maximum service fee, or it fails with `gasfree_insufficient_balance` before anything is sent; there is no fallback to the ordinary balance. `--gasfree-relay` chooses where the GasFree account data comes from: `official` (default, no credentials), `gasfree` (the GasFree Open API, which needs `gasfreeApiKey` / `gasfreeApiSecret` from [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md)), or an HTTPS URL of your own. `--max-gasfree-fee` caps the fee you authorize.
+- `exact_gasfree` — pays from the account's [GasFree account](index.md#how-it-works) (TRON). The GasFree balance must cover the price **plus** the maximum service fee, or it fails with `gasfree_insufficient_balance` before anything is sent; there is no fallback to the ordinary balance. `--gasfree-relay` chooses where the GasFree account data comes from: `official` (default, no credentials), `gasfree` (the GasFree Open API, which needs `gasfreeApiKey` / `gasfreeApiSecret` from [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md)), or an HTTPS URL of your own. `--max-gasfree-fee` caps the fee you authorize.
 
 **A first `exact` payment on TRON may send an approve first.** A `permit2` route pays through the Permit2 contract, which needs a token allowance. If the account has none and the endpoint does not sponsor the approval, `pay` signs and broadcasts `approve(Permit2, MaxUint256)` from the account before signing the payment: that transaction burns the account's own Energy or TRX (fee limit 100 TRX), and it grants Permit2 an **unlimited** allowance on that token, which stays in place after the payment. `pay` waits within the command's `--timeout` for the approve to be confirmed and checks the new allowance before it signs the payment; if the approve fails or is not confirmed in time, nothing is paid. If the endpoint sponsors the approval, the approve is signed into the payment package instead of being broadcast by the account. Either way the result reports it in `data.approval`; later payments in the same token reuse the allowance and skip this step.
 
@@ -35,7 +35,7 @@ The response body is returned in `data.response` — parsed for `application/jso
 
 A response format error can occur **after payment has settled**. In that case `error.details` retains `paymentStatus: "settled"`, `settled: true`, the transaction hash, and `retryPayment: false`. Do not pay again to recover the response; reconcile with the provider using the transaction hash. Choose `--out` before requesting a binary resource.
 
-**When a payment fails, read `error.details` before trying again.** `paymentStatus: "not_sent"` means nothing left the account; `"unknown"` means the CLI cannot tell, so treat it as possibly paid and reconcile first (the error then also carries [`outcome: "unknown"`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md#unknown-outcome-errordetailsoutcome)); `retryPayment: false` means do not pay again to recover. See [x402 and B.AI payment details](../machine-interface.md#payment-details).
+**When a payment fails, read `error.details` before trying again.** `paymentStatus: "not_sent"` means nothing left the account; `"unknown"` means the CLI cannot tell, so treat it as possibly paid and reconcile first (the error then also carries [`outcome: "unknown"`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md#unknown-outcome-errordetailsoutcome)); `retryPayment: false` means do not pay again to recover. See [payment details](../machine-interface.md#payment-details).
 
 Requires an account, even for an endpoint that turns out to be free. The master password (via `--password-stdin`) is needed only when a payment is signed.
 
@@ -153,4 +153,4 @@ printf '%s' "$PW" | wallet-cli x402 pay https://x402-gateway.bankofai.io/provide
 
 ## See also
 
-[`x402 serve`](serve.md) · [`x402 roundtrip`](roundtrip.md) · [`x402 endpoint-list`](endpoint-list.md) · [`gasfree info`](../../../gasfree/docs/commands/info.md)
+[`x402 serve`](serve.md) · [`x402 roundtrip`](roundtrip.md) · [`x402 endpoint-list`](endpoint-list.md) · [`gasfree info`](../../../gasfree/docs/commands/info.md) (a command of the separate `gasfree` plugin; it shows a GasFree account's activation, balances and fees)

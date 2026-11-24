@@ -1,7 +1,13 @@
 # @bankofai/wallet-cli-x402-plugin
 
-The `x402` command group for [wallet-cli](https://github.com/tronprotocol/wallet-cli), the agent-first command-line wallet for TRON and EVM chains.
-Pays x402 endpoints (HTTP 402 Payment Required) from a wallet-cli account, runs a local x402 paywall, and reads the x402 provider catalog.
+`x402` is a plugin for [wallet-cli](https://github.com/tronprotocol/wallet-cli). x402 is a payment protocol over HTTP: an
+endpoint answers an unpaid request with HTTP `402 Payment Required` and the payment routes it accepts, the
+client signs a payment and repeats the request, and a facilitator service settles the payment on chain. The
+plugin pays x402 endpoints from a wallet-cli account, runs a local x402 paywall, and reads the x402
+provider catalog.
+
+It needs wallet-cli with plugin support ([Requirements](#requirements)). No credentials, except the GasFree
+service keys for one payment option ([Credentials and settings](#credentials-and-settings)).
 
 ## Requirements
 
@@ -45,16 +51,19 @@ JSON output and error codes is in [machine-interface.md](https://github.com/BofA
 
 ## Credentials and settings
 
-None for most payments. An `exact_gasfree` payment needs the GasFree API key and secret, set with
-wallet-cli's [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md) from stdin:
+None, except for an `exact_gasfree` payment that reads its GasFree account data from the GasFree Open API
+(`--gasfree-relay gasfree`). That needs the API key and secret of the GasFree service (open.gasfree.io),
+which this plugin declares itself, set with wallet-cli's [`config`](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/commands/config.md) from stdin; the
+separate `gasfree` plugin need not be installed:
 
 ```bash
 printf '%s\n' "$KEY" | wallet-cli config gasfreeApiKey --api-key-stdin
 printf '%s\n' "$SECRET" | wallet-cli config gasfreeApiSecret --api-key-stdin
 ```
 
-The GasFree service of a network comes from the `gasfree` block of that network in wallet-cli's
-`config.yaml`; mainnet and Nile have builtin defaults, which a written block replaces whole.
+For `--gasfree-relay gasfree`, the GasFree service of a network comes from the `gasfree` block of that
+network in wallet-cli's `config.yaml`; mainnet and Nile have builtin defaults, which a written block
+replaces whole.
 
 ## License
 
