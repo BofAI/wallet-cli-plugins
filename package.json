@@ -1,5 +1,5 @@
 {
-  "name": "wallet-cli-plugins",
+  "name": "@bankofai/wallet-cli-plugins",
   "version": "1.0.0",
   "private": true,
   "type": "module",
