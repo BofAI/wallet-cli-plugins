@@ -2,7 +2,7 @@
 
 The envelope, exit codes, global options, time limit, `--wait` / `--no-wait`, dry run and unknown-outcome rules are those of [wallet-cli's machine interface](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md); this page covers only what is specific to this plugin. Each command's fields are on its [reference page](commands/index.md).
 
-While a plugin is installed, `wallet-cli --json-schema` lists its commands under `commands[]` and its error codes under `errorCodes`, and the envelope of each of its commands carries `meta.plugin: {"name", "version"}`.
+For discovery and `meta.plugin` attribution, including plugins that cannot load and failures before command resolution, see [wallet-cli's plugin contract](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/machine-interface.md#plugins).
 
 ## Progress on stderr
 
@@ -20,7 +20,7 @@ The [time limit](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs
 
 ## Error codes
 
-The codes below are published in `errorCodes` while the plugin that raises them is installed. Branch on the exit code first, as for every code.
+The codes below are published in `errorCodes` when this plugin loads successfully. Branch on the exit code first, as for every code.
 
 Codes at exit **2** (usage — fix the call):
 

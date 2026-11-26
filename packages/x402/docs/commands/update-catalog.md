@@ -38,7 +38,7 @@ wallet-cli x402 update-catalog -o json
 ```
 
 ```json
-{"schema":"wallet-cli.result.v1","success":true,"command":"x402.update-catalog","data":{"updated":true,"cache":"/home/you/.cache/wallet-cli/x402/catalog.json","providers":5,"generatedAt":"2026-07-30T08:04:57Z"},"meta":{"durationMs":2873,"warnings":[]}}
+{"schema":"wallet-cli.result.v1","success":true,"command":"x402.update-catalog","data":{"updated":true,"cache":"/home/you/.cache/wallet-cli/x402/catalog.json","providers":5,"generatedAt":"2026-07-30T08:04:57Z"},"meta":{"durationMs":2873,"warnings":[],"plugin":{"name":"x402","version":"1.0.0"}}}
 ```
 
 `Providers` is how many providers the catalog lists, and `Generated at` (JSON `generatedAt`) is when the catalog itself was last published.

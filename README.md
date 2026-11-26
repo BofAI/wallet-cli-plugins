@@ -1,6 +1,6 @@
 # wallet-cli protocol plugins
 
-Four [wallet-cli](https://github.com/tronprotocol/wallet-cli) plugins:
+Plugins for [wallet-cli](https://github.com/tronprotocol/wallet-cli):
 
 | Package                                                    | Plugin                                               | Commands                                                   |
 | ---------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
@@ -44,7 +44,7 @@ test/e2e/               end-to-end suite against a wallet-cli build
   depends on it as `file:../../wallet-cli/ts/plugin-sdk`, so a build needs that checkout:
 
   ```bash
-  cd ../../wallet-cli/ts && npm ci && npm run build:plugin-sdk
+  (cd ../../wallet-cli/ts && npm ci && npm run build:plugin-sdk)
   ```
 
 ## Build and test
@@ -96,6 +96,11 @@ its own home, copied from a template home the plugins were installed into once:
 
 ## Install into wallet-cli
 
+Install only the plugins you use; none needs another. wallet-cli installs a plugin only by its npm package
+name. The packages are not on npm yet; until they are, publish them to a private or local npm registry and
+set `pluginRegistry` to it, as the
+[wallet-cli plugins guide](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/plugins.md) describes.
+
 ```bash
 wallet-cli plugin install @bankofai/wallet-cli-gasfree-plugin
 wallet-cli plugin install @bankofai/wallet-cli-erc8004-plugin
@@ -103,11 +108,6 @@ wallet-cli plugin install @bankofai/wallet-cli-x402-plugin
 wallet-cli plugin install @bankofai/wallet-cli-bai-plugin
 wallet-cli plugin list
 ```
-
-Install only the plugins you use; none needs another. wallet-cli installs a plugin only by its npm package
-name. The packages are not on npm yet; until they are, publish them to a private or local npm registry and
-set `pluginRegistry` to it, as the
-[wallet-cli plugins guide](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/plugins.md) describes.
 
 Each package's own README (`packages/<name>/README.md`) lists its commands, credentials and settings.
 
