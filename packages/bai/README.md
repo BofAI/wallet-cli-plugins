@@ -18,21 +18,14 @@ It needs wallet-cli with plugin support ([Requirements](#requirements)) and a B.
 
 ## Install
 
-From a checkout of [this repository](https://github.com/BofAI/wallet-cli-plugins), which builds against a wallet-cli
-checkout as its [README](https://github.com/BofAI/wallet-cli-plugins#requirements) describes:
-
 ```bash
-npm ci
-npm run build
-wallet-cli plugin install ./packages/bai
+wallet-cli plugin install @bankofai/wallet-cli-bai-plugin
 wallet-cli plugin list
 ```
 
-This package is not on npm yet. Once it is published, it installs by name:
-
-```bash
-wallet-cli plugin install @bankofai/wallet-cli-bai-plugin
-```
+wallet-cli installs a plugin only by its npm package name. This package is not on npm yet; until it is,
+publish it to a private or local npm registry and set `pluginRegistry` to it, as the
+[wallet-cli plugins guide](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/plugins.md) describes.
 
 ## Commands
 
