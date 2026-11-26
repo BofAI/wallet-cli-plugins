@@ -1,11 +1,14 @@
-// Installs the plugins of this run once into a template home, which each test copies into its own
-// home. Project `e2e` installs all four; project `e2e-<name>` installs only that plugin.
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+// Packs the plugins of this run, serves them from a loopback npm registry, and installs them by
+// package name once into a template home, which each test copies into its own home. Project `e2e`
+// installs all four; project `e2e-<name>` installs only that plugin.
+import { execFile } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import type { TestProject } from "vitest/node";
 import { WALLET_CLI } from "./cli.js";
+import { startRegistryStub } from "./registry-stub.js";
 
 export const PLUGINS = ["gasfree", "erc8004", "x402", "bai"] as const;
 
@@ -16,17 +19,41 @@ declare module "vitest" {
   }
 }
 
-export default function setup(project: TestProject): () => void {
+const run = promisify(execFile);
+
+export default async function setup(project: TestProject): Promise<() => Promise<void>> {
   const only = project.name.startsWith("e2e-") ? project.name.slice("e2e-".length) : undefined;
   const plugins = only ? [only] : [...PLUGINS];
   const home = mkdtempSync(join(tmpdir(), "wcli-protocol-template-"));
+  const packs = mkdtempSync(join(tmpdir(), "wcli-protocol-packs-"));
+  const packages = new Map<string, { version: string; tarball: Buffer }>();
   for (const name of plugins) {
-    execFileSync(process.execPath, [WALLET_CLI, "plugin", "install", `./packages/${name}`], {
-      env: { ...process.env, WALLET_CLI_HOME: home },
-      stdio: "pipe",
-    });
+    const dir = `packages/${name}`;
+    const { name: pkg, version } = JSON.parse(readFileSync(`${dir}/package.json`, "utf8"));
+    const { stdout } = await run("npm", [
+      "pack",
+      `./${dir}`,
+      "--pack-destination",
+      packs,
+      "--ignore-scripts",
+      "--json",
+    ]);
+    const [{ filename }] = JSON.parse(stdout);
+    packages.set(pkg, { version, tarball: readFileSync(join(packs, filename)) });
   }
+  const registry = await startRegistryStub(packages);
+  // The stub answers only while this process is not blocked, so the CLI runs asynchronously.
+  const cli = (args: string[]) =>
+    run(process.execPath, [WALLET_CLI, ...args], {
+      env: { ...process.env, WALLET_CLI_HOME: home },
+    });
+  await cli(["config", "pluginRegistry", registry.url]);
+  for (const pkg of packages.keys()) await cli(["plugin", "install", pkg]);
   project.provide("templateHome", home);
   project.provide("installedPlugins", plugins);
-  return () => rmSync(home, { recursive: true, force: true });
+  return async () => {
+    await registry.close();
+    rmSync(home, { recursive: true, force: true });
+    rmSync(packs, { recursive: true, force: true });
+  };
 }
