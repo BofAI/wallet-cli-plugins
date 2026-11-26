@@ -41,7 +41,7 @@ import {
   normalizeGasFreeSignature,
   recoverGasFreeSigner,
 } from "../../domain/typed-data.js";
-import { gasfreeNetworkConfig } from "../../domain/network.js";
+import { gasfreeNetworkConfig } from "../../../../shared/domain/network.js";
 
 const MAX_DEADLINE_SECONDS = 86_400n;
 const POLL_MS = 1_000;

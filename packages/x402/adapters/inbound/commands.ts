@@ -8,7 +8,11 @@ import {
   providerShowText,
   providerEndpointsText,
 } from "./render.js";
-import { paymentAmount, rawPaymentAmount, integerLiteral } from "./payment-values.js";
+import {
+  paymentAmount,
+  rawPaymentAmount,
+  integerLiteral,
+} from "../../../../shared/adapters/inbound/payment-values.js";
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import {
   sanitizeText,
@@ -17,18 +21,18 @@ import {
   type CommandContext,
   type NeutralCommand,
 } from "@tron-walletcli/plugin-sdk/cli";
-import type { X402Service } from "../../application/use-cases/x402-service.js";
-import type { HttpHeader } from "../../application/ports/x402-payment.js";
-import { DEFAULT_X402_FACILITATOR_URL } from "../../application/services/facilitator.js";
-import { X402_SERVE_DEFAULT_TOKEN } from "../../application/capabilities.js";
+import type { X402Service } from "../../../../shared/application/use-cases/x402-service.js";
+import type { HttpHeader } from "../../../../shared/application/ports/x402-payment.js";
+import { DEFAULT_X402_FACILITATOR_URL } from "../../../../shared/application/services/facilitator.js";
+import { X402_SERVE_DEFAULT_TOKEN } from "../../../../shared/application/x402-capabilities.js";
 import {
   X402_DEFAULT_REQUEST_TIMEOUT_MS,
   X402_MAX_REQUEST_TIMEOUT_MS,
-} from "../../application/use-cases/x402-paywall.js";
+} from "../../../../shared/application/use-cases/x402-paywall.js";
 import {
   X402_DEFAULT_VALIDITY_SECONDS,
   X402_MAX_VALIDITY_SECONDS,
-} from "../../domain/payment-terms.js";
+} from "../../../../shared/domain/payment-terms.js";
 import { readFile } from "node:fs/promises";
 import { errorMessage, UsageError } from "@tron-walletcli/plugin-sdk/domain";
 

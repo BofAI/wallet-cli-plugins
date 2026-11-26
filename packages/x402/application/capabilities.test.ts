@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
-import { X402_SERVE_DEFAULT_TOKEN, x402Capabilities } from "./capabilities.js";
+import { X402_SERVE_DEFAULT_TOKEN } from "../../../shared/application/x402-capabilities.js";
+import { x402Capabilities } from "./capabilities.js";
 
 const bsc: NetworkDescriptor = {
   id: "eip155:56",

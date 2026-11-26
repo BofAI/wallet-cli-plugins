@@ -16,9 +16,9 @@ import {
   addCommand,
   processBroadcastGuard,
 } from "@tron-walletcli/plugin-sdk/testing";
-import { X402Service } from "../../application/use-cases/x402-service.js";
-import { X402PaymentClient } from "../outbound/x402/payment-client.js";
-import { unsentPaymentError } from "../outbound/x402/payment-error.js";
+import { X402Service } from "../../../../shared/application/use-cases/x402-service.js";
+import { X402PaymentClient } from "../../../../shared/adapters/outbound/x402/payment-client.js";
+import { unsentPaymentError } from "../../../../shared/adapters/outbound/x402/payment-error.js";
 import { x402Commands } from "./commands.js";
 
 // Registers the plugin's commands as the host does.

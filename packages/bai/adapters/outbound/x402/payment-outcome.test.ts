@@ -1,10 +1,10 @@
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
 import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
-import { X402Service } from "../../../application/use-cases/x402-service.js";
+import { X402Service } from "../../../../../shared/application/use-cases/x402-service.js";
 import { BaiRechargeFlow } from "../../../application/use-cases/bai-recharge-flow.js";
 import { afterEach, expect, it } from "vitest";
 import { Wallet } from "ethers";
-import { X402PaymentClient } from "./payment-client.js";
+import { X402PaymentClient } from "../../../../../shared/adapters/outbound/x402/payment-client.js";
 import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
 import type { NetworkDescriptor, TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";
 import { CoreSigningService } from "@tron-walletcli/plugin-sdk/testing";

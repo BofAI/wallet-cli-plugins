@@ -26,7 +26,10 @@ import type {
   GasFreeTransferRecord,
   SignedGasFreeAuthorization,
 } from "../../../domain/types.js";
-import { gasfreeNetworkConfig, type GasFreeNetworkConfig } from "../../../domain/network.js";
+import {
+  gasfreeNetworkConfig,
+  type GasFreeNetworkConfig,
+} from "../../../../../shared/domain/network.js";
 
 const MAX_BYTES = 1024 * 1024;
 const ADDRESS = new TronAddress();

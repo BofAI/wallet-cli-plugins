@@ -2,10 +2,13 @@ import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
 import { describe, expect, it, vi } from "vitest";
-import { X402Service } from "./x402-service.js";
-import type { ProviderCatalogPort } from "../ports/provider-catalog.js";
-import type { X402Inspection, X402PaidResult } from "../ports/x402-payment.js";
-import type { X402ServeDetails } from "../ports/x402-server.js";
+import { X402Service } from "../../../../shared/application/use-cases/x402-service.js";
+import type { ProviderCatalogPort } from "../../../../shared/application/ports/provider-catalog.js";
+import type {
+  X402Inspection,
+  X402PaidResult,
+} from "../../../../shared/application/ports/x402-payment.js";
+import type { X402ServeDetails } from "../../../../shared/application/ports/x402-server.js";
 import { ExecutionError, WalletError } from "@tron-walletcli/plugin-sdk/domain";
 import { BaiRechargeFlow } from "./bai-recharge-flow.js";
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";

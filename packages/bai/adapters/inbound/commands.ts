@@ -4,7 +4,11 @@ import {
   assertBaiRechargePrecision,
   baiRechargeAmount,
 } from "../../domain/recharge-policy.js";
-import { integerLiteral, rawPaymentAmount, paymentAmount } from "./payment-values.js";
+import {
+  integerLiteral,
+  rawPaymentAmount,
+  paymentAmount,
+} from "../../../../shared/adapters/inbound/payment-values.js";
 import { z } from "@tron-walletcli/plugin-sdk/cli";
 import {
   type ChainCommand,

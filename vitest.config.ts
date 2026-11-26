@@ -27,7 +27,7 @@ export default defineConfig({
         ssr,
         test: {
           name: "unit",
-          include: ["packages/**/*.test.ts", "scripts/**/*.test.ts"],
+          include: ["packages/**/*.test.ts", "shared/**/*.test.ts", "scripts/**/*.test.ts"],
           setupFiles: ["test/setup.ts"],
         },
       },

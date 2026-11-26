@@ -11,7 +11,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
-    "depcruise": "depcruise packages",
+    "depcruise": "depcruise packages shared",
     "test": "vitest run --project unit",
     "test:e2e": "npm run build && vitest run --project 'e2e*'",
     "format": "prettier --write .",

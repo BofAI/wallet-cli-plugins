@@ -19,7 +19,10 @@ import {
   assertBaiRechargePrecision,
   baiRechargeAmount,
 } from "../../domain/recharge-policy.js";
-import type { X402RoundtripPort, X402ServeInput } from "../ports/x402-server.js";
+import type {
+  X402RoundtripPort,
+  X402ServeInput,
+} from "../../../../shared/application/ports/x402-server.js";
 import { baiPaymentResult } from "../services/bai-payment-result.js";
 import type { TransactionScope } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";

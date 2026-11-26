@@ -1,6 +1,6 @@
 // Import rules for the four plugins. Run with `npm run depcruise`.
-// A layer directory is packages/<name>/; index.ts of a package is its composition root.
-const UNIT = "^packages/[^/]+/";
+// A layer directory is packages/<name>/ or shared/; index.ts of a package is its composition root.
+const UNIT = "^(packages/[^/]+|shared)/";
 // Production modules; a test may import what it needs to test its subject.
 const TESTS = "(\\.test\\.ts$|/__fixtures__/)";
 
@@ -16,8 +16,6 @@ const LAYER_ENTRIES = {
   "adapters/inbound": ["domain", "application", "cli"],
   "adapters/outbound": ["domain", "application", "http"],
 };
-// The packages that hold an x402 payment client, and its path inside each.
-const PAYMENT_CLIENTS = ["x402", "bai"];
 
 // Export-map subpaths of the x402 modules that sign, send, or settle. Each pattern matches the bare
 // specifier and the file it resolves to, since depcruise reports whichever it ends up with.
@@ -87,13 +85,10 @@ module.exports = {
       name: "x402-payment-modules-only-in-payment-client",
       severity: "error",
       comment:
-        "the x402 modules that sign, send, or settle payments; only a package's payment client imports them",
+        "the x402 modules that sign, send, or settle payments; only the shared payment client imports them",
       from: {
         path: UNIT,
-        pathNot: [
-          `^packages/(${PAYMENT_CLIENTS.join("|")})/adapters/outbound/x402/payment-client\\.ts$`,
-          TESTS,
-        ],
+        pathNot: ["^shared/adapters/outbound/x402/payment-client\\.ts$", TESTS],
       },
       to: { path: `(^|node_modules/)@bankofai/(${X402_PAYMENT_PATTERN})` },
     },

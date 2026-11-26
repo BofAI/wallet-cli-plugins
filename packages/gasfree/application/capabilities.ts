@@ -1,6 +1,6 @@
 import type { CapabilityPredicate } from "@tron-walletcli/plugin-sdk/application";
 import { networkBlock } from "@tron-walletcli/plugin-sdk/domain";
-import { gasfreeNetworkConfig } from "../domain/network.js";
+import { gasfreeNetworkConfig } from "../../../shared/domain/network.js";
 
 const gasfree: CapabilityPredicate = (network) =>
   gasfreeNetworkConfig(network, networkBlock(network, "gasfree")) !== undefined

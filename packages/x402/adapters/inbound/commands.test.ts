@@ -3,7 +3,7 @@ import { CommandRegistry } from "@tron-walletcli/plugin-sdk/testing";
 import { x402Commands } from "./commands.js";
 import { addCommand } from "@tron-walletcli/plugin-sdk/testing";
 import { neutralInputSchema } from "@tron-walletcli/plugin-sdk/testing";
-import type { X402Service } from "../../application/use-cases/x402-service.js";
+import type { X402Service } from "../../../../shared/application/use-cases/x402-service.js";
 
 // Registers the plugin's commands as the host does.
 function registerX402Commands(registry: CommandRegistry, service: X402Service): void {

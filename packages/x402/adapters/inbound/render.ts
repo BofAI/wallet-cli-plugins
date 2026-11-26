@@ -3,7 +3,7 @@ import { structuredText } from "@tron-walletcli/plugin-sdk/cli";
 import wrapAnsi from "wrap-ansi";
 import { sanitizeText } from "@tron-walletcli/plugin-sdk/cli";
 import { asObj, query, table, receipt, ok, warn, type Pair } from "@tron-walletcli/plugin-sdk/cli";
-import { fromX402Network } from "../../domain/network-id.js";
+import { fromX402Network } from "../../../../shared/domain/network-id.js";
 
 // Sanitize untrusted text and flatten it to prevent forged terminal rows or cells.
 function text(value: unknown): string {

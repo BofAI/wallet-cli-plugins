@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import { ConfigLoader, NetworkRegistry } from "@tron-walletcli/plugin-sdk/testing";
 import { x402Capabilities } from "./capabilities.js";
-import { paywallTerms } from "./use-cases/x402-paywall.js";
-import { X402FacilitatorClient } from "../adapters/outbound/x402/facilitator-client.js";
+import { paywallTerms } from "../../../shared/application/use-cases/x402-paywall.js";
+import { X402FacilitatorClient } from "../../../shared/adapters/outbound/x402/facilitator-client.js";
 
 function builtinNetworks(): NetworkDescriptor[] {
   const home = mkdtempSync(join(tmpdir(), "capability-matrix-"));

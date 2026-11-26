@@ -1,8 +1,6 @@
 import type { CapabilityPredicate } from "@tron-walletcli/plugin-sdk/application";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
-
-// The token `x402 serve` uses when the caller names none.
-export const X402_SERVE_DEFAULT_TOKEN = "USDT";
+import { X402_SERVE_DEFAULT_TOKEN } from "../../../shared/application/x402-capabilities.js";
 
 // Whether the facilitator registers the token symbol on the network.
 export type TokenRegistered = (network: NetworkDescriptor, symbol: string) => boolean;

@@ -2,11 +2,17 @@ import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { X402Service } from "./x402-service.js";
-import type { ProviderCatalogPort } from "../ports/provider-catalog.js";
-import type { X402Inspection, X402PaidResult } from "../ports/x402-payment.js";
-import type { X402ServeDetails } from "../ports/x402-server.js";
-import type { X402ListenOptions, X402Paywall } from "../contracts/x402-paywall.js";
+import { X402Service } from "../../../../shared/application/use-cases/x402-service.js";
+import type { ProviderCatalogPort } from "../../../../shared/application/ports/provider-catalog.js";
+import type {
+  X402Inspection,
+  X402PaidResult,
+} from "../../../../shared/application/ports/x402-payment.js";
+import type { X402ServeDetails } from "../../../../shared/application/ports/x402-server.js";
+import type {
+  X402ListenOptions,
+  X402Paywall,
+} from "../../../../shared/application/contracts/x402-paywall.js";
 import type { DispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import { ExecutionError, WalletError } from "@tron-walletcli/plugin-sdk/domain";
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";

@@ -1,7 +1,7 @@
 import { CHAIN_FAMILIES, isTxHash, sameAddress } from "@tron-walletcli/plugin-sdk/domain";
 import { TransportError } from "@tron-walletcli/plugin-sdk/domain";
-import { sameX402Network, x402NetworkFamily } from "../../domain/network-id.js";
-import type { X402ResponseResult } from "../ports/x402-payment.js";
+import { sameX402Network, x402NetworkFamily } from "../../../../shared/domain/network-id.js";
+import type { X402ResponseResult } from "../../../../shared/application/ports/x402-payment.js";
 
 /** Only a successful x402 settlement can be reported to B.AI as a payment. */
 export function baiPaymentResult(
