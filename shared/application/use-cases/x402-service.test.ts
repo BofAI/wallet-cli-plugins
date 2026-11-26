@@ -1,16 +1,14 @@
 import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
-import { describe, expect, it, vi } from "vitest";
-import { X402Service } from "../../../../shared/application/use-cases/x402-service.js";
-import type { ProviderCatalogPort } from "../../../../shared/application/ports/provider-catalog.js";
-import type {
-  X402Inspection,
-  X402PaidResult,
-} from "../../../../shared/application/ports/x402-payment.js";
-import type { X402ServeDetails } from "../../../../shared/application/ports/x402-server.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { X402Service } from "./x402-service.js";
+import type { ProviderCatalogPort } from "../ports/provider-catalog.js";
+import type { X402Inspection, X402PaidResult } from "../ports/x402-payment.js";
+import type { X402ServeDetails } from "../ports/x402-server.js";
+import type { X402ListenOptions, X402Paywall } from "../contracts/x402-paywall.js";
+import type { DispatchCheck } from "@tron-walletcli/plugin-sdk/application";
 import { ExecutionError, WalletError } from "@tron-walletcli/plugin-sdk/domain";
-import { BaiRechargeFlow } from "./bai-recharge-flow.js";
 import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
 
 const NO_DEADLINE = new CommandDeadline(0);
@@ -322,23 +320,6 @@ describe("roundtrip failures before the payment request", () => {
     port: 0,
     facilitatorUrl: "https://facilitator.example",
   };
-  const recharge = (service: X402Service) =>
-    new BaiRechargeFlow(
-      { createOrder: async () => ({ orderId: "order-1" }), reportTxHash: vi.fn() },
-      {
-        pay: async () => {
-          await service.roundtrip(scope, network, roundtripInput);
-          throw new Error("unreachable");
-        },
-      },
-    ).execute(NO_DEADLINE, {
-      channel: "crypto",
-      chain: "bnb",
-      tokenName: "USDT",
-      amount: "10",
-      walletAddress: "payer",
-      deviceType: "web",
-    } as never);
 
   it.each([
     ["a port in use", new ExecutionError("port_in_use", "in use"), "port_in_use"],
@@ -347,13 +328,12 @@ describe("roundtrip failures before the payment request", () => {
   ])("reports a paywall host start failure (%s) as not sent", async (_case, failure, code) => {
     const f = fixture();
     f.start.mockRejectedValueOnce(failure);
-    const error = (await recharge(f.service).catch((e: unknown) => e)) as {
-      code: string;
-      details: object;
-    };
+    const error = (await f.service
+      .roundtrip(scope, network, roundtripInput)
+      .catch((e: unknown) => e)) as { code: string; details: object };
     expect(error).toMatchObject({
       code,
-      details: { paymentStatus: "not_sent", retryPayment: false, orderId: "order-1" },
+      details: { paymentStatus: "not_sent", retryPayment: false },
     });
     expect(error.details).not.toHaveProperty("outcome");
     expect(error instanceof DeadlineExpiredError).toBe(failure instanceof DeadlineExpiredError);
@@ -412,5 +392,107 @@ describe("roundtrip failures before the payment request", () => {
     expect(error.details).not.toHaveProperty("outcome");
     expect(f.pay).not.toHaveBeenCalled();
     expect(f.close).toHaveBeenCalledOnce();
+  });
+});
+
+describe("X402Service.serve", () => {
+  const USDT = {
+    symbol: "USDT",
+    address: "0x55d398326f99059fF775485246999027B3197955",
+    decimals: 18,
+  };
+  const serveInput = {
+    payTo: PAY_TO,
+    amount: "0.01",
+    token: "USDT",
+    scheme: "exact" as const,
+    host: "127.0.0.1",
+    port: 0,
+    facilitatorUrl: "https://fake.invalid",
+  };
+
+  // Serves with a 5 s command deadline and starts one paid request whose verify waits for release().
+  async function servedRequest(requestTimeoutMs: number) {
+    const checks: DispatchCheck[] = [];
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    const offer = {
+      requirement: {
+        scheme: "exact",
+        network: "eip155:56",
+        amount: "10000000000000000",
+        asset: USDT.address,
+        payTo: PAY_TO,
+        maxTimeoutSeconds: 300,
+        extra: {},
+      },
+      encodeChallenge: () => "challenge",
+      verify: vi.fn(async (_signature: string, check: DispatchCheck) => {
+        checks.push(check);
+        await released;
+        return { accepted: true as const };
+      }),
+      settle: vi.fn(async () => ({
+        accepted: true as const,
+        transaction: "0xtx",
+        receiptHeader: "receipt",
+      })),
+    };
+    let served: X402Paywall | undefined;
+    const start = vi.fn(async (paywall: X402Paywall, _options: X402ListenOptions) => {
+      served = paywall;
+      return { details: {} as X402ServeDetails, close: async () => {} };
+    });
+    const service = new X402Service(
+      {} as never,
+      new HostSigning({} as never, {} as never),
+      {} as ProviderCatalogPort,
+      { resolve: vi.fn() },
+      processBroadcastGuard,
+      () => Date.now(),
+      {
+        facilitator: {
+          assetBySymbol: () => USDT,
+          assetByAddress: () => USDT,
+          offer: vi.fn(async () => offer),
+        } as never,
+        host: { start },
+      },
+    );
+    const command = new CommandDeadline(5000);
+    await service.serve(command, network, serveInput, requestTimeoutMs);
+    command.dispose();
+    expect(start.mock.calls[0]![1]).toMatchObject({ persistent: true });
+    const open = await served!.open(NO_DEADLINE);
+    const pending = open.handlePaymentRequest("sig", new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(0);
+    return { check: checks[0]!, finish: () => (release(), pending) };
+  }
+
+  afterEach(() => vi.useRealTimers());
+
+  it("gives each request of the persistent server the request limit, not the command's", async () => {
+    vi.useFakeTimers();
+    const { check, finish } = await servedRequest(7000);
+    await vi.advanceTimersByTimeAsync(6999);
+    expect(check.signal.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(check.signal.aborted).toBe(true);
+    await finish();
+  });
+
+  it("gives requests no limit with 0", async () => {
+    vi.useFakeTimers();
+    const { check, finish } = await servedRequest(0);
+    await vi.advanceTimersByTimeAsync(10_000_000);
+    expect(check.signal.aborted).toBe(false);
+    await expect(finish()).resolves.toMatchObject({ kind: "paid" });
+  });
+
+  it.each([-1, 1.5, 2_147_483_648])("refuses a request limit of %s", async (ms) => {
+    await expect(servedRequest(ms)).rejects.toMatchObject({
+      code: "invalid_value",
+      message: expect.stringContaining("from 0 to 2147483647"),
+    });
   });
 });

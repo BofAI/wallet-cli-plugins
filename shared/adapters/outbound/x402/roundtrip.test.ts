@@ -2,13 +2,12 @@ import { processBroadcastGuard } from "@tron-walletcli/plugin-sdk/testing";
 import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { expect, it, vi } from "vitest";
 import { createServer } from "node:net";
-import { X402Service } from "../../../../../shared/application/use-cases/x402-service.js";
+import { X402Service } from "../../../application/use-cases/x402-service.js";
 import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
-import type { ProviderCatalogPort } from "../../../../../shared/application/ports/provider-catalog.js";
-import { X402PaymentClient } from "../../../../../shared/adapters/outbound/x402/payment-client.js";
-import { X402FacilitatorClient } from "../../../../../shared/adapters/outbound/x402/facilitator-client.js";
-import { X402PaywallHttpServer } from "../../../../../shared/adapters/inbound/http/paywall-server.js";
-import { baiPaymentResult } from "../../../application/services/bai-payment-result.js";
+import type { ProviderCatalogPort } from "../../../application/ports/provider-catalog.js";
+import { X402PaymentClient } from "./payment-client.js";
+import { X402FacilitatorClient } from "./facilitator-client.js";
+import { X402PaywallHttpServer } from "../../inbound/http/paywall-server.js";
 import { CoreSigningService } from "@tron-walletcli/plugin-sdk/testing";
 import { evmTransactionChainId } from "@tron-walletcli/plugin-sdk/testing";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
@@ -88,10 +87,6 @@ it.each([
     );
     expect(new URL(String(result.serve.payUrl)).port).not.toBe("0");
     expect(result.settlement).toEqual({ success: true, transaction, network: id, payer });
-    expect(baiPaymentResult({ ...result.pay, settlement: result.settlement }, id)).toEqual({
-      txHash: transaction,
-      payer,
-    });
     expect(result.pay).not.toHaveProperty("settlement");
     expect(signTypedData).toHaveBeenCalledOnce();
     expect(facilitator).toHaveBeenCalledTimes(2);
