@@ -13,17 +13,12 @@ Each package bundles to one `dist/index.mjs` that inlines its dependencies (the 
 tronweb, ethers and the others it imports), and nothing from the SDK root, which holds types only. It
 imports the four SDK runtime entries
 (`@tron-walletcli/plugin-sdk/domain`, `/application`, `/cli`, `/http`) by name, and wallet-cli answers
-those imports. A package imports only the plugin SDK, its npm dependencies and its own directory, so each
-plugin works with none of the others installed:
-
-- x402 holds its own copy of the GasFree network lookup and declares the GasFree credential keys it reads
-  for an `exact_gasfree` payment.
-- B.AI holds its own copy of the x402 payment code its recharge runs (the paywall, the facilitator client,
-  the payment client and what they use) and declares the GasFree keys too.
-
-A copy keeps the relative path and the content of its source, so the two can be compared with `diff`.
-Nothing keeps a copy in step with its source: a fix in the x402 payment code is applied to B.AI's copy by
-hand, and a fix in GasFree's network lookup to x402's copy.
+those imports. `shared/` holds the source more than one package uses: the x402 payment code that x402 and
+B.AI run (the paywall, the facilitator client, the payment client and what they use), and the GasFree
+network lookup that gasfree, x402 and B.AI use. It is bundled into each package that imports it. A package
+imports only the plugin SDK, its npm dependencies, its own directory and `shared/`, so each plugin works
+with none of the others installed. x402 and B.AI declare the GasFree credential keys they read for an
+`exact_gasfree` payment.
 
 ## Layout
 
@@ -33,10 +28,11 @@ packages/<name>/
                         and capabilities
   domain/               values and rules, including the plugin's error codes
   application/          use cases, ports and capability predicates
-  adapters/inbound/     commands (one Zod schema each), text formatters, and for x402 its HTTP server
+  adapters/inbound/     commands (one Zod schema each) and text formatters
   adapters/outbound/    service clients and SDK wrappers
   docs/commands/        command reference
   docs/machine-interface.md  what the plugin adds to the wallet-cli machine contract
+shared/                 source bundled into the packages that use it, in the same layer directories
 test/e2e/               end-to-end suite against a wallet-cli build
 ```
 
@@ -69,24 +65,24 @@ npm run test:e2e     # builds, installs the plugins into a temporary home and ru
   (`scripts/no-testing-entry.mjs`);
 - inside wallet-cli it throws when it is loaded.
 
-`npm run depcruise` checks the imports of `packages/` with `.dependency-cruiser.cjs`. It has no baseline:
-any violation fails.
+`npm run depcruise` checks the imports of `packages/` and `shared/` with `.dependency-cruiser.cjs`. It has
+no baseline: any violation fails.
 
 | Rule | What it refuses |
 |---|---|
 | `sdk-adapters-only` | `tronweb`, `ethers` or a `@bankofai/*` SDK imported outside `adapters/outbound/` |
 | `erc8004-sdk-only-in-registry-wrapper` | a runtime import of `@bankofai/8004-sdk` outside `packages/erc8004/adapters/outbound/erc8004/sdk-registry.ts` |
-| `x402-payment-modules-only-in-payment-client` | an x402 module that signs, sends or settles, outside the payment client of x402 or of B.AI (`adapters/outbound/x402/payment-client.ts`) |
+| `x402-payment-modules-only-in-payment-client` | an x402 module that signs, sends or settles, outside the shared payment client (`shared/adapters/outbound/x402/payment-client.ts`) |
 | `layers-import-only-their-sdk-entries` | a layer importing a plugin SDK entry other than its own: `domain` → `domain`; `application` → `domain`, `application`; `adapters/inbound` → those and `cli`; `adapters/outbound` → those and `http` |
 | `roots-import-only-sdk-entries` | a package's `index.ts` importing the SDK `testing` entry |
 | `domain-imports-nothing-outward` | `domain/` importing `application/`, `adapters/` or a package's `index.ts` |
 | `application-imports-domain-only` | `application/` importing `adapters/` or a package's `index.ts` |
 | `inbound-not-outbound`, `outbound-not-inbound` | inbound and outbound adapters importing each other |
-| `no-cross-package` | one package importing another |
+| `no-cross-package` | one package importing another, or `shared/` importing a package; shared code lives in `shared/` |
 | `no-circular` | circular imports |
 
-The layer and SDK-entry rules skip test files; the SDK placement rules other than the payment rule apply to
-test files too. Outbound adapters importing `application/` beyond ports and contracts, ports and contracts
+The layer and SDK-entry rules apply to each `packages/<name>/` and to `shared/`, and they skip test files;
+the SDK placement rules other than the payment rule apply to test files too. Outbound adapters importing `application/` beyond ports and contracts, ports and contracts
 staying innermost, and integrations of one package importing each other are checked in review.
 
 `npm run test:e2e` runs the wallet-cli build named by `WALLET_CLI` (default
@@ -135,8 +131,8 @@ printf '%s\n' "$KEY" | wallet-cli config baiApiKey --api-key-stdin
 
 The GasFree service of a network comes from the `gasfree` block of that network in wallet-cli's
 `config.yaml`. A written block replaces the builtin defaults (mainnet and Nile) whole; a written `null`
-leaves the network without GasFree. The gasfree plugin uses it for its commands; x402 and B.AI use their
-own copy of the lookup for an `exact_gasfree` payment.
+leaves the network without GasFree. The gasfree plugin uses it for its commands; x402 and B.AI use the
+same shared lookup for an `exact_gasfree` payment.
 
 ```yaml
 networks:

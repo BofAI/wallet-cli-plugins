@@ -138,9 +138,10 @@ module.exports = {
     {
       name: "no-cross-package",
       severity: "error",
-      comment: "a plugin imports nothing of another plugin; each holds its own copy",
-      from: { path: "^packages/([^/]+)/" },
-      to: { path: "^packages/", pathNot: "^packages/$1/" },
+      comment:
+        "the plugins share code only through shared/, never through each other; shared/ imports no package",
+      from: { path: "^(packages/[^/]+|shared)/" },
+      to: { path: "^packages/", pathNot: "^$1/" },
     },
     {
       name: "no-circular",
