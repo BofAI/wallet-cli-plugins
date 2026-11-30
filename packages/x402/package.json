@@ -34,7 +34,7 @@
   "walletCli": {
     "plugin": {
       "name": "x402",
-      "sdkVersion": "^1.1.0",
+      "sdkVersion": "^1.0.0",
       "entry": "dist/index.mjs",
       "groups": [
         {
