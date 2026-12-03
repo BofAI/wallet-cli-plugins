@@ -152,7 +152,7 @@ export class X402PaymentClient implements X402PaymentPort {
         type: "activity",
         message: "Payment required (HTTP 402); checking network, asset and payment limits…",
       });
-      const { accepts } = await decodeChallenge(initial.clone());
+      const { accepts } = await decodeChallenge(initial);
       const inspection = inspectChallenge(input.url, accepts, network, input);
       return {
         kind: "payment-required",
@@ -493,21 +493,36 @@ export class X402PaymentClient implements X402PaymentPort {
       authorization.sent = true;
     });
     let first: Response | undefined = initial;
+    let paidResponse: Response | undefined;
     let paymentSent = false;
-    const fetchWithInitial: typeof fetch = (request, init) => {
+    const fetchWithInitial: typeof fetch = async (request, init) => {
       if (first) {
         const response = first;
         first = undefined;
-        return Promise.resolve(response);
+        // For a header challenge, the body is resource content and the SDK does not need it.
+        return response.headers.get("payment-required") ? responseWithoutBody(response) : response;
       }
       paymentSent = true;
-      return boundedFetch(request, init);
+      paidResponse = undefined;
+      const response = await boundedFetch(request, init);
+      paidResponse = response;
+      // Only the status and headers are used by the SDK after payment. Keep the bounded
+      // response for the wallet so the SDK cannot decode its body as UTF-8.
+      return response.status === 402 ? responseWithoutBody(response) : response;
     };
     const paidFetch = wrapFetchWithPayment(fetchWithInitial, client);
     return async (request, init) => {
       try {
-        return await untilPaymentSent(paidFetch(request, init), check, () => paymentSent);
+        const response = await untilPaymentSent(paidFetch(request, init), check, () => paymentSent);
+        return paidResponse ?? response;
       } catch (error) {
+        if (paidResponse)
+          throw settlementError(
+            creationError ?? error,
+            paidResponse,
+            toX402Network(network),
+            signer,
+          );
         throw creationError ?? error;
       }
     };
@@ -534,6 +549,16 @@ export class X402PaymentClient implements X402PaymentPort {
       }
     };
   }
+}
+
+function responseWithoutBody(response: Response): Response {
+  const headersOnly = new Response(null, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+  Object.defineProperty(headersOnly, "url", { value: response.url });
+  return headersOnly;
 }
 
 // Refuses an SDK call once `check` fails and ends it when the check's signal aborts; the late
@@ -958,7 +983,7 @@ async function decodeChallenge(response: Response): Promise<{ accepts: OfferedRe
   let challenge: unknown;
   const header = response.headers.get("payment-required");
   try {
-    challenge = header ? decodePaymentRequiredHeader(header) : await response.json();
+    challenge = header ? decodePaymentRequiredHeader(header) : await response.clone().json();
   } catch {
     throw new TransportError(
       "invalid_x402_response",
