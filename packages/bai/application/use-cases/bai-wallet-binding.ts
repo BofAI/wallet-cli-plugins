@@ -29,11 +29,12 @@ export class BaiWalletBinding {
     address: string,
     api: Pick<BaiRechargeApi, "bind">,
   ): Promise<void> {
-    // The message carries the numeric chain ID; the request body carries the B.AI chain name.
-    // B.AI rejects a message with the chain name as WalletInvalidSignature.
+    // B.AI checks the message against its web client's template: the brand name of the origin
+    // (chat.bankofai.io: BANK OF AI) and the numeric chain ID; the request body carries the B.AI
+    // chain name. Any other title or chain ID is rejected as WalletInvalidSignature.
     const chain = requireBaiChain(network);
     const message =
-      "Welcome to BAI !\nhttps://chat.bankofai.io wants you to confirm wallet binding for recharge:\n" +
+      "Welcome to BANK OF AI !\nhttps://chat.bankofai.io wants you to confirm wallet binding for recharge:\n" +
       `${address}\n\nChain ID: ${network.chainId}\n` +
       `Expiration Time: ${new Date(this.now() + 5 * 60_000).toISOString()}\nNonce: ${this.nonce()}`;
     scope.emit({

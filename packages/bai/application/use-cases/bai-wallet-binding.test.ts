@@ -12,7 +12,7 @@ it.each([
 ])(
   "signs the numeric chain ID and sends the B.AI chain name for %s:%s",
   async (family, chainId, chain) => {
-    const message = `Welcome to BAI !\nhttps://chat.bankofai.io wants you to confirm wallet binding for recharge:\npayer\n\nChain ID: ${chainId}\nExpiration Time: 2026-09-17T10:05:00.000Z\nNonce: nonce`;
+    const message = `Welcome to BANK OF AI !\nhttps://chat.bankofai.io wants you to confirm wallet binding for recharge:\npayer\n\nChain ID: ${chainId}\nExpiration Time: 2026-09-17T10:05:00.000Z\nNonce: nonce`;
     const sign = vi.fn(async () => "signed");
     const bind = vi.fn(async () => ({ userId: "user", address: "payer", chain }));
     const scope = { deadline: NO_DEADLINE, activeAccount: "selected", emit: vi.fn() } as never;
