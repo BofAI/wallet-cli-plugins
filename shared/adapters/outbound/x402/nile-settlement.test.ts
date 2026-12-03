@@ -6,7 +6,7 @@ import { Interface, Wallet } from "ethers";
 import { TronWeb, providers, utils as tronUtils } from "tronweb";
 import { ExactTronScheme } from "@bankofai/x402-tron/exact/facilitator";
 import type { FacilitatorTronSigner } from "@bankofai/x402-tron";
-import type { PaymentPayload, PaymentRequirements } from "@bankofai/x402-core/types";
+import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
 import { X402PaymentClient } from "./payment-client.js";
 import { tronSignStrategy } from "@tron-walletcli/plugin-sdk/testing";
 import type { TypedDataPayload } from "@tron-walletcli/plugin-sdk/domain";

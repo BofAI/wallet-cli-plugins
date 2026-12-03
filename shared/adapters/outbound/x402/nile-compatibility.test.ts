@@ -28,9 +28,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-it.each(["tron:3448148188", "tron:0xcd8690dc"])(
-  "signs Nile %s through the existing TRON signer and SDK",
-  async (wireNetwork) => {
+it.each([
+  { wireNetwork: "tron:3448148188", extra: { assetTransferMethod: "permit2" } },
+  { wireNetwork: "tron:0xcd8690dc", extra: { assetTransferMethod: "permit2" } },
+  { wireNetwork: "tron:3448148188", extra: {} },
+])(
+  "signs the Nile $wireNetwork USDT Permit2 authorization with transfer metadata $extra",
+  async ({ wireNetwork, extra }) => {
     const key = Wallet.createRandom().privateKey;
     const address = TronWeb.address.fromPrivateKey(key.slice(2)) as string;
     const signTypedData = vi.fn((payload: TypedDataPayload) =>
@@ -51,7 +55,7 @@ it.each(["tron:3448148188", "tron:0xcd8690dc"])(
           asset: "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf",
           payTo: "TCLBgkbfVkJroVBJVqBEsxtPNQEQMTQCLQ",
           maxTimeoutSeconds: 300,
-          extra: { assetTransferMethod: "permit2" },
+          extra,
         },
       ],
     };
@@ -105,11 +109,19 @@ it.each(["tron:3448148188", "tron:0xcd8690dc"])(
         .toLowerCase(),
     ).toBe(`0x${TronWeb.address.toHex(address).slice(2)}`.toLowerCase());
     expect(fetcher).toHaveBeenCalledTimes(2);
-    expect((fetcher.mock.calls[1]![0] as Request).headers.has("payment-signature")).toBe(true);
+    const header = (fetcher.mock.calls[1]![0] as Request).headers.get("payment-signature");
+    expect(JSON.parse(Buffer.from(header!, "base64").toString())).toMatchObject({
+      accepted: { network: wireNetwork },
+      payload: { permit2Authorization: { permitted: { amount: "1000000" } } },
+    });
   },
 );
 
-it("uses the selected relay to construct and sign the final GasFree permit", async () => {
+it.each([
+  { wireNetwork: "tron:3448148188", maxRawAmount: "10000" },
+  { wireNetwork: "tron:0xcd8690dc", maxRawAmount: undefined },
+])("uses the GasFree relay for $wireNetwork (cap $maxRawAmount)", async (quote) => {
+  const { wireNetwork, maxRawAmount } = quote;
   const key = Wallet.createRandom().privateKey;
   const address = TronWeb.address.fromPrivateKey(key.slice(2)) as string;
   const payTo = "TCLBgkbfVkJroVBJVqBEsxtPNQEQMTQCLQ";
@@ -157,7 +169,7 @@ it("uses the selected relay to construct and sign the final GasFree permit", asy
               accepts: [
                 {
                   scheme: "exact_gasfree",
-                  network: "tron:3448148188",
+                  network: wireNetwork,
                   amount: "10000",
                   asset,
                   payTo,
@@ -196,7 +208,7 @@ it("uses the selected relay to construct and sign the final GasFree permit", asy
         headers: [],
         scheme: "exact_gasfree",
         gasfreeRelay: "https://relay.example/nile",
-        maxRawAmount: "10000",
+        maxRawAmount,
         asset,
       },
     ),

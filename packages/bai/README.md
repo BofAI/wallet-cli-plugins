@@ -14,7 +14,7 @@ It needs wallet-cli with plugin support ([Requirements](#requirements)) and a B.
 - wallet-cli with plugin support and a plugin SDK of version 1.0 or a later 1.x (this package declares
   `sdkVersion` `^1.0.0`). Plugin support is on wallet-cli's `feat/plugin-architecture` branch and not
   yet in a release.
-- Node.js 22.23.4+, 24.22.1+ or 26.12.1+.
+- Node.js 24.22.1 or later in the 24.x line, or 26.12.1 or later.
 
 ## Install
 

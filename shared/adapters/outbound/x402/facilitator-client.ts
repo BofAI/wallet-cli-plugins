@@ -11,7 +11,7 @@ import {
   decodePaymentSignatureHeader,
   encodePaymentRequiredHeader,
   encodePaymentResponseHeader,
-} from "@bankofai/x402-core/http";
+} from "@x402/core/http";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import type { X402Scheme } from "../../../domain/families.js";
 import type {

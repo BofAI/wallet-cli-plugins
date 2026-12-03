@@ -20,6 +20,10 @@ imports only the plugin SDK, its npm dependencies, its own directory and `shared
 with none of the others installed. x402 and B.AI declare the GasFree credential keys they read for an
 `exact_gasfree` payment.
 
+The x402 and B.AI plugins use the Bank of AI TRON SDK and TRON approval sponsorship extension at
+2.1.6 with x402 Core and Fetch 2.32.0. EVM payments use the Bank of AI EVM scheme, which provides the
+default BSC assets.
+
 ## Layout
 
 ```
@@ -38,7 +42,7 @@ test/e2e/               end-to-end suite against a wallet-cli build
 
 ## Requirements
 
-- Node.js 22.23.4+, 24.22.1+ or 26.12.1+.
+- Node.js 24.22.1 or later in the 24.x line, or 26.12.1 or later.
 - A wallet-cli checkout two directories up (`../../wallet-cli`, beside the directory that holds this
   repository) with the plugin SDK built. The plugin SDK is not on npm: this repository
   depends on it as `file:../../wallet-cli/ts/plugin-sdk`, so a build needs that checkout:
@@ -70,7 +74,7 @@ no baseline: any violation fails.
 
 | Rule | What it refuses |
 |---|---|
-| `sdk-adapters-only` | `tronweb`, `ethers` or a `@bankofai/*` SDK imported outside `adapters/outbound/` |
+| `sdk-adapters-only` | `tronweb`, `ethers` or a `@bankofai/*` or `@x402/*` SDK imported outside `adapters/outbound/` |
 | `erc8004-sdk-only-in-registry-wrapper` | a runtime import of `@bankofai/8004-sdk` outside `packages/erc8004/adapters/outbound/erc8004/sdk-registry.ts` |
 | `x402-payment-modules-only-in-payment-client` | an x402 module that signs, sends or settles, outside the shared payment client (`shared/adapters/outbound/x402/payment-client.ts`) |
 | `layers-import-only-their-sdk-entries` | a layer importing a plugin SDK entry other than its own: `domain` → `domain`; `application` → `domain`, `application`; `adapters/inbound` → those and `cli`; `adapters/outbound` → those and `http` |
