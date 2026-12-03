@@ -66,7 +66,7 @@ it.each([
         if (method === 'wallet.isRechargeBound') return Response.json({result:{data:{json:false}}});
         if (method === 'wallet.bindRechargeWallet') {
           const recovered = input.chain === 'tron' ? tronUtils.message.verifyMessage(input.message,input.signature) : verifyMessage(input.message,input.signature);
-          if (recovered !== input.address || input.version !== 2 || !input.message.includes('Chain ID: ${chain}\\n')) throw new Error('invalid binding signature');
+          if (recovered !== input.address || input.version !== 2 || !input.message.startsWith('Welcome to BANK OF AI !\\n') || !input.message.includes('Chain ID: ${networkId.split(":")[1]}\\n')) throw new Error('invalid binding signature');
           return Response.json({result:{data:{json:{success:true,binding:{userId:'user',address:input.address,chain:input.chain}}}}});
         }
         const results = {
