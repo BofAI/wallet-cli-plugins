@@ -34,7 +34,13 @@ const X402_PAYMENT_MODULES = {
     "auth-capture/client",
     "adapters/agent-wallet",
   ],
-  "x402-tron-extensions": ["trc20-approval-resource-sponsoring/client"],
+  // The package root and the extension index re-export the client and facilitator modules.
+  "x402-tron-extensions": [
+    "index",
+    "trc20-approval-resource-sponsoring",
+    "trc20-approval-resource-sponsoring/client",
+    "trc20-approval-resource-sponsoring/facilitator",
+  ],
   "x402-tron": [
     "exact",
     "exact/client",
@@ -47,6 +53,7 @@ const X402_PAYMENT_MODULES = {
     "batch-settlement/client",
     "batch-settlement/server",
     "batch-settlement/facilitator",
+    "transactions",
   ],
 };
 const X402_PAYMENT_PATTERN = [
