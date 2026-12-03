@@ -6,7 +6,7 @@
   "license": "MIT",
   "description": "GasFree, ERC-8004, x402 and B.AI plugins for wallet-cli",
   "engines": {
-    "node": ">=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1"
+    "node": ">=24.22.1 <25 || >=26.12.1"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -21,13 +21,15 @@
     "@bankofai/8004-sdk": "1.2.0",
     "@bankofai/x402-core": "1.1.1",
     "@bankofai/x402-evm": "1.1.1",
-    "@bankofai/x402-fetch": "1.1.0",
-    "@bankofai/x402-tron": "2.0.0",
+    "@bankofai/x402-tron": "2.1.6",
+    "@bankofai/x402-tron-extensions": "2.1.6",
     "@noble/curves": "^2.2.0",
     "@noble/hashes": "^2.2.0",
+    "@x402/core": "2.32.0",
+    "@x402/fetch": "2.32.0",
     "ethers": "6.13.5",
     "lossless-json": "^4.3.0",
-    "tronweb": "6.5.1",
+    "tronweb": "6.5.2",
     "wrap-ansi": "9.0.2"
   },
   "overrides": {

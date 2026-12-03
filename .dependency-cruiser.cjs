@@ -4,7 +4,7 @@ const UNIT = "^(packages/[^/]+|shared)/";
 // Production modules; a test may import what it needs to test its subject.
 const TESTS = "(\\.test\\.ts$|/__fixtures__/)";
 
-const SDK_PACKAGES = "(tronweb|ethers)(/|$)|@bankofai/";
+const SDK_PACKAGES = "(tronweb|ethers)(/|$)|@(bankofai|x402)/";
 // An SDK entry, as the bare specifier or the file it resolves to.
 const sdkEntry = (entries) =>
   `(^|/)(@tron-walletcli/)?plugin-sdk(/dist)?/(${entries.join("|")})(\\.d\\.ts|\\.mjs|)$`;
@@ -20,8 +20,8 @@ const LAYER_ENTRIES = {
 // Export-map subpaths of the x402 modules that sign, send, or settle. Each pattern matches the bare
 // specifier and the file it resolves to, since depcruise reports whichever it ends up with.
 const X402_PAYMENT_MODULES = {
-  "x402-core": ["client", "facilitator"],
-  "x402-evm": [
+  "(x402-)?core": ["client", "facilitator"],
+  "(x402-)?evm": [
     "exact/client",
     "exact/facilitator",
     "exact/v1/client",
@@ -34,6 +34,7 @@ const X402_PAYMENT_MODULES = {
     "auth-capture/client",
     "adapters/agent-wallet",
   ],
+  "x402-tron-extensions": ["trc20-approval-resource-sponsoring/client"],
   "x402-tron": [
     "exact",
     "exact/client",
@@ -49,7 +50,7 @@ const X402_PAYMENT_MODULES = {
   ],
 };
 const X402_PAYMENT_PATTERN = [
-  "x402-fetch($|/dist/(esm|cjs)/index\\.(mjs|js|d\\.mts|d\\.ts)$)",
+  "(x402-)?fetch($|/dist/(esm|cjs)/index\\.(mjs|js|d\\.mts|d\\.ts)$)",
   ...Object.entries(X402_PAYMENT_MODULES).map(
     ([pkg, modules]) =>
       `${pkg}/(dist/(esm|cjs)/|)(${modules.join("|")})(/index|)(\\.(mjs|js|d\\.mts|d\\.ts)|)$`,
@@ -90,7 +91,7 @@ module.exports = {
         path: UNIT,
         pathNot: ["^shared/adapters/outbound/x402/payment-client\\.ts$", TESTS],
       },
-      to: { path: `(^|node_modules/)@bankofai/(${X402_PAYMENT_PATTERN})` },
+      to: { path: `(^|node_modules/)@(bankofai|x402)/(${X402_PAYMENT_PATTERN})` },
     },
     ...Object.entries(LAYER_ENTRIES).map(([layer, entries]) => ({
       name: "layers-import-only-their-sdk-entries",

@@ -21,12 +21,9 @@ import {
 import { rateLimitDetails } from "@tron-walletcli/plugin-sdk/http";
 import { abortReason, untilAborted, withDispatchCheck } from "@tron-walletcli/plugin-sdk/http";
 import { evmRpcCapabilities } from "./evm-rpc.js";
-import {
-  x402Client,
-  wrapFetchWithPayment,
-  decodePaymentResponseHeader,
-} from "@bankofai/x402-fetch";
-import { registerExactEvmScheme } from "@bankofai/x402-evm/exact/client";
+import { x402Client } from "@x402/core/client";
+import { wrapFetchWithPayment } from "@x402/fetch";
+import { ExactEvmScheme } from "@bankofai/x402-evm/exact/client";
 import {
   createClientTronSigner,
   registerToken,
@@ -34,12 +31,13 @@ import {
   getPermit2AllowanceReadParams,
   type ClientTronSigner,
 } from "@bankofai/x402-tron";
-import { registerExactTronScheme } from "@bankofai/x402-tron/exact/client";
-import { registerExactGasFreeTronScheme } from "@bankofai/x402-tron/gasfree/client";
+import { createTrc20ApprovalResourceSponsoringClientExtension } from "@bankofai/x402-tron-extensions/trc20-approval-resource-sponsoring/client";
+import { ExactTronScheme } from "@bankofai/x402-tron/exact/client";
+import { ExactGasFreeTronScheme } from "@bankofai/x402-tron/gasfree/client";
 import { PERMIT2_ADDRESS as EVM_PERMIT2_ADDRESS, type ClientEvmSigner } from "@bankofai/x402-evm";
 import { EvmAddress } from "@tron-walletcli/plugin-sdk/domain";
-import type { Network } from "@bankofai/x402-core/types";
-import { decodePaymentRequiredHeader } from "@bankofai/x402-core/http";
+import type { Network, PaymentPayloadContext, PaymentRequirements } from "@x402/core/types";
+import { decodePaymentRequiredHeader, decodePaymentResponseHeader } from "@x402/core/http";
 import { open, unlink, type FileHandle } from "node:fs/promises";
 import type {
   HttpHeader,
@@ -154,7 +152,8 @@ export class X402PaymentClient implements X402PaymentPort {
         type: "activity",
         message: "Payment required (HTTP 402); checking network, asset and payment limits…",
       });
-      const inspection = await inspectChallenge(input.url, initial, network, input);
+      const { accepts } = await decodeChallenge(initial.clone());
+      const inspection = inspectChallenge(input.url, accepts, network, input);
       return {
         kind: "payment-required",
         inspection,
@@ -179,6 +178,7 @@ export class X402PaymentClient implements X402PaymentPort {
                 input,
                 limits,
                 initial,
+                accepts,
                 relay,
                 authorization,
                 check,
@@ -386,6 +386,7 @@ export class X402PaymentClient implements X402PaymentPort {
     input: X402PaymentRequest,
     limits: X402PayerLimits,
     initial: Response,
+    offered: readonly OfferedRequirement[],
     relay: ReturnType<typeof gasfreeRelayClient>,
     authorization: PaymentAuthorization,
     check: DispatchCheck,
@@ -466,6 +467,7 @@ export class X402PaymentClient implements X402PaymentPort {
     });
     await family.registerSchemes(client, {
       network,
+      offered,
       check,
       bridge,
       payer: signer,
@@ -589,6 +591,7 @@ const evmAddress = new EvmAddress();
 // What the SDK's scheme clients need from one payment.
 interface SchemeContext {
   readonly network: NetworkDescriptor;
+  readonly offered: readonly OfferedRequirement[];
   // Every SDK read and wallet callback runs this check before it starts.
   readonly check: DispatchCheck;
   // Wallet signer in the shape the SDK calls.
@@ -609,15 +612,30 @@ interface FamilyIntegration {
   readonly signTransaction: X402WalletOptions["signTransaction"];
 }
 
+class WalletGasFreeScheme extends ExactGasFreeTronScheme {
+  override createPaymentPayload(
+    version: number,
+    requirements: PaymentRequirements,
+    context?: PaymentPayloadContext,
+  ) {
+    // Core caps the quote. The wallet applies the separate fee limit to the signed permit.
+    return super.createPaymentPayload(version, requirements, {
+      ...context,
+      maxAmountPerPayment: undefined,
+    });
+  }
+}
+
 const FAMILY_INTEGRATIONS: Readonly<Record<ChainFamily, FamilyIntegration>> = {
   evm: {
     async registerSchemes(client, { network, check, bridge }) {
       // No rpcUrl: the SDK's own RPC client would not see the command deadline.
       const reads = network.httpEndpoint ? evmRpcCapabilities(network.httpEndpoint, check) : {};
-      registerExactEvmScheme(client, {
-        signer: { ...bridge, ...reads } as unknown as ClientEvmSigner,
-        networks: [network.id as Network],
-      });
+      // The Bank of AI scheme provides the existing default BSC assets.
+      client.register(
+        network.id as Network,
+        new ExactEvmScheme({ ...bridge, ...reads } as unknown as ClientEvmSigner),
+      );
     },
     permit2: (_network, tokens) => ({
       spender: evmAddress.canonical(EVM_PERMIT2_ADDRESS),
@@ -630,6 +648,7 @@ const FAMILY_INTEGRATIONS: Readonly<Record<ChainFamily, FamilyIntegration>> = {
       client,
       {
         network,
+        offered,
         check,
         bridge,
         payer,
@@ -662,7 +681,20 @@ const FAMILY_INTEGRATIONS: Readonly<Record<ChainFamily, FamilyIntegration>> = {
         ...(signPermit2Approval
           ? {
               signPermit2Approval: (args) =>
-                sdkLeaf(check, "x402 TRON approval build", () => signPermit2Approval(args)),
+                sdkLeaf(check, "x402 TRON approval build", async () => {
+                  try {
+                    return await signPermit2Approval(args);
+                  } catch (error) {
+                    // TronWeb verifies the returned trigger transaction before calling the wallet.
+                    if (error instanceof Error && error.message === "Invalid transaction") {
+                      throw new ChainError(
+                        "signed_payload_mismatch",
+                        "TRON RPC returned a transaction that does not match the requested Permit2 approval",
+                      );
+                    }
+                    throw error;
+                  }
+                }),
             }
           : {}),
         ensureAllowance: async ({ token, amount }) => {
@@ -677,7 +709,7 @@ const FAMILY_INTEGRATIONS: Readonly<Record<ChainFamily, FamilyIntegration>> = {
                   network: x402Network,
                   tokenAddress: token,
                   ownerAddress: payer.address,
-                }) as Parameters<ClientTronSigner["readContract"]>[0],
+                }) as Parameters<typeof readContract>[0],
               ),
             );
           const current = BigInt(await readAllowance());
@@ -703,15 +735,21 @@ const FAMILY_INTEGRATIONS: Readonly<Record<ChainFamily, FamilyIntegration>> = {
           return true;
         },
       };
-      registerExactTronScheme(client, {
-        signer: tronSigner,
-        networks: [network.id as Network],
+      client.registerExtension(createTrc20ApprovalResourceSponsoringClientExtension(tronSigner));
+      const exact = new ExactTronScheme(tronSigner);
+      const gasfree = new WalletGasFreeScheme(tronSigner, {
+        apiClients: relay ? { [network.id]: relay } : {},
       });
-      registerExactGasFreeTronScheme(client, {
-        schemeOptions: relay ? { apiClients: { [network.id]: relay } } : undefined,
-        signer: tronSigner,
-        networks: [network.id as Network],
-      });
+      // Core looks up the wire ID before applying wallet policies. Keep both TRON representations.
+      const wireNetworks = new Set(
+        offered
+          .filter((offer) => sameX402Network(offer.network, network.id))
+          .map((offer) => offer.network as Network),
+      );
+      for (const wireNetwork of wireNetworks) {
+        client.register(wireNetwork, exact);
+        client.register(wireNetwork, gasfree);
+      }
     },
     permit2: (network, tokens) => {
       const spender = PERMIT2_ADDRESSES[toX402Network(network)];
@@ -852,7 +890,7 @@ interface OfferedRequirement {
 }
 
 function selectMatching<T extends OfferedRequirement>(
-  requirements: T[],
+  requirements: readonly T[],
   network: NetworkDescriptor,
   input: X402PaymentRequest,
   limits: Pick<X402PayerLimits, "maxRawAmount" | "limitAsset"> = {},
@@ -898,14 +936,13 @@ function selectMatching<T extends OfferedRequirement>(
   return [selected];
 }
 
-async function inspectChallenge(
+function inspectChallenge(
   url: string,
-  response: Response,
+  accepts: readonly OfferedRequirement[],
   network: NetworkDescriptor,
   input: X402PaymentRequest,
-): Promise<X402Inspection> {
-  const decoded = await decodeChallenge(response.clone());
-  const selected = selectMatching(decoded.accepts, network, input)[0]!;
+): X402Inspection {
+  const selected = selectMatching(accepts, network, input)[0]!;
   return {
     url,
     status: 402,
