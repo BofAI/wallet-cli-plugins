@@ -42,7 +42,8 @@ test/e2e/               end-to-end suite against a wallet-cli build
 
 ## Requirements
 
-- Node.js 24.22.1 or later in the 24.x line, or 26.12.1 or later.
+- To build from source, use Node.js 24.22.1 or later in the 24.x line, or 26.12.1 or later.
+  The SDK dependencies require these versions.
 - A wallet-cli checkout two directories up (`../../wallet-cli`, beside the directory that holds this
   repository) with the plugin SDK built. The plugin SDK is not on npm: this repository
   depends on it as `file:../../wallet-cli/ts/plugin-sdk`, so a build needs that checkout:
@@ -99,6 +100,9 @@ its own home, copied from a template home the plugins were installed into once:
   (`has(...)` in `test/e2e/cli.ts`).
 
 ## Install into wallet-cli
+
+The packaged plugins use the Node.js runtime of wallet-cli. They support Node.js 22.23.4 or later
+in the 22.x line, 24.22.1 or later in the 24.x line, or 26.12.1 or later.
 
 Install only the plugins you use; none needs another. wallet-cli installs a plugin only by its npm package
 name. The packages are not on npm yet; until they are, publish them to a private or local npm registry and
