@@ -44,6 +44,7 @@ export const X402_TOKENS: Record<string, Record<string, Token>> = {
       decimals: 6,
       name: "Tether USD",
       version: "1",
+      permit2: true,
     },
   },
   "eip155:56": {

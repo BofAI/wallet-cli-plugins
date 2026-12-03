@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { requestDispatchCheck } from "@tron-walletcli/plugin-sdk/application";
+import { baseUnitAmount } from "@tron-walletcli/plugin-sdk/domain";
 import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { X402FacilitatorClient } from "./facilitator-client.js";
 
@@ -22,6 +23,31 @@ async function offerAnswering(response: () => Response) {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+it.each([
+  ["728126428", "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"],
+  ["3448148188", "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf"],
+  ["2494104990", "TG3XXyExBkPp9nzdajDZsozEu4BkaSJozs"],
+])("advertises Permit2 for exact USDT on tron:%s", async (chainId, asset) => {
+  const network = `tron:${chainId}`;
+  const facilitator = new X402FacilitatorClient(async () =>
+    Response.json({ kinds: [{ x402Version: 2, scheme: "exact", network }] }),
+  );
+  const offer = await facilitator.offer(
+    {
+      network: { id: network, family: "tron", chainId, nativeSymbol: "TRX", capabilities: [] },
+      scheme: "exact",
+      asset,
+      rawAmount: baseUnitAmount("1"),
+      payTo: "TCLBgkbfVkJroVBJVqBEsxtPNQEQMTQCLQ",
+      validForSeconds: 60,
+      facilitatorUrl: "https://facilitator.example",
+    },
+    CHECK,
+  );
+
+  expect(offer.requirement.extra).toEqual({ assetTransferMethod: "permit2" });
 });
 
 describe.each(["verify", "settle"] as const)("facilitator %s rate limit", (phase) => {
