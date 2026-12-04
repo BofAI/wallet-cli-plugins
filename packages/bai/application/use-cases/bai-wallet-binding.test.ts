@@ -9,33 +9,36 @@ it.each([
   ["evm", "56", "bnb"],
   ["evm", "8453", "base"],
   ["tron", "728126428", "tron"],
-])("signs the official binding chain name for %s:%s", async (family, chainId, chain) => {
-  const message = `Welcome to BAI !\nhttps://chat.bankofai.io wants you to confirm wallet binding for recharge:\npayer\n\nChain ID: ${chain}\nExpiration Time: 2026-09-17T10:05:00.000Z\nNonce: nonce`;
-  const sign = vi.fn(async () => "signed");
-  const bind = vi.fn(async () => ({ userId: "user", address: "payer", chain }));
-  const scope = { deadline: NO_DEADLINE, activeAccount: "selected", emit: vi.fn() } as never;
-  const network = { family, chainId } as NetworkDescriptor;
-  await new BaiWalletBinding(
-    { sign } as never,
-    () => Date.parse("2026-09-17T10:00:00Z"),
-    () => "nonce",
-  ).bind(scope, network, "payer", { bind });
-  expect(sign).toHaveBeenCalledWith(scope, {
-    network,
-    family,
-    payload: { kind: "message", message },
-  });
-  expect(bind).toHaveBeenCalledWith(
-    {
-      chain,
-      address: "payer",
-      message,
-      signature: "signed",
-      version: 2,
-    },
-    expect.anything(),
-  );
-});
+])(
+  "signs the numeric chain ID and sends the B.AI chain name for %s:%s",
+  async (family, chainId, chain) => {
+    const message = `Welcome to BANK OF AI !\nhttps://chat.bankofai.io wants you to confirm wallet binding for recharge:\npayer\n\nChain ID: ${chainId}\nExpiration Time: 2026-09-17T10:05:00.000Z\nNonce: nonce`;
+    const sign = vi.fn(async () => "signed");
+    const bind = vi.fn(async () => ({ userId: "user", address: "payer", chain }));
+    const scope = { deadline: NO_DEADLINE, activeAccount: "selected", emit: vi.fn() } as never;
+    const network = { family, chainId } as NetworkDescriptor;
+    await new BaiWalletBinding(
+      { sign } as never,
+      () => Date.parse("2026-09-17T10:00:00Z"),
+      () => "nonce",
+    ).bind(scope, network, "payer", { bind });
+    expect(sign).toHaveBeenCalledWith(scope, {
+      network,
+      family,
+      payload: { kind: "message", message },
+    });
+    expect(bind).toHaveBeenCalledWith(
+      {
+        chain,
+        address: "payer",
+        message,
+        signature: "signed",
+        version: 2,
+      },
+      expect.anything(),
+    );
+  },
+);
 it("does not bind if the user rejects the signature", async () => {
   const bind = vi.fn();
   const sign = vi.fn(async () => {
