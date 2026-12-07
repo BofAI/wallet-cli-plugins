@@ -4,6 +4,7 @@ import {
   CliError,
   errorMessage,
   ExecutionError,
+  sameAddress,
   sunAmount,
   UNLIMITED_ALLOWANCE,
   UsageError,
@@ -46,7 +47,7 @@ export class X402Permit2Approvals {
       network.family !== "tron" ||
       !permit2 ||
       request.spender !== permit2.spender ||
-      !permit2.tokens.includes(request.token)
+      !permit2.tokens.some((token) => sameAddress(network.family, token, request.token))
     ) {
       throw new ChainError(
         "signed_payload_mismatch",

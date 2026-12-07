@@ -58,7 +58,7 @@ export interface X402PaymentFacts {
   readonly permit2?: {
     // Permit2 contract: base58 on TRON, checksummed on EVM.
     readonly spender: string;
-    // Token contracts the payment flow may approve, in the same form.
+    // Token contracts the payment flow may approve.
     readonly tokens: readonly string[];
   };
   // Decimals by family-native token address; undefined when unknown.

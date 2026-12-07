@@ -3,6 +3,7 @@ import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { X402Service } from "./x402-service.js";
+import { X402Permit2Approvals } from "./x402-permit2-approval.js";
 import type { ProviderCatalogPort } from "../ports/provider-catalog.js";
 import type { X402Inspection, X402PaidResult } from "../ports/x402-payment.js";
 import type { X402ServeDetails } from "../ports/x402-server.js";
@@ -516,5 +517,134 @@ describe("X402Service.serve", () => {
       code: "invalid_value",
       message: expect.stringContaining("from 0 to 2147483647"),
     });
+  });
+});
+
+describe("X402Service Permit2 approve intent", () => {
+  const EVM = { id: "eip155:11155111", family: "evm" } as never;
+  const EVM_PERMIT2 = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
+  // Ethereum Sepolia USDC is outside the address book; Base Sepolia USDC is registered.
+  const PINNED = "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238";
+  const REGISTERED = "0x036CbD53842c5426634e7929541eC2318f3dCF7e";
+  const TRON = { id: "tron:3448148188", family: "tron" } as never;
+  const TRON_PAYER = "TCLBgkbfVkJroVBJVqBEsxtPNQEQMTQCLQ";
+  const TRON_PERMIT2 = "TYQuuhGbEMxF7nZxUHV3uHJxAVVAegNU9h";
+  const TRON_ROUTE = "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf";
+  const TRON_REGISTERED = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+
+  async function paid(net: unknown, spender: string, registered: string, routeAsset: string) {
+    const pay = vi.fn(async (_options: unknown) => ({ settled: true }) as X402PaidResult);
+    const payments = {
+      request: vi.fn(async () => ({
+        kind: "payment-required" as const,
+        inspection: {
+          dryRun: true,
+          selected: { asset: routeAsset, amount: "1" },
+        } as X402Inspection,
+        pay,
+        close: vi.fn(async () => {}),
+      })),
+      facts: () => ({ permit2: { spender, tokens: [registered] }, tokenDecimals: () => 6 }),
+    };
+    const signing = {
+      assertCanSign: vi.fn(),
+      prepare: vi.fn(),
+      signerAddress: () => TRON_PAYER,
+      sign: vi.fn(async () => "signed"),
+    };
+    const run = vi.fn(async () => ({ stage: "confirmed", txId: "ab".repeat(32) }));
+    const service = new X402Service(
+      payments as never,
+      signing as never,
+      {} as ProviderCatalogPort,
+      { resolve: vi.fn() },
+      processBroadcastGuard,
+      () => Date.now(),
+      undefined,
+      new X402Permit2Approvals({ run } as never),
+    );
+    const payScope = {
+      deadline: NO_DEADLINE,
+      activeAccount: "payer",
+      emit: vi.fn(),
+      warn: vi.fn(),
+    };
+    await service.pay(payScope as never, net as never, input);
+    const [options] = pay.mock.calls[0]! as unknown as [
+      {
+        payer: {
+          signTransaction(tx: unknown, decoded: unknown): Promise<unknown>;
+          signPermit2Approval(tx: unknown, decoded: unknown): Promise<unknown>;
+        };
+        approver: { approve(request: unknown): Promise<unknown> };
+      },
+    ];
+    return { ...options, sign: signing.sign, run };
+  }
+
+  const evmApprove = (token: string) => ({
+    token,
+    valueWei: "0",
+    unlimitedApproveSpender: EVM_PERMIT2,
+  });
+
+  it("signs a sponsored EVM approve of a pinned token outside the address book", async () => {
+    const p = await paid(EVM, EVM_PERMIT2, REGISTERED, PINNED.toLowerCase());
+
+    await expect(p.payer.signTransaction({ to: PINNED }, evmApprove(PINNED))).resolves.toBe(
+      "signed",
+    );
+    expect(p.sign).toHaveBeenCalledOnce();
+  });
+
+  it("refuses a sponsored EVM approve of another token, even a registered one", async () => {
+    const p = await paid(EVM, EVM_PERMIT2, REGISTERED, PINNED);
+
+    await expect(
+      p.payer.signTransaction({ to: REGISTERED }, evmApprove(REGISTERED)),
+    ).rejects.toMatchObject({ code: "signed_payload_mismatch" });
+    expect(p.sign).not.toHaveBeenCalled();
+  });
+
+  const tronApprove = (token: string) => ({
+    contractCount: 1,
+    contractType: "TriggerSmartContract",
+    owner: TRON_PAYER,
+    token,
+    callValueSun: 0,
+    unlimitedApproveSpender: TRON_PERMIT2,
+    feeLimitSun: 1_000_000,
+  });
+
+  it("refuses a sponsored TRON approve of another token, even a registered one", async () => {
+    const p = await paid(TRON, TRON_PERMIT2, TRON_REGISTERED, TRON_ROUTE);
+
+    await expect(
+      p.payer.signPermit2Approval({ txID: "ab" }, tronApprove(TRON_REGISTERED)),
+    ).rejects.toMatchObject({ code: "signed_payload_mismatch" });
+    await expect(
+      p.payer.signPermit2Approval({ txID: "ab" }, tronApprove(TRON_ROUTE)),
+    ).resolves.toMatchObject({ approval: { token: TRON_ROUTE } });
+    expect(p.sign).toHaveBeenCalledOnce();
+  });
+
+  it("self-broadcasts a TRON approve only of the token being paid", async () => {
+    const p = await paid(TRON, TRON_PERMIT2, TRON_REGISTERED, TRON_ROUTE);
+    const request = {
+      spender: TRON_PERMIT2,
+      requiredAllowance: "1",
+      readAllowance: async () => "1",
+      onSubmitted: vi.fn(),
+      onConfirmed: vi.fn(),
+    };
+
+    await expect(p.approver.approve({ ...request, token: TRON_REGISTERED })).rejects.toMatchObject({
+      code: "signed_payload_mismatch",
+    });
+    expect(p.run).not.toHaveBeenCalled();
+    await expect(p.approver.approve({ ...request, token: TRON_ROUTE })).resolves.toMatchObject({
+      token: TRON_ROUTE,
+    });
+    expect(p.run).toHaveBeenCalledOnce();
   });
 });

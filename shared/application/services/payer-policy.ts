@@ -171,7 +171,8 @@ function refuseApprove(why: string, chain = "TRON"): never {
 function assertEvmApproveIntent(decoded: DecodedEvmApprove, policy: PayerPolicy): void {
   const intent = policy.approveIntent;
   if (!intent) return refuseApprove("no approve was requested", "EVM");
-  if (decoded.token === undefined || !intent.tokens.includes(decoded.token))
+  const token = decoded.token;
+  if (token === undefined || !intent.tokens.some((t) => sameAddress(policy.family, t, token)))
     return refuseApprove("unknown token contract", "EVM");
   if (decoded.valueWei !== "0") return refuseApprove("value is not 0", "EVM");
   if (decoded.unlimitedApproveSpender !== intent.spender)
@@ -192,7 +193,7 @@ function assertApproveIntent(
     return refuseApprove(`contract type ${String(decoded.contractType)}`);
   if (decoded.owner !== payer) return refuseApprove("owner is not the payer");
   const token = decoded.token;
-  if (token === undefined || !intent.tokens.includes(token))
+  if (token === undefined || !intent.tokens.some((t) => sameAddress(policy.family, t, token)))
     return refuseApprove("unknown token contract");
   if (Number(decoded.callValueSun) !== 0) return refuseApprove("call_value is not 0");
   if (decoded.unlimitedApproveSpender !== intent.spender)

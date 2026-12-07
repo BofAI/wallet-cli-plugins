@@ -132,6 +132,11 @@ export class X402Service {
     try {
       let limit: BaseUnits | undefined;
       let payer: ReturnType<typeof createPayerSigner>;
+      // A Permit2 approve may name only the token being paid, in the paywall's spelling.
+      const permit2 = facts.permit2 && {
+        spender: facts.permit2.spender,
+        tokens: [resource.inspection.selected.asset],
+      };
       try {
         limit = appliedLimit(resource.inspection, input, facts, rawLimit);
         if (dryRun) return resource.inspection;
@@ -142,7 +147,7 @@ export class X402Service {
           ...(maxGasfreeFee === undefined ? {} : { maxGasfreeFee }),
           gasfreeFeeDecimals: (token) => facts.tokenDecimals(token),
           // Only the Permit2 approval a payment needs may be signed as a transaction.
-          ...(facts.permit2 ? { approveIntent: facts.permit2 } : {}),
+          ...(permit2 ? { approveIntent: permit2 } : {}),
         });
       } catch (error) {
         throw beforePay(error);
@@ -154,7 +159,10 @@ export class X402Service {
       }
       return await resource.pay({
         payer,
-        approver: this.#approver(scope, network, facts),
+        approver: this.#approver(scope, network, {
+          tokenDecimals: (token) => facts.tokenDecimals(token),
+          ...(permit2 ? { permit2 } : {}),
+        }),
         guard: this.guard,
         submit: submitDispatchCheck(scope.deadline),
         limits: {

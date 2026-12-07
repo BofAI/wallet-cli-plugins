@@ -42,6 +42,17 @@ describe("withPayerPolicy", () => {
     expect(payer.signTransaction).toHaveBeenCalledWith({ to: TOKEN });
   });
 
+  it("matches the approved token in any letter case", async () => {
+    const payer = payerOf();
+    const policy = {
+      ...EVM_POLICY,
+      approveIntent: { spender: PERMIT2, tokens: [TOKEN.toLowerCase()] },
+    };
+
+    await withPayerPolicy(payer, policy).signTransaction({ to: TOKEN }, APPROVE);
+    expect(payer.signTransaction).toHaveBeenCalledWith({ to: TOKEN });
+  });
+
   it.each<[string, PayerPolicy, DecodedEvmApprove]>([
     ["no approve was requested", { family: "evm", now: NOW }, APPROVE],
     ["a token outside the payment tokens", EVM_POLICY, { ...APPROVE, token: PERMIT2 }],
