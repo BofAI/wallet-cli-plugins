@@ -274,3 +274,87 @@ it("ends a roundtrip whose settlement hangs at the deadline and closes its liste
   await expect(fetch(`http://127.0.0.1:${port}/health`)).rejects.toThrow();
   deadline.dispose();
 });
+
+const NOW = Date.UTC(2026, 11, 7, 12, 0, 0);
+it.each(
+  (["verify", "settle"] as const).flatMap((phase) =>
+    (
+      [
+        [429, "17", 17],
+        [429, new Date(NOW + 30_000).toUTCString(), 30],
+        [429, new Date(NOW - 30_000).toUTCString(), 0],
+        [429, "Tue, 07 Dec 2026 12:00:30 GMT", undefined],
+        [503, "17", undefined],
+      ] as const
+    ).map(([status, header, seconds]) => [phase, status, header, seconds] as const),
+  ),
+)(
+  "relays a facilitator %s HTTP %s Retry-After %j to the payer",
+  async (phase, status, header, seconds) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    try {
+      const payer = "0x1111111111111111111111111111111111111111";
+      const resolver = {
+        assertCanSign: vi.fn(),
+        resolve: () => ({
+          address: payer,
+          kind: "software",
+          signTypedData: async (payload: { primaryType: string }) => ({
+            primaryType: payload.primaryType,
+            signature: "0x" + "a".repeat(130),
+          }),
+        }),
+      } as unknown as SignerResolver;
+      const facilitator: typeof fetch = async (url) => {
+        const path = new URL(String(url)).pathname;
+        if (path === `/${phase}`)
+          return Response.json({}, { status, headers: { "retry-after": header } });
+        return Response.json({ isValid: true, payer });
+      };
+      const service = new X402Service(
+        new X402PaymentClient(),
+        new HostSigning(resolver as never, signing),
+        {} as ProviderCatalogPort,
+        {} as never,
+        processBroadcastGuard,
+        () => Date.now(),
+        {
+          facilitator: new X402FacilitatorClient(facilitator),
+          host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
+        },
+        undefined,
+      );
+      const error = await service
+        .roundtrip(
+          {
+            activeAccount: "payer",
+            deadline: new CommandDeadline(0),
+            emit: vi.fn(),
+            warn: vi.fn(),
+          } as never,
+          { id: "eip155:97", chainId: "97", family: "evm" } as never,
+          {
+            host: "127.0.0.1",
+            port: 0,
+            payTo: "0x2222222222222222222222222222222222222222",
+            amount: "0.01",
+            token: "USDT",
+            scheme: "exact",
+            facilitatorUrl: "https://facilitator.example",
+          },
+        )
+        .catch((error: unknown) => error);
+      expect(error).toMatchObject({
+        code: status === 429 ? "provider_rate_limited" : "provider_error",
+        details: { phase, httpStatus: status, retryPayment: false },
+      });
+      if (seconds === undefined)
+        expect((error as { details: object }).details).not.toHaveProperty("retryAfterSeconds");
+      else
+        expect((error as { details: object }).details).toHaveProperty("retryAfterSeconds", seconds);
+    } finally {
+      vi.useRealTimers();
+    }
+  },
+);
