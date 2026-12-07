@@ -8,7 +8,7 @@ const NOW = () => Math.floor(Date.now() / 1000);
 const EVM_POLICY: PayerPolicy = {
   family: "evm",
   now: NOW,
-  approveIntent: { spender: PERMIT2, tokens: [TOKEN] },
+  approveIntent: { spender: PERMIT2, token: () => TOKEN },
 };
 const APPROVE: DecodedEvmApprove = {
   token: TOKEN,
@@ -39,6 +39,17 @@ describe("withPayerPolicy", () => {
     const payer = payerOf();
 
     await withPayerPolicy(payer, EVM_POLICY).signTransaction({ to: TOKEN }, APPROVE);
+    expect(payer.signTransaction).toHaveBeenCalledWith({ to: TOKEN });
+  });
+
+  it("matches the approved token in any letter case", async () => {
+    const payer = payerOf();
+    const policy = {
+      ...EVM_POLICY,
+      approveIntent: { spender: PERMIT2, token: () => TOKEN.toLowerCase() },
+    };
+
+    await withPayerPolicy(payer, policy).signTransaction({ to: TOKEN }, APPROVE);
     expect(payer.signTransaction).toHaveBeenCalledWith({ to: TOKEN });
   });
 

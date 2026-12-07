@@ -26,7 +26,7 @@ const EVM_APPROVE_DATA = `0x095ea7b3${EVM_PERMIT2.slice(2).toLowerCase().padStar
 const EVM_APPROVE = { to: EVM_TOKEN, data: EVM_APPROVE_DATA };
 const EVM_POLICY = {
   family: "evm" as const,
-  approveIntent: { spender: EVM_PERMIT2, tokens: [EVM_TOKEN] },
+  approveIntent: { spender: EVM_PERMIT2, token: () => EVM_TOKEN },
 };
 
 it.each([
@@ -475,7 +475,7 @@ describe("toX402Wallet signs only the Permit2 approve it was asked for (TRON)", 
   });
   const policy = {
     family: "tron" as const,
-    approveIntent: { spender: PERMIT2, tokens: [USDT] },
+    approveIntent: { spender: PERMIT2, token: () => USDT },
   };
 
   it("signs the approve the SDK asked for, passing the transaction through untouched", async () => {

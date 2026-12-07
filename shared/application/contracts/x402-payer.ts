@@ -58,11 +58,16 @@ export interface X402PaymentFacts {
   readonly permit2?: {
     // Permit2 contract: base58 on TRON, checksummed on EVM.
     readonly spender: string;
-    // Token contracts the payment flow may approve, in the same form.
-    readonly tokens: readonly string[];
   };
   // Decimals by family-native token address; undefined when unknown.
   tokenDecimals(token: string): number | undefined;
+}
+
+// The one Permit2 approve a payment may make: approve(spender, MaxUint256) on the token being paid.
+export interface Permit2ApproveIntent {
+  readonly spender: string;
+  // The asset of the requirement the SDK selected, in the endpoint's spelling; undefined before selection.
+  token(): string | undefined;
 }
 
 export interface Permit2ApproveRequest {

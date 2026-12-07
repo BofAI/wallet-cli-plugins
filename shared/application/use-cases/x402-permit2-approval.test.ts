@@ -17,7 +17,7 @@ const PERMIT2 = "TYQuuhGbEMxF7nZxUHV3uHJxAVVAegNU9h";
 const USDT = "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf";
 const TX_ID = "ab".repeat(32);
 const NETWORK = { id: "tron:3448148188", family: "tron" } as never;
-const FACTS = { permit2: { spender: PERMIT2, tokens: [USDT] }, tokenDecimals: () => 6 };
+const INTENT = { spender: PERMIT2, token: () => USDT };
 
 function harness(outcome: TxOutcome | Error, allowanceAfter = "1000000") {
   const gateway = {
@@ -48,7 +48,7 @@ function harness(outcome: TxOutcome | Error, allowanceAfter = "1000000") {
       } as unknown as TxPipeline,
       () => Date.now(),
     ),
-  ).approver(scope, NETWORK, FACTS);
+  ).approver(scope, NETWORK, INTENT);
   const request = {
     token: USDT,
     spender: PERMIT2,
@@ -242,7 +242,7 @@ describe("X402Permit2Approvals through the TRON pipeline", () => {
         pipeline,
         () => Date.now(),
       ),
-    ).approver(scope as never, NETWORK, FACTS);
+    ).approver(scope as never, NETWORK, INTENT);
     const request = {
       token: USDT,
       spender: PERMIT2,

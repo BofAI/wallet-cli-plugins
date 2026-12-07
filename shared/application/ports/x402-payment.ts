@@ -120,6 +120,8 @@ export type X402PaymentResult = X402ResponseResult | X402Inspection | X402PaidRe
 export interface X402PaymentCapabilities {
   readonly payer: PayerSigner;
   readonly approver: Permit2Approver;
+  // Receives the asset of the requirement the SDK selected, before anything is signed or approved.
+  selectPayment(asset: string): void;
   // Checked before any payment or approval leaves the process.
   readonly guard: BroadcastGuard;
   // Runs immediately before the paid request is sent, after signing and any approval.

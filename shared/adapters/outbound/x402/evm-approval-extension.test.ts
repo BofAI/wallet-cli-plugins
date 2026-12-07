@@ -231,3 +231,86 @@ it("ends a hung EVM RPC read at the command deadline and sends no later read", a
   expect(fetcher).toHaveBeenCalledOnce();
   deadline.dispose();
 });
+
+it("approves the token the SDK selects when its default controls skip the first offer", async () => {
+  const wallet = Wallet.createRandom();
+  const USDT = "0x337610d27c682E347C9cD60BD4b3b107C9d34dDd";
+  const USDC = "0x64544969ed7EBf5f083679233325356EbE738930";
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input, init) => {
+      const body = (await new Request(input, init).json()) as { method: string; id: number };
+      const result =
+        body.method === "eth_call"
+          ? "0x" + "0".repeat(64)
+          : body.method === "eth_getTransactionCount"
+            ? "0x3"
+            : null;
+      return Response.json({ jsonrpc: "2.0", id: body.id, result });
+    }),
+  );
+  const sign = vi.fn((tx: UnsignedTx) => evmSignStrategy.sign(wallet.privateKey, tx));
+  const extension = "erc20ApprovalGasSponsoring";
+  const offer = (asset: string) => ({
+    scheme: "exact",
+    network: "eip155:97",
+    amount: "1000000",
+    asset,
+    payTo: "0x2222222222222222222222222222222222222222",
+    maxTimeoutSeconds: 300,
+    extra: { assetTransferMethod: "permit2" },
+  });
+  const challenge = {
+    x402Version: 2,
+    resource: { url: "https://payment.example" },
+    accepts: [offer(USDT), offer(USDC)],
+    extensions: { [extension]: { info: { version: "1" } } },
+  };
+  let approval: { signedTransaction: string } | undefined;
+  const fetcher = vi.fn<typeof fetch>(async (input, init) => {
+    const header = new Request(input, init).headers.get("payment-signature");
+    if (!header)
+      return new Response(null, {
+        status: 402,
+        headers: {
+          "payment-required": Buffer.from(JSON.stringify(challenge)).toString("base64"),
+        },
+      });
+    approval = JSON.parse(Buffer.from(header, "base64").toString()).extensions[extension].info;
+    return new Response("ok");
+  });
+  const client = new X402Service(
+    new X402PaymentClient(fetcher),
+    new HostSigning(
+      {
+        assertCanSign() {},
+        resolve: () => ({
+          address: wallet.address,
+          kind: "software",
+          sign,
+          signTypedData: (payload: TypedDataPayload) =>
+            evmSignStrategy.signTypedData(wallet.privateKey, payload),
+        }),
+      } as never,
+      signing,
+    ),
+    {} as never,
+    {} as never,
+    processBroadcastGuard,
+    () => Date.now(),
+  );
+  await expect(
+    client.pay(
+      { activeAccount: "payer", deadline: new CommandDeadline(0), emit() {}, warn() {} } as never,
+      {
+        family: "evm",
+        chainId: "97",
+        id: "eip155:97",
+        httpEndpoint: "https://rpc.example",
+      } as never,
+      { url: "https://payment.example", method: "GET", headers: [] },
+    ),
+  ).resolves.toMatchObject({ delivered: true, payment: { asset: USDC } });
+  expect(sign).toHaveBeenCalledOnce();
+  expect(Transaction.from(approval!.signedTransaction).to).toBe(USDC);
+});

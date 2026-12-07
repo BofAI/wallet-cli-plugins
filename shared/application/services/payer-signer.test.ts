@@ -18,7 +18,7 @@ const PERMIT2 = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
 const POLICY: PayerPolicy = {
   family: "evm",
   now: () => Math.floor(Date.now() / 1000),
-  approveIntent: { spender: PERMIT2, tokens: [TOKEN] },
+  approveIntent: { spender: PERMIT2, token: () => TOKEN },
 };
 const APPROVE = { token: TOKEN, valueWei: "0", unlimitedApproveSpender: PERMIT2 };
 

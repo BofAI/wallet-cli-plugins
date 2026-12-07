@@ -3,7 +3,11 @@ import {
   preparePayerSigner,
   type PayerSigning,
 } from "../services/payer-signer.js";
-import type { Permit2Approver, X402PaymentFacts } from "../contracts/x402-payer.js";
+import type {
+  Permit2ApproveIntent,
+  Permit2Approver,
+  X402PaymentFacts,
+} from "../contracts/x402-payer.js";
 import type { X402Permit2Approvals } from "./x402-permit2-approval.js";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
 import {
@@ -132,6 +136,12 @@ export class X402Service {
     try {
       let limit: BaseUnits | undefined;
       let payer: ReturnType<typeof createPayerSigner>;
+      // A Permit2 approve may name only the token of the requirement the SDK selects.
+      let paymentToken: string | undefined;
+      const approveIntent: Permit2ApproveIntent | undefined = facts.permit2 && {
+        spender: facts.permit2.spender,
+        token: () => paymentToken,
+      };
       try {
         limit = appliedLimit(resource.inspection, input, facts, rawLimit);
         if (dryRun) return resource.inspection;
@@ -142,7 +152,7 @@ export class X402Service {
           ...(maxGasfreeFee === undefined ? {} : { maxGasfreeFee }),
           gasfreeFeeDecimals: (token) => facts.tokenDecimals(token),
           // Only the Permit2 approval a payment needs may be signed as a transaction.
-          ...(facts.permit2 ? { approveIntent: facts.permit2 } : {}),
+          ...(approveIntent ? { approveIntent } : {}),
         });
       } catch (error) {
         throw beforePay(error);
@@ -154,7 +164,10 @@ export class X402Service {
       }
       return await resource.pay({
         payer,
-        approver: this.#approver(scope, network, facts),
+        approver: this.#approver(scope, network, approveIntent),
+        selectPayment: (asset) => {
+          paymentToken = asset;
+        },
         guard: this.guard,
         submit: submitDispatchCheck(scope.deadline),
         limits: {
@@ -172,9 +185,9 @@ export class X402Service {
   #approver(
     scope: TransactionScope,
     network: NetworkDescriptor,
-    facts: X402PaymentFacts,
+    intent: Permit2ApproveIntent | undefined,
   ): Permit2Approver {
-    if (this.approvals) return this.approvals.approver(scope, network, facts);
+    if (this.approvals) return this.approvals.approver(scope, network, intent);
     return {
       approve: async () => {
         throw new ExecutionError(
