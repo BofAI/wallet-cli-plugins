@@ -1,4 +1,3 @@
-import { isIP } from "node:net";
 import {
   assertSubmitAdmitted,
   requestDispatchCheck,
@@ -169,7 +168,8 @@ function assertResourceUrl(value: string, publicHttps: boolean): void {
     if (
       resource.protocol !== "https:" ||
       !hostname.includes(".") ||
-      isIP(hostname) !== 0 ||
+      // URL parsing turns every IPv4 form into dotted decimal; an IPv6 literal has no dot.
+      /^\d+(\.\d+){3}$/.test(hostname) ||
       hostname.endsWith(".localhost") ||
       hostname.endsWith(".local") ||
       resource.hash

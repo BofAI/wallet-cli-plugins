@@ -49,6 +49,8 @@ describe("paywallTerms", () => {
     "http://127.0.0.1:4020/pay",
     "https://127.0.0.1/pay",
     "https://[::1]/pay",
+    "https://0x7f.1/pay",
+    "https://[::ffff:127.0.0.1]/pay",
     "https://qa.localhost/pay",
     "http://merchant.example/pay",
   ])("requires an HTTPS domain for the official facilitator (%s)", (resourceUrl) => {
