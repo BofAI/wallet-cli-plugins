@@ -136,6 +136,11 @@ export class X402PaymentClient implements X402PaymentPort {
       if (input.out !== undefined) out = await reserveOutput(input.out);
       const boundedFetch = this.boundedFetch(check, network);
       const initial = await boundedFetch(input.url, requestInit);
+      if (input.expectedResourceUrl !== undefined && initial.ok)
+        throw new TransportError(
+          "no_matching_requirement",
+          "the roundtrip resource did not return an x402 payment challenge",
+        );
       if (initial.status !== 402)
         return {
           kind: "response",
@@ -152,7 +157,7 @@ export class X402PaymentClient implements X402PaymentPort {
         type: "activity",
         message: "Payment required (HTTP 402); checking network, asset and payment limits…",
       });
-      const { accepts } = await decodeChallenge(initial);
+      const { accepts } = await decodeChallenge(initial, input.expectedResourceUrl);
       const inspection = inspectChallenge(input.url, accepts, network, input);
       return {
         kind: "payment-required",
@@ -979,7 +984,10 @@ function inspectChallenge(
   };
 }
 
-async function decodeChallenge(response: Response): Promise<{ accepts: OfferedRequirement[] }> {
+async function decodeChallenge(
+  response: Response,
+  expectedResourceUrl?: string,
+): Promise<{ accepts: OfferedRequirement[] }> {
   let challenge: unknown;
   const header = response.headers.get("payment-required");
   try {
@@ -993,7 +1001,15 @@ async function decodeChallenge(response: Response): Promise<{ accepts: OfferedRe
   if (!challenge || typeof challenge !== "object" || Array.isArray(challenge)) {
     throw new TransportError("invalid_x402_response", "x402 payment challenge must be an object");
   }
-  const accepts = (challenge as { accepts?: unknown }).accepts;
+  const { accepts, resource } = challenge as {
+    accepts?: unknown;
+    resource?: { url?: unknown };
+  };
+  if (expectedResourceUrl !== undefined && resource?.url !== expectedResourceUrl)
+    throw new TransportError(
+      "no_matching_requirement",
+      "the x402 challenge resource URL does not match --resource-url",
+    );
   if (!Array.isArray(accepts)) {
     throw new TransportError("invalid_x402_response", "x402 payment challenge has no accepts list");
   }

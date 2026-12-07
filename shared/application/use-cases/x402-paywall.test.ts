@@ -44,6 +44,39 @@ const input = (extra: Partial<X402ServeInput> = {}): X402ServeInput => ({
 });
 
 describe("paywallTerms", () => {
+  it.each([
+    undefined,
+    "http://127.0.0.1:4020/pay",
+    "https://127.0.0.1/pay",
+    "https://[::1]/pay",
+    "https://qa.localhost/pay",
+    "http://merchant.example/pay",
+  ])("requires an HTTPS domain for the official facilitator (%s)", (resourceUrl) => {
+    expect(() =>
+      paywallTerms(
+        evm,
+        input({
+          facilitatorUrl: "https://FACILITATOR.bankofai.io/",
+          ...(resourceUrl === undefined ? {} : { resourceUrl }),
+        }),
+        assets,
+        { requireOfficialResource: true },
+      ),
+    ).toThrow(expect.objectContaining({ message: expect.stringContaining("--resource-url") }));
+  });
+
+  it("keeps the advertised HTTPS resource for the official facilitator", () => {
+    const resourceUrl = "https://merchant.example/qa/pay";
+    expect(
+      paywallTerms(
+        evm,
+        input({ facilitatorUrl: "https://facilitator.bankofai.io", resourceUrl }),
+        assets,
+        { requireOfficialResource: true },
+      ),
+    ).toMatchObject({ resourceUrl });
+  });
+
   it("defaults the token, amount and validity", () => {
     expect(paywallTerms(evm, input(), assets)).toMatchObject({
       token: "USDT",

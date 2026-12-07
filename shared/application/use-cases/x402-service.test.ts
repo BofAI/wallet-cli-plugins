@@ -200,6 +200,28 @@ it.each([undefined, "pay", "resolve"] as const)(
   },
 );
 
+it("requests the advertised HTTPS resource when roundtrip has a public URL", async () => {
+  const f = fixture();
+  const resourceUrl = "https://merchant.example/qa/pay";
+  await expect(
+    f.service.roundtrip(scope, network, {
+      payTo: PAY_TO,
+      token: "USDT",
+      scheme: "exact",
+      host: "127.0.0.1",
+      port: 4020,
+      facilitatorUrl: "https://facilitator.bankofai.io",
+      resourceUrl,
+    }),
+  ).resolves.toMatchObject({ pay: { settled: true } });
+  expect(f.request).toHaveBeenCalledWith(
+    scope,
+    network,
+    expect.objectContaining({ url: resourceUrl, expectedResourceUrl: resourceUrl }),
+    expect.anything(),
+  );
+});
+
 it("inspects roundtrip without preparing or obtaining a payer", async () => {
   const f = fixture();
   await expect(

@@ -32,6 +32,8 @@ export interface X402PaymentRequest {
   // Precision of `asset` when the registry does not know it.
   readonly decimals?: number;
   readonly expectedPayTo?: string;
+  // A roundtrip through an HTTPS merchant must receive the challenge for that resource.
+  readonly expectedResourceUrl?: string;
   readonly exactRawAmount?: BaseUnits;
   // official, gasfree, or an HTTPS relay URL.
   readonly gasfreeRelay?: string;

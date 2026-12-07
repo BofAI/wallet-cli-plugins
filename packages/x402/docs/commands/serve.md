@@ -26,7 +26,7 @@ What the server answers:
 
 **The price** is `--amount` in whole tokens (default `0.0001`) or `--raw-amount` in the token's smallest unit. **The token** is `--token`, a symbol the address book knows on the selected network (default `USDT`; for example `USDC` on Base Sepolia), or `--asset`, a token contract address; a contract the address book does not know also needs `--decimals`. `--amount` may have no more decimals than the token. `exact_gasfree` is offered only on TRON.
 
-`--resource-url` sets the resource URL advertised in the payment requirements (default: the `/pay` URL itself). The server binds only to `127.0.0.1` or `::1`. No wallet or password is needed.
+The server binds to loopback. The official facilitator requires `--resource-url` with a public HTTPS domain. Set it to the HTTPS route your reverse proxy forwards to the local `/pay` endpoint. Use that public URL with `x402 pay`. When a custom facilitator is selected, the advertised URL defaults to the local `/pay` URL. The server runs without a wallet password.
 
 **On TRON the facilitator is asked first.** Before listening, the server reads `--facilitator-url`'s `/supported` list and advertises the network the way the facilitator spells it for x402 v2 and the chosen scheme — the decimal id (`tron:3448148188`) when supported, otherwise the facilitator's hex form (such as `tron:0xcd8690dc`). If the list cannot be read or has no matching entry, the server does not start. [`x402 roundtrip`](roundtrip.md) runs the same check.
 
@@ -46,7 +46,7 @@ What the server answers:
 | `--decimals <n>` | Decimals of the `--asset` token, 0–18; requires `--asset`, and must match a token the address book knows |
 | `--scheme <exact\|exact_gasfree>` | Payment scheme offered (default `exact`); `exact_gasfree` on TRON only |
 | `--valid-for-seconds <n>` | How long a payment authorization stays valid, 1–86400 (default `300`) |
-| `--resource-url <url>` | Resource URL advertised in the payment requirements, `http://` or `https://` (default: the `/pay` URL) |
+| `--resource-url <url>` | Resource URL advertised in the payment requirements. Required with a public HTTPS domain for the official facilitator |
 | `--host <127.0.0.1\|::1>` | Loopback address to bind (default `127.0.0.1`) |
 | `--port <n>` | Port, 1–65535 (default `4020`) |
 | `--facilitator-url <url>` | HTTPS facilitator that verifies and settles payments (default `https://facilitator.bankofai.io`) |
@@ -57,10 +57,10 @@ Plus the [global options](https://github.com/tronprotocol/wallet-cli/blob/develo
 
 ## Examples
 
-Sell a resource for 0.0001 USDT on Nile:
+Sell a resource for 0.0001 USDT on Nile. Replace the example URL with your own HTTPS route to the listener.
 
 ```bash
-wallet-cli x402 serve --pay-to TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ --network nile
+wallet-cli x402 serve --pay-to TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ --network nile --resource-url https://merchant.example/pay
 ```
 
 ```console
@@ -73,17 +73,17 @@ wallet-cli x402 serve --pay-to TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ --network nile
 ```
 
 ```bash
-wallet-cli x402 serve --pay-to TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ --network nile -o json
+wallet-cli x402 serve --pay-to TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ --network nile --resource-url https://merchant.example/pay -o json
 ```
 
 ```json
-{"schema":"wallet-cli.result.v1","success":true,"command":"x402.serve","data":{"payUrl":"http://127.0.0.1:4020/pay","network":"tron:3448148188","scheme":"exact","token":"USDT","asset":"TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf","decimals":6,"validForSeconds":300,"resourceUrl":"http://127.0.0.1:4020/pay","rawAmount":"100","payTo":"TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ"},"meta":{"durationMs":981,"warnings":[],"plugin":{"name":"x402","version":"1.0.0"}},"chain":{"family":"tron","network":"tron:3448148188","chainId":"3448148188"}}
+{"schema":"wallet-cli.result.v1","success":true,"command":"x402.serve","data":{"payUrl":"http://127.0.0.1:4020/pay","network":"tron:3448148188","scheme":"exact","token":"USDT","asset":"TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf","decimals":6,"validForSeconds":300,"resourceUrl":"https://merchant.example/pay","rawAmount":"100","payTo":"TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ"},"meta":{"durationMs":981,"warnings":[],"plugin":{"name":"x402","version":"1.0.0"}},"chain":{"family":"tron","network":"tron:3448148188","chainId":"3448148188"}}
 ```
 
 The same server in the background, for scripts that need the terminal back:
 
 ```bash
-wallet-cli x402 serve --pay-to TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ --network nile --daemon
+wallet-cli x402 serve --pay-to TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ --network nile --resource-url https://merchant.example/pay --daemon
 ```
 
 ```console
@@ -98,11 +98,11 @@ wallet-cli x402 serve --pay-to TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ --network nile
 ```
 
 ```bash
-wallet-cli x402 serve --pay-to TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ --network nile --daemon -o json
+wallet-cli x402 serve --pay-to TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ --network nile --resource-url https://merchant.example/pay --daemon -o json
 ```
 
 ```json
-{"schema":"wallet-cli.result.v1","success":true,"command":"x402.serve","data":{"payUrl":"http://127.0.0.1:4020/pay","network":"tron:3448148188","scheme":"exact","token":"USDT","asset":"TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf","decimals":6,"validForSeconds":300,"resourceUrl":"http://127.0.0.1:4020/pay","rawAmount":"100","payTo":"TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ","daemon":true,"pid":15598,"logFile":"/var/folders/pz/jfbc2kzs54bfwtphmkj5zzlc0000gn/T/wallet-cli-x402-dhxHjU/access.log"},"meta":{"durationMs":1282,"warnings":[],"plugin":{"name":"x402","version":"1.0.0"}},"chain":{"family":"tron","network":"tron:3448148188","chainId":"3448148188"}}
+{"schema":"wallet-cli.result.v1","success":true,"command":"x402.serve","data":{"payUrl":"http://127.0.0.1:4020/pay","network":"tron:3448148188","scheme":"exact","token":"USDT","asset":"TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf","decimals":6,"validForSeconds":300,"resourceUrl":"https://merchant.example/pay","rawAmount":"100","payTo":"TMSgJxtPw29AFEHMXsjGo4kWV7UwbCToHJ","daemon":true,"pid":15598,"logFile":"/var/folders/pz/jfbc2kzs54bfwtphmkj5zzlc0000gn/T/wallet-cli-x402-dhxHjU/access.log"},"meta":{"durationMs":1282,"warnings":[],"plugin":{"name":"x402","version":"1.0.0"}},"chain":{"family":"tron","network":"tron:3448148188","chainId":"3448148188"}}
 ```
 
 Stop it with `kill 15076` (the `PID`). To check the price and pay it, see [`x402 pay`](pay.md).
@@ -127,7 +127,7 @@ Printed once at start-up:
 
 ## Exit status
 
-`0` stopped with Ctrl-C, or with `--daemon` the server started · `1` execution failure (`port_in_use` — the port is taken; `provider_error` — the facilitator's `/supported` list could not be read, or with `--daemon` the background server failed to start, including when the port is taken, with its log file in `error.details.logFile`; `timeout` — start-up did not finish within `--timeout`; with `--daemon`, with its log file in `error.details.logFile`; `provider_rate_limited` — the facilitator answered 429; `invalid_x402_response` — its `/supported` list is malformed) · `2` usage error (`unsupported_network_capability` — on TRON, the facilitator does not support this network and scheme; `missing_option` — no `--pay-to`; `invalid_address` — `--pay-to` or `--asset` is not a valid address; `family_mismatch` — `--pay-to` belongs to the other chain family; `invalid_option` — `--amount` with `--raw-amount`, `--token` with `--asset`, `--decimals` without `--asset`, or `--decimals` that differs from a known token's; `invalid_amount` — the price is not positive or has more decimals than the token; `invalid_value` — the token is not registered on the network and no `--asset` with `--decimals` was given, `exact_gasfree` on an EVM network, `--facilitator-url` is not HTTPS, `--resource-url` is not HTTP(S), `--host` is not a loopback address, `--port` is outside 1–65535, `--valid-for-seconds` is outside 1–86400, or `--request-timeout` is not an integer from 0 to 2147483647).
+`0` stopped with Ctrl-C, or with `--daemon` the server started · `1` execution failure (`port_in_use` — the port is taken; `provider_error` — the facilitator's `/supported` list could not be read, or with `--daemon` the background server failed to start, including when the port is taken, with its log file in `error.details.logFile`; `timeout` — start-up did not finish within `--timeout`; with `--daemon`, with its log file in `error.details.logFile`; `provider_rate_limited` — the facilitator answered 429; `invalid_x402_response` — its `/supported` list is malformed) · `2` usage error (`unsupported_network_capability` — on TRON, the facilitator does not support this network and scheme; `missing_option` — no `--pay-to`; `invalid_address` — `--pay-to` or `--asset` is not a valid address; `family_mismatch` — `--pay-to` belongs to the other chain family; `invalid_option` — missing `--resource-url` for the official facilitator, `--amount` with `--raw-amount`, `--token` with `--asset`, `--decimals` without `--asset`, or `--decimals` that differs from a known token's; `invalid_amount` — the price is not positive or has more decimals than the token; `invalid_value` — the token is not registered on the network and no `--asset` with `--decimals` was given, `exact_gasfree` on an EVM network, `--facilitator-url` is not HTTPS, `--resource-url` fails the facilitator’s URL requirements, `--host` is not a loopback address, `--port` is outside 1–65535, `--valid-for-seconds` is outside 1–86400, or `--request-timeout` is not an integer from 0 to 2147483647).
 
 ## See also
 

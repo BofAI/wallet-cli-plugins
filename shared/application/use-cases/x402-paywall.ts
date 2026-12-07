@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import {
   assertSubmitAdmitted,
   requestDispatchCheck,
@@ -17,6 +18,7 @@ import {
   paymentValidity,
   X402_MAX_TOKEN_DECIMALS,
 } from "../../domain/payment-terms.js";
+import { DEFAULT_X402_FACILITATOR_URL } from "../services/facilitator.js";
 import { X402_SERVE_DEFAULT_TOKEN } from "../x402-capabilities.js";
 import type {
   X402Discovery,
@@ -51,6 +53,7 @@ export function paywallTerms(
   network: NetworkDescriptor,
   input: X402ServeInput,
   assets: Pick<X402FacilitatorPort, "assetBySymbol" | "assetByAddress">,
+  options: { roundtrip?: boolean; requireOfficialResource?: boolean } = {},
 ): PaywallTerms {
   if (!supportsScheme(network.family, input.scheme)) {
     throw new UsageError("invalid_value", "exact_gasfree is supported only on TRON");
@@ -90,7 +93,17 @@ export function paywallTerms(
     paymentBaseUnits(input.maxGasfreeFee, asset.decimals, "--max-gasfree-fee");
   assertPayTo(network, input.payTo);
   const validForSeconds = paymentValidity(input.validForSeconds, "--valid-for-seconds");
-  if (input.resourceUrl !== undefined) assertResourceUrl(input.resourceUrl);
+  const officialHost = new URL(DEFAULT_X402_FACILITATOR_URL).hostname;
+  const facilitatorHost = URL.parse(input.facilitatorUrl)?.hostname.replace(/\.$/, "");
+  const requiresPublicResource =
+    options.requireOfficialResource && facilitatorHost === officialHost;
+  if (requiresPublicResource && input.resourceUrl === undefined)
+    throw new UsageError(
+      "invalid_option",
+      "the official facilitator requires --resource-url with a public HTTPS domain",
+    );
+  if (input.resourceUrl !== undefined)
+    assertResourceUrl(input.resourceUrl, requiresPublicResource || options.roundtrip === true);
   const rawAmount: BaseUnits =
     input.rawAmount !== undefined
       ? paymentRawAmount(input.rawAmount, "--raw-amount")
@@ -142,13 +155,8 @@ function assertPayTo(network: NetworkDescriptor, payTo: string): void {
   );
 }
 
-function assertResourceUrl(value: string): void {
-  let resource: URL | undefined;
-  try {
-    resource = new URL(value);
-  } catch {
-    resource = undefined;
-  }
+function assertResourceUrl(value: string, publicHttps: boolean): void {
+  const resource = URL.parse(value);
   if (
     !resource ||
     !["http:", "https:"].includes(resource.protocol) ||
@@ -156,6 +164,21 @@ function assertResourceUrl(value: string): void {
     resource.password
   )
     throw new UsageError("invalid_value", "--resource-url must be HTTP(S) without credentials");
+  if (publicHttps) {
+    const hostname = resource.hostname.replace(/\.$/, "");
+    if (
+      resource.protocol !== "https:" ||
+      !hostname.includes(".") ||
+      isIP(hostname) !== 0 ||
+      hostname.endsWith(".localhost") ||
+      hostname.endsWith(".local") ||
+      resource.hash
+    )
+      throw new UsageError(
+        "invalid_value",
+        "--resource-url must use a public HTTPS domain without a fragment",
+      );
+  }
 }
 
 // Gives each payment request its deadline; dispose() runs when the request ends.

@@ -43,6 +43,8 @@ it("detaches only after readiness, keeps serving, and closes its listener on SIG
       "1000000",
       "--port",
       String(port),
+      "--resource-url",
+      "https://merchant.example/pay",
       "--daemon",
       "-o",
       "json",
