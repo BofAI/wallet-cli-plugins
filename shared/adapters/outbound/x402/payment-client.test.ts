@@ -733,6 +733,56 @@ it("carries Retry-After seconds on an endpoint rate limit", async () => {
     client.pay(scope, net, { url: "https://example.test/a", method: "GET", headers: [] }),
   ).rejects.toMatchObject({ code: "provider_rate_limited", details: { retryAfterSeconds: 8 } });
 });
+it.each(
+  (["verify", "settle"] as const).flatMap((phase) =>
+    ([false, true] as const).flatMap((toFile) =>
+      (
+        [
+          [429, 30, 30],
+          [429, 0, 0],
+          [429, -1, undefined],
+          [429, 1.5, undefined],
+          [429, "30", undefined],
+          [503, 30, undefined],
+        ] as const
+      ).map(([status, hint, kept]) => [phase, toFile, status, hint, kept] as const),
+    ),
+  ),
+)(
+  "keeps the paywall's %s Retry-After seconds (out file %s) for HTTP %s hint %j",
+  async (phase, toFile, status, hint, kept) => {
+    const directory = await mkdtemp(join(tmpdir(), "wallet-cli-x402-retry-"));
+    const client = new X402Service(
+      new X402PaymentClient(
+        challengeFetch,
+        async () => async () =>
+          Response.json(
+            { phase, code: "provider_rate_limited", httpStatus: status, retryAfterSeconds: hint },
+            { status: 502 },
+          ),
+      ),
+      new HostSigning(resolver as never, {} as never),
+      {} as never,
+      {} as never,
+      processBroadcastGuard,
+      () => Date.now(),
+    );
+    const error = await client
+      .pay(scope, net, {
+        url: "https://api.example/paid",
+        method: "GET",
+        headers: [],
+        ...(toFile ? { out: join(directory, "response.bin") } : {}),
+      })
+      .catch((error) => error);
+    expect(error).toMatchObject({
+      code: status === 429 ? "provider_rate_limited" : "provider_error",
+      details: { phase, httpStatus: status, paymentStatus: "unknown", retryPayment: false },
+    });
+    if (kept === undefined) expect(error.details).not.toHaveProperty("retryAfterSeconds");
+    else expect(error.details.retryAfterSeconds).toBe(kept);
+  },
+);
 it.each(["tron:3448148188", "tron:0xcd8690dc"])(
   "matches incoming %s without changing chain identity",
   async (network) => {

@@ -305,7 +305,7 @@ export class X402PaymentClient implements X402PaymentPort {
           /* Not a structured failure. */
         }
         if (signer && failure && (failure.phase === "verify" || failure.phase === "settle"))
-          throw providerPaymentError(failure.reason ?? failure.code, failure.phase, failure);
+          throw paywallRefusal(failure, failure.phase);
         const limited =
           response.status === 429 ||
           (failure && failure.error === "facilitator /settle failed with HTTP 429");
@@ -374,7 +374,7 @@ export class X402PaymentClient implements X402PaymentPort {
       if (!response.ok && signer && body && typeof body === "object" && !base.settled) {
         const failure = body as Record<string, unknown>;
         if (failure.phase === "verify" || failure.phase === "settle") {
-          throw providerPaymentError(failure.reason ?? failure.code, failure.phase, failure);
+          throw paywallRefusal(failure, failure.phase);
         }
       }
       return { ...base, response: body as X402Json };
@@ -826,6 +826,20 @@ function paidAmount(
       : { decimals, amount: fromBaseUnits(requirement.amount, decimals) }),
     rawAmount: requirement.amount,
   };
+}
+
+// The paywall sends its facilitator's Retry-After as `retryAfterSeconds` in the refusal body.
+function paywallRefusal(failure: Record<string, unknown>, phase: "verify" | "settle"): CliError {
+  const error = providerPaymentError(failure.reason ?? failure.code, phase, failure);
+  const seconds = failure.retryAfterSeconds;
+  if (
+    error.code !== "provider_rate_limited" ||
+    typeof seconds !== "number" ||
+    !Number.isSafeInteger(seconds) ||
+    seconds < 0
+  )
+    return error;
+  return withErrorDetails(error, { ...error.details, retryAfterSeconds: seconds });
 }
 
 // A dispatched approval that never confirmed may still land. The deadline can end the payment
