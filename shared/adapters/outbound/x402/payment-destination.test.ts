@@ -49,7 +49,7 @@ function fixture(
     processBroadcastGuard,
     () => Date.now(),
   );
-  const pay = (dryRun = false) =>
+  const pay = (dryRun = false, expectedResourceUrl?: string) =>
     client.pay(
       { deadline: new CommandDeadline(0), emit: vi.fn() } as never,
       selectedNetwork as never,
@@ -58,6 +58,7 @@ function fixture(
         method: "POST",
         headers: [],
         expectedPayTo,
+        ...(expectedResourceUrl === undefined ? {} : { expectedResourceUrl }),
         exactRawAmount: baseUnitAmount(oneToken),
         maxAmount: "1",
         token,
@@ -124,5 +125,25 @@ it("rejects a registered token precision override before HTTP or signing", async
     }),
   ).rejects.toMatchObject({ code: "invalid_option" });
   expect(fetcher).not.toHaveBeenCalled();
+  expect(resolve).not.toHaveBeenCalled();
+});
+
+it("refuses a roundtrip challenge for a different resource before signing", async () => {
+  const { pay, resolve, fetcher } = fixture(address);
+  await expect(pay(false, "https://example.com/other")).rejects.toMatchObject({
+    code: "no_matching_requirement",
+    details: { paymentStatus: "not_sent" },
+  });
+  expect(resolve).not.toHaveBeenCalled();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it("refuses a free response when roundtrip requires a payment challenge", async () => {
+  const { pay, resolve, fetcher } = fixture(address);
+  fetcher.mockResolvedValueOnce(Response.json({ ok: true }));
+  await expect(pay(false, "https://example.com")).rejects.toMatchObject({
+    code: "no_matching_requirement",
+    details: { paymentStatus: "not_sent" },
+  });
   expect(resolve).not.toHaveBeenCalled();
 });

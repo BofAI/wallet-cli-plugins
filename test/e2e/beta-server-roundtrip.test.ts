@@ -8,6 +8,19 @@ import { writeFileSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { AtomicFileStore, Keystore } from "@tron-walletcli/plugin-sdk/testing";
+const PUBLIC_PAY_URL = "https://merchant.example/qa/pay";
+
+function routePublicPaywall(port: number | undefined): string {
+  if (port === undefined) return "";
+  return `
+   if(url.href===${JSON.stringify(PUBLIC_PAY_URL)}) {
+     const request = new Request(input, init);
+     return realFetch(${JSON.stringify(`http://127.0.0.1:${port}/pay`)}, {
+       method: request.method, headers: request.headers, signal: request.signal, redirect: 'error'
+     });
+   }`;
+}
+
 async function port() {
   const s = createServer();
   await new Promise<void>((r) => s.listen(0, "127.0.0.1", r));
@@ -37,6 +50,8 @@ it.skipIf(!has("x402")).each(["SIGINT", "SIGTERM"] as const)(
         "nile",
         "--pay-to",
         "TCLBgkbfVkJroVBJVqBEsxtPNQEQMTQCLQ",
+        "--resource-url",
+        PUBLIC_PAY_URL,
         "--port",
         String(p),
         "--output",
@@ -60,9 +75,10 @@ it.skipIf(!has("x402")).each(["SIGINT", "SIGTERM"] as const)(
       const r = await fetch(`http://127.0.0.1:${p}/pay`);
       expect(r.status).toBe(402);
       expect(r.headers.has("payment-required")).toBe(true);
-      expect(((await r.json()) as { accepts: { network: string }[] }).accepts[0]!.network).toBe(
-        "tron:0xcd8690dc",
-      );
+      expect(await r.json()).toMatchObject({
+        resource: { url: PUBLIC_PAY_URL },
+        accepts: [{ network: "tron:0xcd8690dc" }],
+      });
     } finally {
       const stopped = new Promise<{ code: number | null; signal: string | null }>((resolve) =>
         child.once("close", (code, signal) => resolve({ code, signal })),
@@ -98,11 +114,12 @@ it
         `${tronAllowancePreload}
 import {appendFileSync} from 'node:fs';const realFetch=globalThis.fetch;globalThis.fetch=async(input,init)=>{
    const url=new URL(input instanceof Request?input.url:input);
-   if(url.hostname==='127.0.0.1')return realFetch(input,init);
+   ${routePublicPaywall(p)}
    if(url.origin!=='https://facilitator.bankofai.io')throw new Error('unexpected network');
    if(url.pathname==='/supported')return Response.json({kinds:[{x402Version:2,scheme:'exact',network:'tron:0xcd8690dc'}]});
    const data=JSON.parse(init.body);
    if(data.paymentRequirements.asset!==${JSON.stringify(token === "USDD" ? "TGjgvdTWWrybVLaVeFqSyVqJQWjxqRYbaK" : "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf")})throw new Error('wrong exact asset');
+   if(data.paymentPayload.resource?.url!==${JSON.stringify(PUBLIC_PAY_URL)})throw new Error('wrong resource URL');
    if(!data.paymentPayload.payload.signature)throw new Error('missing signature');
    appendFileSync(${JSON.stringify(log)},url.pathname+'\\n');
    if(url.pathname==='/verify')return new Response(JSON.stringify({isValid:true}));
@@ -121,6 +138,8 @@ import {appendFileSync} from 'node:fs';const realFetch=globalThis.fetch;globalTh
           "nile",
           "--pay-to",
           "TCLBgkbfVkJroVBJVqBEsxtPNQEQMTQCLQ",
+          "--resource-url",
+          PUBLIC_PAY_URL,
           "--port",
           String(p),
           "--token",
@@ -142,7 +161,8 @@ import {appendFileSync} from 'node:fs';const realFetch=globalThis.fetch;globalTh
       expect(r.status, r.stderr + r.stdout).toBe(0);
       if (mode === "json") {
         const result = JSON.parse(r.stdout).data;
-        expect(result.pay.settled).toBe(true);
+        expect(result.pay).toMatchObject({ settled: true, url: PUBLIC_PAY_URL });
+        expect(result.serve).toMatchObject({ resourceUrl: PUBLIC_PAY_URL });
         expect(result.serve).toHaveProperty("rawAmount");
       } else {
         expect(r.stdout).toContain("Payment settled");
@@ -185,6 +205,7 @@ it
           : "1300000";
     const missing = scenario === "USDD-missing";
     const home = newHome("beta-gasfree-warning-");
+    const merchantPort = command === "roundtrip" ? await port() : undefined;
     try {
       new Keystore(home, new AtomicFileStore(), () => "Test-password1").import({
         secret: Wallet.createRandom().privateKey.slice(2),
@@ -203,7 +224,7 @@ const payTo = 'TCLBgkbfVkJroVBJVqBEsxtPNQEQMTQCLQ';
 const requirement = {scheme:'exact_gasfree',network,amount:${JSON.stringify(raw)},asset:${JSON.stringify(asset)},payTo,maxTimeoutSeconds:300,extra:{}};
 globalThis.fetch = async(input,init) => {
  const url=new URL(input instanceof Request?input.url:input);
- if(url.hostname==='127.0.0.1') return realFetch(input,init);
+ ${routePublicPaywall(merchantPort)}
  if(url.pathname.includes('/api/v1/address/')) return Response.json({code:200,data:{gasFreeAddress:payTo,active:true,nonce:0,assets:${missing ? "[]" : JSON.stringify([{ tokenAddress: asset, transferFee: scenario === "USDD-fallback" ? "0" : fee }])}}});
  if(url.pathname.endsWith('/api/v1/config/provider/all')) return Response.json({code:200,data:{providers:[{address:payTo}]}});
  if(url.hostname==='paywall.example') {
@@ -216,6 +237,7 @@ globalThis.fetch = async(input,init) => {
  if(url.origin==='https://facilitator.bankofai.io') {
    if(url.pathname==='/supported')return Response.json({kinds:[{x402Version:2,scheme:'exact_gasfree',network}]});
    const data=JSON.parse(init.body); const payload=data.paymentPayload.payload;
+   if(data.paymentPayload.resource?.url!==${JSON.stringify(PUBLIC_PAY_URL)})throw new Error('wrong resource URL');
    if(!payload.signature || payload.gasfree.maxFee!==${JSON.stringify(fee)} || payload.gasfree.value!==${JSON.stringify(raw)})throw new Error('missing SDK fee/signature');
    appendFileSync(${JSON.stringify(log)},url.pathname+'\\n');
    if(url.pathname==='/verify')return Response.json({isValid:true});
@@ -232,8 +254,10 @@ globalThis.fetch = async(input,init) => {
               "TCLBgkbfVkJroVBJVqBEsxtPNQEQMTQCLQ",
               "--amount",
               "0.01",
+              "--resource-url",
+              PUBLIC_PAY_URL,
               "--port",
-              String(await port()),
+              String(merchantPort),
             ];
       const result = spawnSync(
         process.execPath,

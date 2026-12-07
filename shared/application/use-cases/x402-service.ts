@@ -228,7 +228,7 @@ export class X402Service {
     const { facilitator, host } = this.#paywalls();
     const paywall = new Paywall(
       facilitator,
-      paywallTerms(network, input, facilitator),
+      paywallTerms(network, input, facilitator, { requireOfficialResource: true }),
       freshRequestDeadlines(requestTimeoutMs),
     );
     const handle = await host.start(
@@ -249,13 +249,14 @@ export class X402Service {
     scope: TransactionScope,
     network: NetworkDescriptor,
     input: X402ServeInput,
+    options: { requireOfficialResource?: boolean } = {},
   ): Promise<X402Roundtrip> {
     let handle: Awaited<ReturnType<X402PaywallHost["start"]>>;
     try {
       const { facilitator, host } = this.#paywalls();
       const paywall = new Paywall(
         facilitator,
-        paywallTerms(network, input, facilitator),
+        paywallTerms(network, input, facilitator, { ...options, roundtrip: true }),
         sharedRequestDeadline(scope.deadline),
       );
       handle = await host.start(
@@ -278,7 +279,8 @@ export class X402Service {
         scope,
         network,
         {
-          url: served.payUrl,
+          url: input.resourceUrl ?? served.payUrl,
+          ...(input.resourceUrl === undefined ? {} : { expectedResourceUrl: input.resourceUrl }),
           method: "GET",
           headers: [],
           ...(input.token === undefined ? {} : { token: input.token }),

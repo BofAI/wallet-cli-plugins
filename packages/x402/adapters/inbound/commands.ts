@@ -213,7 +213,10 @@ const persistentServeFields = serveFields.extend({
     .describe("milliseconds each /pay request may take; 0 means no limit"),
 });
 
-const roundtripFields = serveFields.omit({ host: true, resourceUrl: true, daemon: true }).extend({
+const roundtripFields = serveFields.omit({ host: true, daemon: true }).extend({
+  resourceUrl: serveFields.shape.resourceUrl.describe(
+    "public HTTPS URL that routes to the paywall",
+  ),
   gasfreeRelay: payFields.shape.gasfreeRelay,
   maxGasfreeFee: payFields.shape.maxGasfreeFee,
   maxGasfreeFeeRaw: payFields.shape.maxGasfreeFeeRaw,
@@ -262,13 +265,15 @@ export function x402Commands(serviceFor: (ctx: CommandContext) => X402Service): 
     capability: "x402.serve",
     summary: "Run a local x402-protected endpoint",
     description:
-      "Run a local x402-protected endpoint. --timeout limits startup; --request-timeout limits\n" +
-      "each request's verify-and-settle. The ready server keeps running until stopped.",
+      "Run a local x402-protected endpoint. --timeout limits startup and --request-timeout limits\n" +
+      "each request's verify-and-settle. The official facilitator requires a public HTTPS --resource-url.",
     fields: persistentServeFields,
     refine: serveRefinement,
     exclusive: serveExclusive,
     examples: [
-      { cmd: "wallet-cli x402 serve --pay-to T... --amount 1 --token USDT --network tron" },
+      {
+        cmd: "wallet-cli x402 serve --pay-to T... --amount 1 --token USDT --network nile --resource-url https://merchant.example/pay",
+      },
     ],
     run: async (ctx, network, input) => {
       if (!network) throw new Error("x402 serve requires a resolved network");
@@ -288,18 +293,25 @@ export function x402Commands(serviceFor: (ctx: CommandContext) => X402Service): 
     capability: "x402.pay",
     summary: "Start a local paywall, pay it, and exit",
     description:
-      "Start a loopback x402 paywall, pay it, and exit, all within one command deadline.\n" +
+      "Start an x402 paywall, pay it, and exit within one command deadline.\n" +
+      "The official facilitator requires --resource-url with a public HTTPS domain.\n" +
       "Prerequisite approvals confirm before the payment.",
     fields: roundtripFields,
     refine: serveRefinement,
     exclusive: [...serveExclusive, gasfreeFeeLimitGroup],
-    examples: [{ cmd: "wallet-cli x402 roundtrip --pay-to T... --network tron --password-stdin" }],
+    examples: [
+      {
+        cmd: "wallet-cli x402 roundtrip --pay-to T... --network nile --resource-url https://merchant.example/pay --password-stdin",
+      },
+    ],
     run: async (ctx, network, input) => {
       if (!network) throw new Error("x402 roundtrip requires a resolved network");
-      const { serve, pay } = await serviceFor(ctx).roundtrip(ctx, network, {
-        ...input,
-        host: "127.0.0.1",
-      });
+      const { serve, pay } = await serviceFor(ctx).roundtrip(
+        ctx,
+        network,
+        { ...input, host: "127.0.0.1" },
+        { requireOfficialResource: true },
+      );
       return { serve, pay };
     },
   } satisfies Command);
