@@ -103,6 +103,7 @@ describe("X402Service", () => {
           signPermit2Approval: expect.any(Function),
         },
         approver: { approve: expect.any(Function) },
+        selectPayment: expect.any(Function),
         guard: processBroadcastGuard,
         submit: { signal: expect.any(AbortSignal), assertDispatchable: expect.any(Function) },
         limits: { gasfreeFeeCapped: false },
@@ -532,19 +533,28 @@ describe("X402Service Permit2 approve intent", () => {
   const TRON_ROUTE = "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf";
   const TRON_REGISTERED = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 
-  async function paid(net: unknown, spender: string, registered: string, routeAsset: string) {
-    const pay = vi.fn(async (_options: unknown) => ({ settled: true }) as X402PaidResult);
+  async function paid(
+    net: unknown,
+    spender: string,
+    selectedAsset: string,
+    inspected = selectedAsset,
+  ) {
+    // The SDK's selection may differ from the first offer that inspection shows.
+    const pay = vi.fn(async (options: { selectPayment(asset: string): void }) => {
+      options.selectPayment(selectedAsset);
+      return { settled: true } as X402PaidResult;
+    });
     const payments = {
       request: vi.fn(async () => ({
         kind: "payment-required" as const,
         inspection: {
           dryRun: true,
-          selected: { asset: routeAsset, amount: "1" },
+          selected: { asset: inspected, amount: "1" },
         } as X402Inspection,
         pay,
         close: vi.fn(async () => {}),
       })),
-      facts: () => ({ permit2: { spender, tokens: [registered] }, tokenDecimals: () => 6 }),
+      facts: () => ({ permit2: { spender }, tokenDecimals: () => 6 }),
     };
     const signing = {
       assertCanSign: vi.fn(),
@@ -589,7 +599,7 @@ describe("X402Service Permit2 approve intent", () => {
   });
 
   it("signs a sponsored EVM approve of a pinned token outside the address book", async () => {
-    const p = await paid(EVM, EVM_PERMIT2, REGISTERED, PINNED.toLowerCase());
+    const p = await paid(EVM, EVM_PERMIT2, PINNED.toLowerCase());
 
     await expect(p.payer.signTransaction({ to: PINNED }, evmApprove(PINNED))).resolves.toBe(
       "signed",
@@ -598,7 +608,7 @@ describe("X402Service Permit2 approve intent", () => {
   });
 
   it("refuses a sponsored EVM approve of another token, even a registered one", async () => {
-    const p = await paid(EVM, EVM_PERMIT2, REGISTERED, PINNED);
+    const p = await paid(EVM, EVM_PERMIT2, PINNED, REGISTERED);
 
     await expect(
       p.payer.signTransaction({ to: REGISTERED }, evmApprove(REGISTERED)),
@@ -617,7 +627,7 @@ describe("X402Service Permit2 approve intent", () => {
   });
 
   it("refuses a sponsored TRON approve of another token, even a registered one", async () => {
-    const p = await paid(TRON, TRON_PERMIT2, TRON_REGISTERED, TRON_ROUTE);
+    const p = await paid(TRON, TRON_PERMIT2, TRON_ROUTE, TRON_REGISTERED);
 
     await expect(
       p.payer.signPermit2Approval({ txID: "ab" }, tronApprove(TRON_REGISTERED)),
@@ -629,7 +639,7 @@ describe("X402Service Permit2 approve intent", () => {
   });
 
   it("self-broadcasts a TRON approve only of the token being paid", async () => {
-    const p = await paid(TRON, TRON_PERMIT2, TRON_REGISTERED, TRON_ROUTE);
+    const p = await paid(TRON, TRON_PERMIT2, TRON_ROUTE, TRON_REGISTERED);
     const request = {
       spender: TRON_PERMIT2,
       requiredAllowance: "1",

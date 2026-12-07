@@ -165,7 +165,7 @@ export class X402PaymentClient implements X402PaymentPort {
         close: async () => {
           await out?.release();
         },
-        pay: async ({ payer: signer, approver, guard, submit, limits }) => {
+        pay: async ({ payer: signer, approver, selectPayment, guard, submit, limits }) => {
           guard.assertAllowed();
           phase = "create_payment";
           try {
@@ -179,6 +179,7 @@ export class X402PaymentClient implements X402PaymentPort {
                 network,
                 signer,
                 approver,
+                selectPayment,
                 scope,
                 input,
                 limits,
@@ -387,6 +388,7 @@ export class X402PaymentClient implements X402PaymentPort {
     network: NetworkDescriptor,
     signer: PayerSigner,
     approver: Permit2Approver,
+    selectPayment: (asset: string) => void,
     scope: TransactionScope,
     input: X402PaymentRequest,
     limits: X402PayerLimits,
@@ -485,6 +487,10 @@ export class X402PaymentClient implements X402PaymentPort {
       recordApprovalFailure: (error) => {
         authorization.approvalFailure = error;
       },
+    });
+    // Manual hooks run first, before the scheme signs anything or builds an approval.
+    client.onBeforePaymentCreation(async ({ selectedRequirements }) => {
+      selectPayment(selectedRequirements.asset);
     });
     client.onPaymentCreationFailure(async ({ error }) => {
       creationError = sdkPaymentError(error, "create_payment");
@@ -637,8 +643,8 @@ interface SchemeContext {
 interface FamilyIntegration {
   // Registers the family's x402 schemes on the SDK client.
   registerSchemes(client: x402Client, context: SchemeContext): Promise<void>;
-  // Permit2 contract and the registered tokens it may be approved for; undefined without a deployment.
-  permit2(network: NetworkDescriptor, tokens: readonly string[]): X402PaymentFacts["permit2"];
+  // Permit2 contract; undefined without a deployment.
+  permit2(network: NetworkDescriptor): X402PaymentFacts["permit2"];
   readonly signTransaction: X402WalletOptions["signTransaction"];
 }
 
@@ -667,10 +673,7 @@ const FAMILY_INTEGRATIONS: Readonly<Record<ChainFamily, FamilyIntegration>> = {
         new ExactEvmScheme({ ...bridge, ...reads } as unknown as ClientEvmSigner),
       );
     },
-    permit2: (_network, tokens) => ({
-      spender: evmAddress.canonical(EVM_PERMIT2_ADDRESS),
-      tokens: tokens.map((token) => evmAddress.canonical(token)),
-    }),
+    permit2: () => ({ spender: evmAddress.canonical(EVM_PERMIT2_ADDRESS) }),
     signTransaction: signEvmPaymentTransaction,
   },
   tron: {
@@ -781,17 +784,16 @@ const FAMILY_INTEGRATIONS: Readonly<Record<ChainFamily, FamilyIntegration>> = {
         client.register(wireNetwork, gasfree);
       }
     },
-    permit2: (network, tokens) => {
+    permit2: (network) => {
       const spender = PERMIT2_ADDRESSES[toX402Network(network)];
-      return spender ? { spender, tokens } : undefined;
+      return spender ? { spender } : undefined;
     },
     signTransaction: signTronPermit2Approval,
   },
 };
 
 function paymentFacts(network: NetworkDescriptor): X402PaymentFacts {
-  const tokens = Object.values(X402_TOKENS[network.id] ?? {}).map((t) => t.address);
-  const permit2 = FAMILY_INTEGRATIONS[network.family].permit2(network, tokens);
+  const permit2 = FAMILY_INTEGRATIONS[network.family].permit2(network);
   return {
     ...(permit2 ? { permit2 } : {}),
     tokenDecimals: (token) => metadata(network.id, token)?.decimals,

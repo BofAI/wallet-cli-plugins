@@ -4,7 +4,6 @@ import {
   CliError,
   errorMessage,
   ExecutionError,
-  sameAddress,
   sunAmount,
   UNLIMITED_ALLOWANCE,
   UsageError,
@@ -15,12 +14,12 @@ import type {
   TransactionScope,
 } from "@tron-walletcli/plugin-sdk/application";
 import type {
+  Permit2ApproveIntent,
   Permit2ApproveRequest,
   Permit2Approver,
   SignedApproval,
-  X402PaymentFacts,
 } from "../contracts/x402-payer.js";
-import { X402_APPROVE_FEE_LIMIT_SUN } from "../services/payer-policy.js";
+import { isIntentToken, X402_APPROVE_FEE_LIMIT_SUN } from "../services/payer-policy.js";
 
 const APPROVE = "approve(address,uint256)";
 
@@ -31,23 +30,22 @@ export class X402Permit2Approvals {
   approver(
     scope: TransactionScope,
     network: NetworkDescriptor,
-    facts: X402PaymentFacts,
+    intent: Permit2ApproveIntent | undefined,
   ): Permit2Approver {
-    return { approve: (request) => this.#approve(scope, network, facts, request) };
+    return { approve: (request) => this.#approve(scope, network, intent, request) };
   }
 
   async #approve(
     scope: TransactionScope,
     network: NetworkDescriptor,
-    facts: X402PaymentFacts,
+    intent: Permit2ApproveIntent | undefined,
     request: Permit2ApproveRequest,
   ): Promise<SignedApproval> {
-    const permit2 = facts.permit2;
     if (
       network.family !== "tron" ||
-      !permit2 ||
-      request.spender !== permit2.spender ||
-      !permit2.tokens.some((token) => sameAddress(network.family, token, request.token))
+      !intent ||
+      request.spender !== intent.spender ||
+      !isIntentToken(intent, network.family, request.token)
     ) {
       throw new ChainError(
         "signed_payload_mismatch",

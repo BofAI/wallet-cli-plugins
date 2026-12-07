@@ -2,6 +2,7 @@ import type {
   DecodedEvmApprove,
   DecodedTronApprove,
   PayerSigner,
+  Permit2ApproveIntent,
   SignedApproval,
 } from "../contracts/x402-payer.js";
 import type {
@@ -34,8 +35,8 @@ export interface PayerPolicy {
   readonly gasfreeFeeDecimals?: (token: string) => number | undefined;
   // Unix seconds.
   readonly now: () => number;
-  // Only approve(spender, MaxUint256) on these tokens from the payer; absent forbids signing transactions.
-  readonly approveIntent?: { readonly spender: string; readonly tokens: readonly string[] };
+  // Absent forbids signing transactions.
+  readonly approveIntent?: Permit2ApproveIntent;
 }
 
 // The payer's signing capability before the payment policy is applied.
@@ -160,6 +161,15 @@ function assertSignedTheRequest(signed: TypedDataSignature, primaryType: string)
   }
 }
 
+export function isIntentToken(
+  intent: Permit2ApproveIntent,
+  family: ChainFamily,
+  token: string | undefined,
+): boolean {
+  const paid = intent.token();
+  return token !== undefined && paid !== undefined && sameAddress(family, paid, token);
+}
+
 function refuseApprove(why: string, chain = "TRON"): never {
   throw new ChainError(
     "signed_payload_mismatch",
@@ -171,8 +181,7 @@ function refuseApprove(why: string, chain = "TRON"): never {
 function assertEvmApproveIntent(decoded: DecodedEvmApprove, policy: PayerPolicy): void {
   const intent = policy.approveIntent;
   if (!intent) return refuseApprove("no approve was requested", "EVM");
-  const token = decoded.token;
-  if (token === undefined || !intent.tokens.some((t) => sameAddress(policy.family, t, token)))
+  if (!isIntentToken(intent, policy.family, decoded.token))
     return refuseApprove("unknown token contract", "EVM");
   if (decoded.valueWei !== "0") return refuseApprove("value is not 0", "EVM");
   if (decoded.unlimitedApproveSpender !== intent.spender)
@@ -193,7 +202,7 @@ function assertApproveIntent(
     return refuseApprove(`contract type ${String(decoded.contractType)}`);
   if (decoded.owner !== payer) return refuseApprove("owner is not the payer");
   const token = decoded.token;
-  if (token === undefined || !intent.tokens.some((t) => sameAddress(policy.family, t, token)))
+  if (token === undefined || !isIntentToken(intent, policy.family, token))
     return refuseApprove("unknown token contract");
   if (Number(decoded.callValueSun) !== 0) return refuseApprove("call_value is not 0");
   if (decoded.unlimitedApproveSpender !== intent.spender)

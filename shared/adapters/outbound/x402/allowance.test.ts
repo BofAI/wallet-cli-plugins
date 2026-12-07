@@ -964,7 +964,21 @@ it("names a sent approval whose confirmation the command deadline ended", async 
 
 describe("x402 TRON approval through the real approval pipeline", () => {
   const SIGNED_ID = "ef".repeat(32);
-  async function payWith(broadcast: (check: DispatchCheck) => Promise<never>) {
+  const USDT_OFFER = {
+    network: "tron:0xcd8690dc",
+    scheme: "exact",
+    amount: "1000000",
+    asset: "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf",
+    payTo: "TCLBgkbfVkJroVBJVqBEsxtPNQEQMTQCLQ",
+    maxTimeoutSeconds: 300,
+    extra: { assetTransferMethod: "permit2" },
+  };
+  const PINNED_USDT = { token: "USDT", maxAmount: "1" };
+  async function payWith(
+    broadcast: (check: DispatchCheck) => Promise<never>,
+    accepts: readonly object[] = [USDT_OFFER],
+    pins: object = PINNED_USDT,
+  ) {
     const key = Wallet.createRandom().privateKey;
     const address = TronWeb.address.fromPrivateKey(key.slice(2)) as string;
     vi.spyOn(providers.HttpProvider.prototype, "request").mockImplementation(async (path) => {
@@ -975,17 +989,7 @@ describe("x402 TRON approval through the real approval pipeline", () => {
     const challenge = {
       x402Version: 2,
       resource: { url: "https://payment.example" },
-      accepts: [
-        {
-          network: "tron:0xcd8690dc",
-          scheme: "exact",
-          amount: "1000000",
-          asset: "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf",
-          payTo: "TCLBgkbfVkJroVBJVqBEsxtPNQEQMTQCLQ",
-          maxTimeoutSeconds: 300,
-          extra: { assetTransferMethod: "permit2" },
-        },
-      ],
+      accepts,
     };
     const fetcher = vi.fn<typeof fetch>(async () =>
       Response.json(challenge, {
@@ -994,10 +998,10 @@ describe("x402 TRON approval through the real approval pipeline", () => {
       }),
     );
     const gateway = {
-      triggerSmartContract: async () => ({
+      triggerSmartContract: vi.fn(async () => ({
         txID: SIGNED_ID,
         raw_data: { timestamp: Date.now(), expiration: Date.now() + 60_000, contract: [{}] },
-      }),
+      })),
       estimateResources: async () => ({ feeModel: "tron-resource", energy: 1 }),
       prepareTransaction: async (tx: unknown) => tx,
       encodeTransactionHex: () => "0a02",
@@ -1056,8 +1060,7 @@ describe("x402 TRON approval through the real approval pipeline", () => {
           url: "https://payment.example",
           method: "GET",
           headers: [],
-          token: "USDT",
-          maxAmount: "1",
+          ...pins,
         },
       )
       .catch((e: unknown) => e)) as Error & { code: string; details: object };
@@ -1083,6 +1086,24 @@ describe("x402 TRON approval through the real approval pipeline", () => {
     });
     expect(signer.signTypedData).not.toHaveBeenCalled();
     expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it("approves the token the SDK selects when its default controls skip the first offer", async () => {
+    const usdd = { ...USDT_OFFER, asset: "TGjgvdTWWrybVLaVeFqSyVqJQWjxqRYbaK" };
+    const { error, gateway } = await payWith(
+      async (check) => {
+        check.assertDispatchable();
+        throw new ChainError("transaction_rejected", "CONTRACT_VALIDATE_ERROR");
+      },
+      [usdd, USDT_OFFER],
+      {},
+    );
+    expect(error).toMatchObject({ code: "transaction_rejected" });
+    expect(gateway.broadcast).toHaveBeenCalledOnce();
+    expect(gateway.triggerSmartContract).toHaveBeenCalledOnce();
+    expect(gateway.triggerSmartContract.mock.calls[0]).toEqual(
+      expect.arrayContaining([USDT_OFFER.asset, "approve(address,uint256)"]),
+    );
   });
 
   it("keeps a definite rejection of the dispatched approval without a txId", async () => {
