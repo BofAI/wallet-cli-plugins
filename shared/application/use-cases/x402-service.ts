@@ -293,7 +293,7 @@ export class X402Service {
         network,
         {
           url: input.resourceUrl ?? served.payUrl,
-          ...(input.resourceUrl === undefined ? {} : { expectedResourceUrl: input.resourceUrl }),
+          expectedResourceUrl: served.resourceUrl,
           method: "GET",
           headers: [],
           ...(input.token === undefined ? {} : { token: input.token }),

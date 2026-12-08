@@ -5,6 +5,7 @@ import {
   Paywall,
   paywallTerms,
   sharedRequestDeadline,
+  X402_PLACEHOLDER_RESOURCE_URL,
 } from "./x402-paywall.js";
 import { TransportError } from "@tron-walletcli/plugin-sdk/domain";
 import type { NetworkDescriptor } from "@tron-walletcli/plugin-sdk/domain";
@@ -45,7 +46,6 @@ const input = (extra: Partial<X402ServeInput> = {}): X402ServeInput => ({
 
 describe("paywallTerms", () => {
   it.each([
-    undefined,
     "http://127.0.0.1:4020/pay",
     "https://127.0.0.1/pay",
     "https://[::1]/pay",
@@ -78,6 +78,24 @@ describe("paywallTerms", () => {
       ),
     ).toMatchObject({ resourceUrl });
   });
+
+  it.each(["https://facilitator.bankofai.io", "https://facilitator.example"])(
+    "advertises the placeholder resource for the remote facilitator %s",
+    (facilitatorUrl) => {
+      expect(
+        paywallTerms(evm, input({ facilitatorUrl }), assets, { requireOfficialResource: true }),
+      ).toMatchObject({ resourceUrl: X402_PLACEHOLDER_RESOURCE_URL });
+    },
+  );
+
+  it.each(["https://127.0.0.1:9000", "https://localhost:9000", "https://[::1]:9000"])(
+    "advertises the local pay URL for the loopback facilitator %s",
+    (facilitatorUrl) => {
+      expect(paywallTerms(evm, input({ facilitatorUrl }), assets)).not.toHaveProperty(
+        "resourceUrl",
+      );
+    },
+  );
 
   it("defaults the token, amount and validity", () => {
     expect(paywallTerms(evm, input(), assets)).toMatchObject({
@@ -152,6 +170,7 @@ describe("handling a payment request", () => {
   async function open(
     offer: Partial<X402FacilitatorOffer> = {},
     requests = sharedRequestDeadline(NO_DEADLINE),
+    facilitatorUrl = "https://127.0.0.1:9000",
   ) {
     const full: X402FacilitatorOffer = {
       requirement,
@@ -167,7 +186,7 @@ describe("handling a payment request", () => {
     const facilitator = { offer: vi.fn(async () => full) };
     const paywall = await new Paywall(
       facilitator,
-      paywallTerms(evm, input(), assets),
+      paywallTerms(evm, input({ facilitatorUrl }), assets),
       requests,
     ).open(NO_DEADLINE);
     const details = paywall.publish("http://127.0.0.1:4020/pay");
@@ -187,6 +206,17 @@ describe("handling a payment request", () => {
       x402Version: 2,
       resource: { url: "http://127.0.0.1:4020/pay" },
       accepts: [requirement],
+    });
+  });
+
+  it("advertises the placeholder, not the listening URL, for a remote facilitator", async () => {
+    const { paywall, details } = await open({}, undefined, "https://facilitator.example");
+    expect(details).toMatchObject({
+      payUrl: "http://127.0.0.1:4020/pay",
+      resourceUrl: X402_PLACEHOLDER_RESOURCE_URL,
+    });
+    await expect(paywall.handlePaymentRequest(undefined, CONNECTED)).resolves.toMatchObject({
+      challenge: { resource: { url: X402_PLACEHOLDER_RESOURCE_URL } },
     });
   });
 

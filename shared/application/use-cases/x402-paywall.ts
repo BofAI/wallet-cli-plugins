@@ -44,6 +44,7 @@ export interface PaywallTerms extends X402PaywallTerms {
   readonly token?: string;
   // Whole tokens, as given.
   readonly amount?: string;
+  // Absent only for a facilitator on a loopback host, where the local pay URL is advertised.
   readonly resourceUrl?: string;
 }
 
@@ -96,13 +97,13 @@ export function paywallTerms(
   const facilitatorHost = URL.parse(input.facilitatorUrl)?.hostname.replace(/\.$/, "");
   const requiresPublicResource =
     options.requireOfficialResource && facilitatorHost === officialHost;
-  if (requiresPublicResource && input.resourceUrl === undefined)
-    throw new UsageError(
-      "invalid_option",
-      "the official facilitator requires --resource-url with a public HTTPS domain",
-    );
   if (input.resourceUrl !== undefined)
     assertResourceUrl(input.resourceUrl, requiresPublicResource || options.roundtrip === true);
+  const resourceUrl =
+    input.resourceUrl ??
+    (facilitatorHost !== undefined && isLoopbackHost(facilitatorHost)
+      ? undefined
+      : X402_PLACEHOLDER_RESOURCE_URL);
   const rawAmount: BaseUnits =
     input.rawAmount !== undefined
       ? paymentRawAmount(input.rawAmount, "--raw-amount")
@@ -122,8 +123,22 @@ export function paywallTerms(
         ? { token: symbol }
         : {}),
     ...(input.amount === undefined ? {} : { amount: input.amount }),
-    ...(input.resourceUrl === undefined ? {} : { resourceUrl: input.resourceUrl }),
+    ...(resourceUrl === undefined ? {} : { resourceUrl }),
   };
+}
+
+// A remote facilitator's edge refuses a verify body that names a loopback or private URL, and the
+// facilitator does not bind the resource URL to the signature, so a remote one gets this instead.
+export const X402_PLACEHOLDER_RESOURCE_URL = "https://x402-paywall.invalid/pay";
+
+function isLoopbackHost(hostname: string): boolean {
+  return (
+    hostname === "localhost" ||
+    hostname.endsWith(".localhost") ||
+    hostname === "[::1]" ||
+    // URL parsing turns every IPv4 form into dotted decimal.
+    /^127(\.\d+){3}$/.test(hostname)
+  );
 }
 
 function assertRelaySelection(selection: string): void {

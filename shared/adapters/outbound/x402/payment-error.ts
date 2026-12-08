@@ -43,6 +43,9 @@ const reasons: Record<string, () => TransportError> = {
 
 const CLOCK_SKEW = /\bDEADLINE_OR_CLOCK_SKEW\b/;
 
+const VERIFY_FORBIDDEN =
+  "x402 payment verification failed. The facilitator refused verification (HTTP 403); a paywall that advertises a loopback or private resource URL causes this.";
+
 function expiredAuthorization(phase?: PaymentPhase, evidence?: Record<string, unknown>) {
   return new TransportError(
     "tx_expired",
@@ -74,7 +77,12 @@ export function providerPaymentError(
     typeof key === "string" && Object.hasOwn(reasons, key) ? reasons[key]!() : undefined;
   return new TransportError(
     evidence?.httpStatus === 429 ? "provider_rate_limited" : (known?.code ?? "provider_error"),
-    known?.message ?? `x402 payment ${phase === "verify" ? "verification" : "settlement"} failed`,
+    known?.message ??
+      (phase === "verify"
+        ? evidence?.httpStatus === 403
+          ? VERIFY_FORBIDDEN
+          : "x402 payment verification failed"
+        : "x402 payment settlement failed"),
     {
       phase,
       paymentStatus: "unknown",
