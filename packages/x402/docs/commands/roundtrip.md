@@ -19,7 +19,7 @@ Runs [`x402 serve`](serve.md) and [`x402 pay`](pay.md) in one step: it starts th
 
 One `--timeout` covers the whole run: start-up, the payment, and the local server's verification and settlement. The server is then closed without waiting for open connections.
 
-The listener binds to loopback. The official facilitator requires `--resource-url` with a public HTTPS domain. Configure your HTTPS reverse proxy to forward that URL to the listener's `/pay` route and preserve the x402 payment headers. The buyer requests the public URL and checks that the challenge names the same resource before signing. With a custom facilitator, omitting `--resource-url` makes the buyer use the local listener.
+The listener binds to loopback. Without `--resource-url`, the buyer requests the local listener, and the paywall advertises the placeholder `https://x402-paywall.invalid/pay` to a facilitator that is not on a loopback host (the BofAI facilitators' edge has been seen to refuse a loopback or private resource URL with HTTP 403), or the local `/pay` URL to a facilitator on a loopback host. The buyer checks that the challenge names the advertised resource before signing. With `--resource-url`, which must be a public HTTPS domain, the buyer requests that URL instead: configure your HTTPS reverse proxy to forward it to the listener's `/pay` route and preserve the x402 payment headers.
 
 The same validation as `x402 serve` applies to the price, token, scheme, port and facilitator options. The command requires an account and the master password via `--password-stdin`.
 
@@ -36,7 +36,7 @@ The same validation as `x402 serve` applies to the price, token, scheme, port an
 | `--scheme <exact\|exact_gasfree>` | Payment scheme (default `exact`); `exact_gasfree` on TRON only |
 | `--valid-for-seconds <n>` | How long a payment authorization stays valid, 1–86400 (default `300`) |
 | `--port <n>` | Port, 1–65535 (default `4020`) |
-| `--resource-url <url>` | Public HTTPS URL to advertise and request. Required with the official facilitator |
+| `--resource-url <url>` | Public HTTPS URL to advertise and request. Default: request the local listener and advertise the placeholder `https://x402-paywall.invalid/pay` (the local `/pay` URL for a facilitator on a loopback host) |
 | `--facilitator-url <url>` | HTTPS facilitator (default `https://facilitator.bankofai.io`) |
 | `--gasfree-relay <official\|gasfree\|url>` | GasFree account data source for `exact_gasfree`; see [`x402 pay`](pay.md) |
 | `--max-gasfree-fee <n>` / `--max-gasfree-fee-raw <n>` | Cap on the GasFree fee; mutually exclusive |

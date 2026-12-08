@@ -249,3 +249,25 @@ it("keeps a known settlement after the paid request was sent", () => {
   expect(result.details).toMatchObject({ paymentStatus: "settled", settled: true });
   expect(result.details).not.toHaveProperty("outcome");
 });
+
+it("names the loopback resource cause when verify gets HTTP 403", () => {
+  const forbidden = providerPaymentError("provider_error", "verify", { httpStatus: 403 });
+  expect(forbidden).toMatchObject({
+    code: "provider_error",
+    message:
+      "x402 payment verification failed. The facilitator refused verification (HTTP 403); a paywall that advertises a loopback or private resource URL can cause this.",
+    details: {
+      phase: "verify",
+      paymentStatus: "unknown",
+      outcome: "unknown",
+      retryPayment: false,
+      httpStatus: 403,
+    },
+  });
+  expect(providerPaymentError("provider_error", "verify", { httpStatus: 500 }).message).toBe(
+    "x402 payment verification failed",
+  );
+  expect(providerPaymentError("provider_error", "settle", { httpStatus: 403 }).message).toBe(
+    "x402 payment settlement failed",
+  );
+});

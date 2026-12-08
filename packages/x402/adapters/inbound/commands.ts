@@ -266,7 +266,8 @@ export function x402Commands(serviceFor: (ctx: CommandContext) => X402Service): 
     summary: "Run a local x402-protected endpoint",
     description:
       "Run a local x402-protected endpoint. --timeout limits startup and --request-timeout limits\n" +
-      "each request's verify-and-settle. The official facilitator requires a public HTTPS --resource-url.",
+      "each request's verify-and-settle. Without --resource-url, a remote facilitator is given a\n" +
+      "placeholder resource URL; the official facilitator requires a public HTTPS --resource-url when one is given.",
     fields: persistentServeFields,
     refine: serveRefinement,
     exclusive: serveExclusive,
@@ -294,7 +295,8 @@ export function x402Commands(serviceFor: (ctx: CommandContext) => X402Service): 
     summary: "Start a local paywall, pay it, and exit",
     description:
       "Start an x402 paywall, pay it, and exit within one command deadline.\n" +
-      "The official facilitator requires --resource-url with a public HTTPS domain.\n" +
+      "Without --resource-url, the payer requests the local paywall, which advertises a placeholder\n" +
+      "resource URL to a remote facilitator. A given --resource-url must be a public HTTPS domain.\n" +
       "Prerequisite approvals confirm before the payment.",
     fields: roundtripFields,
     refine: serveRefinement,

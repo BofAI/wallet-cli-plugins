@@ -3,6 +3,7 @@ import { HostSigning } from "@tron-walletcli/plugin-sdk/testing";
 import { expect, it, vi } from "vitest";
 import { createServer } from "node:net";
 import { X402Service } from "../../../application/use-cases/x402-service.js";
+import { X402_PLACEHOLDER_RESOURCE_URL } from "../../../application/use-cases/x402-paywall.js";
 import type { SignerResolver } from "@tron-walletcli/plugin-sdk/testing";
 import type { ProviderCatalogPort } from "../../../application/ports/provider-catalog.js";
 import { X402PaymentClient } from "./payment-client.js";
@@ -356,5 +357,82 @@ it.each(
     } finally {
       vi.useRealTimers();
     }
+  },
+);
+
+it.each([
+  [200, undefined],
+  [403, "The facilitator refused verification (HTTP 403)"],
+] as const)(
+  "pays the local listener against the official facilitator without --resource-url (verify %s)",
+  async (verifyStatus, hint) => {
+    const payer = "0x1111111111111111111111111111111111111111";
+    const payTo = "0x2222222222222222222222222222222222222222";
+    const transaction = "0x" + "a".repeat(64);
+    const signTypedData = vi.fn(async (payload) => ({
+      primaryType: payload.primaryType,
+      signature: "0x" + "a".repeat(130),
+    }));
+    const resolver = {
+      assertCanSign: vi.fn(),
+      resolve: () => ({ address: payer, kind: "software", signTypedData }),
+    } as unknown as SignerResolver;
+    const advertised: unknown[] = [];
+    const facilitator = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      expect(String(url)).toMatch(/^https:\/\/facilitator\.bankofai\.io\/(verify|settle)$/);
+      advertised.push(JSON.parse(String(init?.body)).paymentPayload.resource.url);
+      if (String(url).endsWith("/verify"))
+        return verifyStatus === 403
+          ? new Response("<html>403 Forbidden</html>", {
+              status: 403,
+              headers: { "content-type": "text/html" },
+            })
+          : Response.json({ isValid: true, payer });
+      return Response.json({ success: true, transaction, network: "eip155:56", payer });
+    });
+    const service = new X402Service(
+      new X402PaymentClient(),
+      new HostSigning(resolver as never, signing),
+      {} as ProviderCatalogPort,
+      {} as never,
+      processBroadcastGuard,
+      () => Date.now(),
+      {
+        facilitator: new X402FacilitatorClient(facilitator as typeof fetch),
+        host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
+      },
+      undefined,
+    );
+    const result = service.roundtrip(
+      { activeAccount: "payer", deadline: new CommandDeadline(0), emit: vi.fn() } as never,
+      { id: "eip155:56", chainId: "56", family: "evm" } as never,
+      {
+        host: "127.0.0.1",
+        port: 0,
+        payTo,
+        amount: "10",
+        token: "USDT",
+        scheme: "exact",
+        facilitatorUrl: "https://facilitator.bankofai.io",
+      },
+      { requireOfficialResource: true },
+    );
+    if (hint === undefined) {
+      const done = await result;
+      expect(done.serve.resourceUrl).toBe(X402_PLACEHOLDER_RESOURCE_URL);
+      expect(done.settlement).toMatchObject({ success: true, transaction });
+    } else {
+      await expect(result).rejects.toMatchObject({
+        code: "provider_error",
+        message: expect.stringContaining(hint),
+        details: expect.objectContaining({
+          phase: "verify",
+          paymentStatus: "unknown",
+          httpStatus: 403,
+        }),
+      });
+    }
+    expect(advertised.length).toBeGreaterThan(0);
+    expect(advertised.every((url) => url === X402_PLACEHOLDER_RESOURCE_URL)).toBe(true);
   },
 );

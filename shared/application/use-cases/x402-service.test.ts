@@ -3,6 +3,8 @@ import { CommandDeadline } from "@tron-walletcli/plugin-sdk/testing";
 import { DeadlineExpiredError } from "@tron-walletcli/plugin-sdk/application";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { X402Service } from "./x402-service.js";
+import { X402_PLACEHOLDER_RESOURCE_URL } from "./x402-paywall.js";
+import type { Paywall } from "./x402-paywall.js";
 import { X402Permit2Approvals } from "./x402-permit2-approval.js";
 import type { ProviderCatalogPort } from "../ports/provider-catalog.js";
 import type { X402Inspection, X402PaidResult } from "../ports/x402-payment.js";
@@ -49,8 +51,13 @@ function fixture(failure?: "prepare" | "resolve" | "pay") {
     update: vi.fn(async () => ({ updated: true })),
   } as unknown as ProviderCatalogPort;
   const serverClose = vi.fn(async () => {});
-  const start = vi.fn(async () => ({
-    details: { payUrl: input.url, asset: "0xasset", rawAmount: "10000000" } as X402ServeDetails,
+  const start = vi.fn(async (paywall: X402Paywall) => ({
+    details: {
+      payUrl: input.url,
+      asset: "0xasset",
+      rawAmount: "10000000",
+      resourceUrl: (paywall as Paywall).terms.resourceUrl ?? input.url,
+    } as X402ServeDetails,
     close: serverClose,
   }));
   const service = new X402Service(
@@ -220,6 +227,34 @@ it("requests the advertised HTTPS resource when roundtrip has a public URL", asy
     scope,
     network,
     expect.objectContaining({ url: resourceUrl, expectedResourceUrl: resourceUrl }),
+    expect.anything(),
+  );
+});
+
+it("requests the local listener and checks the placeholder for the official facilitator", async () => {
+  const f = fixture();
+  await expect(
+    f.service.roundtrip(
+      scope,
+      network,
+      {
+        payTo: PAY_TO,
+        token: "USDT",
+        scheme: "exact",
+        host: "127.0.0.1",
+        port: 4020,
+        facilitatorUrl: "https://facilitator.bankofai.io",
+      },
+      { requireOfficialResource: true },
+    ),
+  ).resolves.toMatchObject({ pay: { settled: true } });
+  expect(f.request).toHaveBeenCalledWith(
+    scope,
+    network,
+    expect.objectContaining({
+      url: input.url,
+      expectedResourceUrl: X402_PLACEHOLDER_RESOURCE_URL,
+    }),
     expect.anything(),
   );
 });

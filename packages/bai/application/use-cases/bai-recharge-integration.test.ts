@@ -546,3 +546,81 @@ it.each([false, true])(
     expect(prepare).toHaveBeenCalledWith("selected", "evm");
   },
 );
+
+it("advertises the placeholder resource to the official facilitator on a real recharge", async () => {
+  const { X402Service } = await import("../../../../shared/application/use-cases/x402-service.js");
+  const { X402PaymentClient } =
+    await import("../../../../shared/adapters/outbound/x402/payment-client.js");
+  const { DEFAULT_X402_FACILITATOR_URL } =
+    await import("../../../../shared/application/services/facilitator.js");
+  const { X402_PLACEHOLDER_RESOURCE_URL } =
+    await import("../../../../shared/application/use-cases/x402-paywall.js");
+  const { CoreSigningService, evmTransactionChainId } =
+    await import("@tron-walletcli/plugin-sdk/testing");
+  const resolver = {
+    assertCanSign: vi.fn(),
+    prepare: vi.fn(),
+    resolve: () => ({
+      address: payer,
+      kind: "software",
+      signTypedData: vi.fn(async (payload: { primaryType: string }) => ({
+        primaryType: payload.primaryType,
+        signature: "0x" + "a".repeat(130),
+      })),
+    }),
+  };
+  const signing = new CoreSigningService({
+    get: () => ({
+      referenceBlockStatus: async () => "held",
+      transactionChainId: evmTransactionChainId,
+    }),
+  } as never);
+  const advertised: unknown[] = [];
+  const facilitator = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+    expect(String(url)).toMatch(/^https:\/\/facilitator\.bankofai\.io\/(verify|settle)$/);
+    advertised.push(JSON.parse(String(init?.body)).paymentPayload.resource.url);
+    return Response.json(
+      String(url).endsWith("/verify")
+        ? { isValid: true, payer }
+        : { success: true, transaction: txHash, network: "eip155:56", payer },
+    );
+  });
+  const payments = new X402Service(
+    new X402PaymentClient(),
+    new HostSigning(resolver as never, signing),
+    {} as never,
+    {} as never,
+    processBroadcastGuard,
+    () => Date.now(),
+    {
+      facilitator: new X402FacilitatorClient(facilitator as typeof fetch),
+      host: new X402PaywallHttpServer({ record: () => {}, diagnostic: () => {} }),
+    },
+  );
+  const api = {
+    isBound: vi.fn(async () => true),
+    createOrder: vi.fn(async () => ({ orderId: "1" })),
+    reportTxHash: vi.fn(async () => ({
+      success: true as const,
+      order: rawOrder({ id: 1, points: 100000 }),
+    })),
+  };
+  const service = new BaiService({} as never, () => new Date(), payments, undefined, api as never, {
+    facilitatorUrl: DEFAULT_X402_FACILITATOR_URL,
+    payTo: { bnb: "0x060f7fd9c9622bdcf9f2887c8171d6e6b4b4ba17" },
+  });
+  await service.recharge(
+    {
+      activeAccount: "payer",
+      resolveAddress: () => payer,
+      deadline: new CommandDeadline(0),
+      emit: vi.fn(),
+      warn: vi.fn(),
+    } as never,
+    network as never,
+    { amount: "1", token: "USDT", apiKey: "test-key" },
+  );
+  expect(facilitator).toHaveBeenCalledTimes(2);
+  expect(advertised).toEqual([X402_PLACEHOLDER_RESOURCE_URL, X402_PLACEHOLDER_RESOURCE_URL]);
+  expect(api.reportTxHash).toHaveBeenCalledOnce();
+});
