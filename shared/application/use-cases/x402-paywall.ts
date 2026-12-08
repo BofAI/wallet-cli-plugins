@@ -261,10 +261,12 @@ class OpenPaywall implements X402OpenPaywall {
     };
   }
 
+  // Discovery names a URL a client can request; the placeholder is not one.
   discovery(): X402Discovery {
+    const advertised = this.#resourceUrl();
     return {
       x402Version: 2,
-      resource: { url: this.#resourceUrl() },
+      resource: { url: advertised === X402_PLACEHOLDER_RESOURCE_URL ? this.#payUrl : advertised },
       accepts: [this.offer.requirement],
     };
   }
@@ -274,7 +276,12 @@ class OpenPaywall implements X402OpenPaywall {
     clientGone: AbortSignal,
   ): Promise<X402PaywallResponse> {
     if (paymentSignature === undefined) {
-      const challenge: X402Challenge = { ...this.discovery(), error: "Payment required" };
+      const challenge: X402Challenge = {
+        x402Version: 2,
+        resource: { url: this.#resourceUrl() },
+        accepts: [this.offer.requirement],
+        error: "Payment required",
+      };
       return {
         kind: "payment-required",
         challenge,

@@ -7,6 +7,7 @@ import { X402FacilitatorClient } from "../../outbound/x402/facilitator-client.js
 import {
   Paywall,
   paywallTerms,
+  X402_PLACEHOLDER_RESOURCE_URL,
   sharedRequestDeadline,
 } from "../../../application/use-cases/x402-paywall.js";
 import type { X402ServeInput } from "../../../application/ports/x402-server.js";
@@ -226,9 +227,10 @@ it("publishes discovery from the same payment requirement", async () => {
       accepts: unknown;
     };
     const discovery = await (await fetch(`http://127.0.0.1:${port}/.well-known/x402`)).json();
+    expect(challenge.resource).toEqual({ url: X402_PLACEHOLDER_RESOURCE_URL });
     expect(discovery).toEqual({
       x402Version: 2,
-      resource: challenge.resource,
+      resource: { url: `http://127.0.0.1:${port}/pay` },
       accepts: challenge.accepts,
     });
   });

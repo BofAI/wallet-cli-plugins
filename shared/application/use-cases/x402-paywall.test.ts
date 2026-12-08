@@ -220,6 +220,41 @@ describe("handling a payment request", () => {
     });
   });
 
+  it("keeps the listening URL in discovery when the challenge carries the placeholder", async () => {
+    const { paywall } = await open({}, undefined, "https://facilitator.example");
+    expect(paywall.discovery()).toEqual({
+      x402Version: 2,
+      resource: { url: "http://127.0.0.1:4020/pay" },
+      accepts: [requirement],
+    });
+  });
+
+  it("names an explicit resource URL in both discovery and the challenge", async () => {
+    const resourceUrl = "https://merchant.example/qa/pay";
+    const facilitator = {
+      offer: vi.fn(async () => ({
+        requirement,
+        encodeChallenge: vi.fn(() => "encoded-challenge"),
+        verify: vi.fn(),
+        settle: vi.fn(),
+      })),
+    };
+    const paywall = await new Paywall(
+      facilitator,
+      paywallTerms(
+        evm,
+        input({ facilitatorUrl: "https://facilitator.example", resourceUrl }),
+        assets,
+      ),
+      sharedRequestDeadline(NO_DEADLINE),
+    ).open(NO_DEADLINE);
+    paywall.publish("http://127.0.0.1:4020/pay");
+    expect(paywall.discovery().resource).toEqual({ url: resourceUrl });
+    await expect(paywall.handlePaymentRequest(undefined, CONNECTED)).resolves.toMatchObject({
+      challenge: { resource: { url: resourceUrl } },
+    });
+  });
+
   it("challenges a request without a payment signature", async () => {
     const { paywall, offer } = await open();
     await expect(paywall.handlePaymentRequest(undefined, CONNECTED)).resolves.toEqual({

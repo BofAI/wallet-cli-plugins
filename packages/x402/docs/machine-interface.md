@@ -50,7 +50,7 @@ wallet-cli codes this plugin raises with a meaning of its own:
 | Code | Meaning in this plugin |
 |---|---|
 | `provider_rate_limited` | Also HTTP 429 from an x402 facilitator, a GasFree relay or endpoint, or the x402 provider catalog. An x402 error adds the [payment details](#payment-details) — a 429 during settlement is `paymentStatus: "unknown"` |
-| `provider_error` | Also HTTP 403 from an x402 facilitator at `verify` (`details.phase: "verify"`, `details.httpStatus: 403`). The message adds that the facilitator refused verification, and that a paywall advertising a loopback or private resource URL causes this |
+| `provider_error` | Also HTTP 403 from an x402 facilitator at `verify` (`details.phase: "verify"`, `details.httpStatus: 403`). The message adds that the facilitator refused verification, and that a paywall advertising a loopback or private resource URL can cause this |
 | `signed_payload_mismatch` | An x402 authorization whose signature covers a different struct than requested |
 
 ## Unknown outcome

@@ -20,13 +20,13 @@ What the server answers:
 |---|---|
 | `/pay` without payment (any method) | `402 Payment Required` with the payment requirements, in the body and in the `payment-required` header |
 | `/pay` with a payment | The server has `--facilitator-url` verify and settle it. On success: `200` with `{"success":true,"network":…,"scheme":…,"transaction":…}` and a `payment-response` header. On failure: `400` or `502` with `code`, `error`, `phase` and `paymentStatus` |
-| `GET /.well-known/x402` | `200` with the same payment requirements, for discovery |
+| `GET /.well-known/x402` | `200` with the same payment requirements, for discovery. Its `resource.url` is a URL to request: `--resource-url` when given, otherwise the local `/pay` URL, even when the 402 challenge carries the placeholder |
 | `/health` | `200` with `{"ok":true}` |
 | anything else | `404` |
 
 **The price** is `--amount` in whole tokens (default `0.0001`) or `--raw-amount` in the token's smallest unit. **The token** is `--token`, a symbol the address book knows on the selected network (default `USDT`; for example `USDC` on Base Sepolia), or `--asset`, a token contract address; a contract the address book does not know also needs `--decimals`. `--amount` may have no more decimals than the token. `exact_gasfree` is offered only on TRON.
 
-The server binds to loopback. `--resource-url` sets the resource URL advertised in the payment requirements; with the official facilitator it must be a public HTTPS domain. Set it to the HTTPS route your reverse proxy forwards to the local `/pay` endpoint, and use that public URL with `x402 pay`. Without it, a facilitator that is not on a loopback host is given the placeholder `https://x402-paywall.invalid/pay`, because a remote facilitator refuses a loopback or private resource URL with HTTP 403; pay the local `/pay` URL directly. A facilitator on a loopback host is given the local `/pay` URL. The server runs without a wallet password.
+The server binds to loopback. `--resource-url` sets the resource URL advertised in the payment requirements; with the official facilitator it must be a public HTTPS domain. Set it to the HTTPS route your reverse proxy forwards to the local `/pay` endpoint, and use that public URL with `x402 pay`. Without it, a facilitator that is not on a loopback host is given the placeholder `https://x402-paywall.invalid/pay`, because the BofAI facilitators' edge has been seen to refuse a loopback or private resource URL with HTTP 403; pay the local `/pay` URL directly. A facilitator on a loopback host is given the local `/pay` URL. The server runs without a wallet password.
 
 **On TRON the facilitator is asked first.** Before listening, the server reads `--facilitator-url`'s `/supported` list and advertises the network the way the facilitator spells it for x402 v2 and the chosen scheme — the decimal id (`tron:3448148188`) when supported, otherwise the facilitator's hex form (such as `tron:0xcd8690dc`). If the list cannot be read or has no matching entry, the server does not start. [`x402 roundtrip`](roundtrip.md) runs the same check.
 

@@ -255,7 +255,7 @@ it("names the loopback resource cause when verify gets HTTP 403", () => {
   expect(forbidden).toMatchObject({
     code: "provider_error",
     message:
-      "x402 payment verification failed. The facilitator refused verification (HTTP 403); a paywall that advertises a loopback or private resource URL causes this.",
+      "x402 payment verification failed. The facilitator refused verification (HTTP 403); a paywall that advertises a loopback or private resource URL can cause this.",
     details: {
       phase: "verify",
       paymentStatus: "unknown",
