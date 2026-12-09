@@ -11,15 +11,12 @@ service keys with `--gasfree-relay gasfree` ([Credentials and settings](#credent
 
 ## Requirements
 
-- wallet-cli with plugin support and a plugin SDK of version 1.0 or a later 1.x (this package declares
-  `sdkVersion` `^1.0.0`). Plugin support is on wallet-cli's `feat/plugin-architecture` branch and not
-  yet in a release.
+- wallet-cli 5.0.0 or later (plugin SDK 1.x; this package declares `sdkVersion` `^1.0.0`).
 - Node.js 24.22.1 or later in the 24.x line, or 26.12.1 or later.
 
 ## Install
 
-wallet-cli installs a plugin only by its npm package name. This package is not on npm yet; until it is,
-publish it to a private or local npm registry and set `pluginRegistry` to it, as the
+wallet-cli installs a plugin only by its npm package name, as the
 [wallet-cli plugins guide](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/plugins.md) describes.
 
 ```bash

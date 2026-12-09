@@ -101,8 +101,7 @@ its own home, copied from a template home the plugins were installed into once:
 ## Install into wallet-cli
 
 Install only the plugins you use; none needs another. wallet-cli installs a plugin only by its npm package
-name. The packages are not on npm yet; until they are, publish them to a private or local npm registry and
-set `pluginRegistry` to it, as the
+name, as the
 [wallet-cli plugins guide](https://github.com/tronprotocol/wallet-cli/blob/develop/ts/docs/guide/plugins.md) describes.
 
 ```bash
