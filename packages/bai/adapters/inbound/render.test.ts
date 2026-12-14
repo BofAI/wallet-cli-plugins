@@ -8,7 +8,7 @@ it("distinguishes recharge credit confirmation from an unconfirmed report", () =
     txHash: "original-hash",
     retryPayment: false,
   });
-  expect(unconfirmed).toContain("⚠️ B.AI credit not confirmed");
+  expect(unconfirmed).toContain("⚠ B.AI credit not confirmed");
   expect(unconfirmed).toContain("original-hash");
   expect(unconfirmed).toContain("reconcile before paying again");
   expect(baiRechargeText({ dryRun: true })).toContain("no order or payment created");
