@@ -1,0 +1,52 @@
+{
+  "name": "@bankofai/wallet-cli-erc8004-plugin",
+  "version": "1.0.0",
+  "description": "ERC-8004 Agent identity commands for wallet-cli",
+  "keywords": [
+    "wallet-cli",
+    "wallet-cli-plugin",
+    "erc-8004",
+    "ai-agent",
+    "identity",
+    "tron",
+    "evm"
+  ],
+  "homepage": "https://github.com/BofAI/wallet-cli-plugins/tree/main/packages/erc8004",
+  "bugs": "https://github.com/BofAI/wallet-cli-plugins/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BofAI/wallet-cli-plugins.git",
+    "directory": "packages/erc8004"
+  },
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24.22.1 <25 || >=26.12.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "walletCli": {
+    "plugin": {
+      "name": "erc8004",
+      "sdkVersion": "^1.0.0",
+      "entry": "dist/index.mjs",
+      "groups": [
+        {
+          "name": "erc8004",
+          "summary": "Read and manage ERC-8004 Agent identities",
+          "description": "Read and manage ERC-8004 Agent identities on supported networks.",
+          "families": [
+            "tron",
+            "evm"
+          ]
+        }
+      ]
+    }
+  }
+}

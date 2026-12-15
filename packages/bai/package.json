@@ -1,0 +1,62 @@
+{
+  "name": "@bankofai/wallet-cli-bai-plugin",
+  "version": "1.0.0",
+  "description": "B.AI account commands for wallet-cli",
+  "keywords": [
+    "wallet-cli",
+    "wallet-cli-plugin",
+    "bai",
+    "x402",
+    "credits",
+    "ai-agent"
+  ],
+  "homepage": "https://github.com/BofAI/wallet-cli-plugins/tree/main/packages/bai",
+  "bugs": "https://github.com/BofAI/wallet-cli-plugins/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BofAI/wallet-cli-plugins.git",
+    "directory": "packages/bai"
+  },
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24.22.1 <25 || >=26.12.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "walletCli": {
+    "plugin": {
+      "name": "bai",
+      "sdkVersion": "^1.0.0",
+      "entry": "dist/index.mjs",
+      "groups": [
+        {
+          "name": "bai",
+          "summary": "Query and recharge a B.AI account",
+          "description": "Query B.AI account credits, usage records, and recharge orders.",
+          "families": []
+        }
+      ],
+      "credentials": [
+        {
+          "key": "gasfreeApiKey",
+          "summary": "API key of the GasFree service (open.gasfree.io)"
+        },
+        {
+          "key": "gasfreeApiSecret",
+          "summary": "API secret of the GasFree service (open.gasfree.io)"
+        },
+        {
+          "key": "baiApiKey",
+          "summary": "B.AI API key, saved locally with no network or wallet binding, which recharge checks when used"
+        }
+      ]
+    }
+  }
+}

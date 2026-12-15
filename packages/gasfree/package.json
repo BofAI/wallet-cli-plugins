@@ -1,0 +1,60 @@
+{
+  "name": "@bankofai/wallet-cli-gasfree-plugin",
+  "version": "1.0.0",
+  "description": "GasFree commands for wallet-cli",
+  "keywords": [
+    "wallet-cli",
+    "wallet-cli-plugin",
+    "tron",
+    "gasfree",
+    "trc20",
+    "transfer"
+  ],
+  "homepage": "https://github.com/BofAI/wallet-cli-plugins/tree/main/packages/gasfree",
+  "bugs": "https://github.com/BofAI/wallet-cli-plugins/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BofAI/wallet-cli-plugins.git",
+    "directory": "packages/gasfree"
+  },
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24.22.1 <25 || >=26.12.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "walletCli": {
+    "plugin": {
+      "name": "gasfree",
+      "sdkVersion": "^1.0.0",
+      "entry": "dist/index.mjs",
+      "groups": [
+        {
+          "name": "gasfree",
+          "summary": "Gas-free token transfers via the GasFree service",
+          "description": "Gas-free token transfers via the GasFree service (open.gasfree.io).\nFees are charged in the transferred token — a per-transfer service fee, plus a one-time\nactivation fee on the first transfer from an inactive GasFree address — so no TRX is needed.\nRequires API credentials (config gasfreeApiKey / gasfreeApiSecret).",
+          "families": [
+            "tron"
+          ]
+        }
+      ],
+      "credentials": [
+        {
+          "key": "gasfreeApiKey",
+          "summary": "API key of the GasFree service (open.gasfree.io)"
+        },
+        {
+          "key": "gasfreeApiSecret",
+          "summary": "API secret of the GasFree service (open.gasfree.io)"
+        }
+      ]
+    }
+  }
+}

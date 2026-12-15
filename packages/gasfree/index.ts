@@ -1,0 +1,26 @@
+import type { Host } from "@tron-walletcli/plugin-sdk";
+import { GasFreeClient } from "./adapters/outbound/gasfree/client.js";
+import { GasFreeService } from "./application/use-cases/gasfree-service.js";
+import { GASFREE_CAPABILITIES } from "./application/capabilities.js";
+import { GASFREE_ERROR_CODES } from "./domain/errors.js";
+import {
+  gasFreeInfoCommand,
+  gasFreeTraceCommand,
+  gasFreeTransferCommand,
+} from "./adapters/inbound/commands.js";
+
+export function register(host: Host): void {
+  const { services } = host;
+  const service = new GasFreeService(
+    new GasFreeClient(services.config, services.broadcastGuard),
+    services.gateways,
+    services.signing,
+    services.recipients,
+    () => Date.now(),
+  );
+  host.errorCodes(GASFREE_ERROR_CODES);
+  host.capabilities(GASFREE_CAPABILITIES);
+  host.command(gasFreeInfoCommand(service));
+  host.command(gasFreeTransferCommand(service));
+  host.command(gasFreeTraceCommand(service));
+}
